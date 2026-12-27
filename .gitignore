@@ -5,4 +5,4 @@ dist-web
 .DS_Store
 songs/itunes.json
 songs/musicbrainz.json
-.raeume.json*
+.raeume*.json*
