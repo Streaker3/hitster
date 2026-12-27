@@ -41,7 +41,7 @@ export function Passt({ text, h, w, einheit = 'px', klasse = '' }: { text: strin
   return <span className={`passt ${klasse}`} style={{ fontSize: `${(pass(text, h * 0.712, w) / 0.712).toFixed(2)}${einheit}` }}>{text}</span>;
 }
 
-/** Ohne Server hängt die Verbindung vom Netz der Geräte ab. Nach einer Weile kommt ein Tipp. */
+/** Hakt es auf der Webseite, kommt nach einer Weile ein Tipp. */
 export function DauertLange({ handy = false }: { handy?: boolean }) {
   const [lange, setLange] = useState(false);
   useEffect(() => {
@@ -50,7 +50,7 @@ export function DauertLange({ handy = false }: { handy?: boolean }) {
     return () => clearTimeout(t);
   }, []);
   if (!lange) return null;
-  return <p role="status">{handy ? 'Es dauert länger als sonst. Geh mit dem Handy ins selbe WLAN wie der große Bildschirm und schalte ein VPN aus.' : 'Es dauert länger als sonst. Prüf die Internetverbindung.'}</p>;
+  return <p role="status">{handy ? 'Es dauert länger als sonst. Ist der große Bildschirm noch offen, und hat dein Handy Internet?' : 'Es dauert länger als sonst. Prüf die Internetverbindung.'}</p>;
 }
 
 export function Chips({ n }: { n: number }) {

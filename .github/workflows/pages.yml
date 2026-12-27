@@ -1,4 +1,4 @@
-# Baut die Fassung ohne Server und veröffentlicht sie auf GitHub Pages.
+# Baut die Webseite und veröffentlicht sie auf GitHub Pages.
 name: Webseite veröffentlichen
 
 on:

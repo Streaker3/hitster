@@ -1,5 +1,5 @@
 /** Adressen der drei Seiten. Zu Hause liefert der eigene Server jeden Pfad aus.
- *  Auf der Webseite (npm run build:web) gibt es nur eine Datei, dort steht der Raum hinter dem #. */
+ *  Auf der Webseite (npm run build:web) führt der große Bildschirm das Spiel. Es gibt nur eine Datei, dort steht der Raum hinter dem #. */
 export const OHNE_SERVER = import.meta.env.MODE === 'web';
 
 // Die Tests laufen ohne Browser

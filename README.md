@@ -10,14 +10,12 @@ Im Terminal geht es auch mit `npm install`, `npm run build`, `npm start`. Andere
 
 Leertaste am großen Bildschirm: Pause, bei der Auflösung Weiter. Schließt jemand das Fenster oder startet der Server neu, geht das Spiel an derselben Stelle weiter (`.raeume.json`, 12 Stunden gültig).
 
-## Ohne Server im Browser
+## Im Browser
 
-https://streaker3.github.io/hipster/ läuft ohne eigenen Server. Der große Bildschirm übernimmt dessen Arbeit, die Handys verbinden sich direkt mit ihm (WebRTC). Nur den ersten Kontakt vermittelt der kostenlose Dienst von PeerJS.
+https://streaker3.github.io/hipster/ braucht zu Hause nichts Installiertes. Der große Bildschirm führt das Spiel und spielt die Musik, ein kleiner Server (Projekt `Spiele-Server`, Cloudflare) reicht die Nachrichten zwischen ihm und den Handys weiter. WLAN und Mobilfunk lassen sich mischen.
 
-- Am besten sind alle im selben WLAN. Zwischen verschiedenen Netzen, etwa Mobilfunk und WLAN, klappt es oft, aber nicht immer.
-- Chrome auf dem Mac fragt nach dem Zugriff auf das lokale Netzwerk. Den braucht es, damit die Handys durchkommen.
 - Der Spielstand liegt im Browser des großen Bildschirms. Neu laden oder ein zweites Fenster öffnen macht nichts kaputt.
-- Bauen mit `npm run build:web`, das Ergebnis liegt in `dist-web/`. Ein Push auf `main` veröffentlicht es.
+- Bauen mit `npm run build:web`, das Ergebnis liegt in `dist-web/`. Ein Push auf `main` veröffentlicht es. Lokal geöffnet benutzt die Seite `npm run dev` aus dem Spiele-Server (Port 8787).
 
 ## Regeln
 

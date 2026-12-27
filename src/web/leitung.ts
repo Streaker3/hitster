@@ -1,17 +1,14 @@
-import type { DataConnection, Peer } from 'peerjs';
 import { istHost, raum } from '../weg';
-import { merke } from '../netz';
 
-/** Ersetzt auf der Webseite `socket.io-client`. Der große Bildschirm ist selbst der Server (zentrale.ts),
- *  die Handys verbinden sich direkt mit ihm. PeerJS vermittelt nur den ersten Kontakt. */
-export const peerId = (code: string) => `hipster-spiel-${code}`;
-/** Darüber finden die Geräte ihre Adressen heraus. Umleiten kann keiner davon: Im selben WLAN klappt es, zwischen fremden Netzen meistens. */
-export const NETZ = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+/** Ersetzt auf der Webseite `socket.io-client`. Der große Bildschirm führt das Spiel (zentrale.ts),
+ *  der Spiele-Server (Projekt Spiele-Server, src/relais.js) reicht die Nachrichten zwischen ihm und den Handys weiter. */
+const LOKAL = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)$/.test(location.hostname);
+export const RELAIS = `${LOKAL ? `ws://${location.hostname}:8787` : 'wss://spiele.spiele-server.workers.dev'}/raum/hipster/`;
 type Tue = (...a: never[]) => void;
-/** n: Aktion, d: Daten, i: Nummer der Frage, a: Antwort darauf, p: Lebenszeichen */
-export type Post = { n?: string; d?: unknown; i?: number; a?: unknown; p?: 1 };
+/** n: Aktion, d: Daten, i: Nummer der Frage, a: Antwort darauf, neu: Der Bildschirm kennt dieses Handy nicht mehr, bitte neu anmelden */
+export type Post = { n?: string; d?: unknown; i?: number; a?: unknown; neu?: 1 };
 
-const PING = 2000;
+const PING = 2500;
 /** So lange darf es still sein, bevor die Leitung als tot gilt */
 export const STILL = 8000;
 
@@ -72,18 +69,14 @@ class HostLeitung extends Leitung {
 }
 
 class HandyLeitung extends Leitung {
-  private peer: Peer | null = null;
-  private conn: DataConnection | null = null;
-  /** Zählt die Versuche. Was von einem alten kommt, gilt nicht mehr. */
-  private lauf = 0;
-  private seit = 0;
+  private ws: WebSocket | null = null;
   private gehoert = 0;
   private nr = 0;
   private offen = new Map<number, { ok: (x: unknown) => void; nein: (e: Error) => void }>();
-  private uhren: ReturnType<typeof setTimeout>[] = [];
-  private warDa = false;
+  private puls: ReturnType<typeof setInterval> | undefined;
+  private uhr: ReturnType<typeof setTimeout> | undefined;
   private vergeblich = 0;
-  /** Unter diesem Code meldet sich kein Bildschirm */
+  /** Diesen Raum gibt es nicht */
   private leer = false;
 
   constructor(private code: string) {
@@ -96,96 +89,75 @@ class HandyLeitung extends Leitung {
   /** Handys schlafen ein und merken nicht, dass die Leitung inzwischen tot ist: sofort nachfragen */
   private aufgewacht() {
     if (!this.active || this.leer) return;
-    if (!this.connected) return this.connect();
-    const vorher = Date.now(), lauf = this.lauf;
-    this.schicke({ p: 1 });
-    this.uhren.push(setTimeout(() => { if (lauf === this.lauf && this.gehoert < vorher) this.verloren(); }, 1500));
+    const ws = this.ws;
+    if (ws?.readyState !== WebSocket.OPEN) return this.oeffne();
+    const vorher = Date.now();
+    this.gehoert = vorher;
+    ws.send('q');
+    setTimeout(() => { if (ws === this.ws && this.gehoert <= vorher) this.abgerissen(ws); }, 2500);
   }
 
   connect() {
-    if (this.connected || !this.active || Date.now() - this.seit < 3000) return;
-    void this.versuche();
+    // Steht oder entsteht die Leitung schon, fehlt nur noch der Bildschirm
+    if (!this.ws && this.active && !this.leer) this.oeffne();
   }
 
-  private async versuche() {
-    const lauf = ++this.lauf;
-    const gilt = () => lauf === this.lauf && this.active;
-    this.seit = Date.now();
-    this.raeumeUhren();
-    this.conn?.close();
-    this.conn = null;
-    const nochmal = (ms: number) => { if (gilt()) { this.lauf++; this.raeumeUhren(); this.uhren.push(setTimeout(() => void this.versuche(), ms)); } };
-    // Hängt der Aufbau, hilft oft ein ganz neuer Anlauf
-    this.uhren.push(setTimeout(() => { if (gilt()) { this.peer?.destroy(); this.peer = null; nochmal(0); } }, 14_000));
-    try {
-      const { Peer } = await import('peerjs');
-      if (!gilt()) return;
-      let peer = this.peer;
-      if (!peer || peer.destroyed || peer.disconnected) {
-        peer?.destroy();
-        peer = this.peer = new Peer({ debug: 0, config: NETZ });
-      }
-      peer.removeAllListeners('error');
-      peer.on('error', (e) => {
-        if (!gilt() || this.connected) return;
-        if (e.type !== 'peer-unavailable') return nochmal(1500);
-        // Lädt der Bildschirm nur neu, ist er gleich wieder da. Einen falschen Code sagt man dagegen sofort.
-        if (this.warDa || ++this.vergeblich < (merke.lies(`hipster-platz-${this.code}`) ? 3 : 1)) return nochmal(800);
-        this.raeumeUhren();
-        this.leer = this.connected = true;
-        this.melde('connect');
-      });
-      if (!peer.open) await new Promise<void>((ok) => peer.once('open', () => ok()));
-      if (!gilt()) return;
-      const conn = (this.conn = peer.connect(peerId(this.code), { reliable: true }));
-      // Lädt der Bildschirm gerade neu, geht die Anfrage manchmal an seinen alten Draht und verpufft
-      this.uhren.push(setTimeout(() => { if (!conn.open && !conn.peerConnection?.remoteDescription) nochmal(0); }, 3500));
-      conn.on('open', () => {
-        if (!gilt()) return conn.close();
-        this.raeumeUhren();
-        this.gehoert = Date.now();
-        this.warDa = this.connected = true;
-        const puls = () => {
-          if (!gilt()) return;
-          if (Date.now() - this.gehoert > STILL) return this.verloren();
-          this.schicke({ p: 1 });
-          this.uhren.push(setTimeout(puls, PING));
-        };
-        puls();
-        this.melde('connect');
-      });
-      conn.on('data', (roh) => { if (gilt()) this.empfange(JSON.parse(String(roh)) as Post); });
-      conn.on('close', () => { if (gilt()) { if (this.connected) this.verloren(); else nochmal(800); } });
-      conn.on('error', () => { if (gilt() && !this.connected) nochmal(1500); });
-    } catch {
-      nochmal(2000);
-    }
-  }
-
-  private empfange(p: Post) {
+  private oeffne() {
+    clearTimeout(this.uhr);
+    if (this.ws) this.vergiss(this.ws);
+    const ws = (this.ws = new WebSocket(RELAIS + this.code));
     this.gehoert = Date.now();
-    if (p.n) this.melde(p.n, p.d);
+    clearInterval(this.puls);
+    this.puls = setInterval(() => {
+      if (Date.now() - this.gehoert > STILL) this.abgerissen(ws);
+      else if (ws.readyState === WebSocket.OPEN) ws.send('q');
+    }, PING);
+    ws.onmessage = (e) => { if (ws === this.ws) this.empfange(String(e.data)); };
+    ws.onclose = () => this.abgerissen(ws);
+  }
+  private vergiss(ws: WebSocket) {
+    ws.onmessage = ws.onclose = null;
+    ws.close();
+    this.ws = null;
+    clearInterval(this.puls);
+  }
+  private abgerissen(ws: WebSocket) {
+    if (ws !== this.ws) return;
+    this.vergiss(ws);
+    this.setze(false);
+    if (this.active) this.uhr = setTimeout(() => this.oeffne(), Math.min(500 * 2 ** this.vergeblich++, 5000));
+  }
+
+  /** Verbunden heißt: Auch der Bildschirm ist da */
+  private setze(da: boolean) {
+    if (this.connected) {
+      this.connected = false;
+      for (const f of this.offen.values()) f.nein(new Error('Verbindung weg'));
+      this.offen.clear();
+      this.melde('disconnect');
+    }
+    if (!da) return;
+    this.connected = true;
+    this.melde('connect');
+  }
+
+  private empfange(roh: string) {
+    this.gehoert = Date.now();
+    this.vergeblich = 0;
+    if (roh === 'o') return;
+    if (roh === 'B1' || roh === 'B0') return this.setze(roh === 'B1');
+    if (roh === 'B-') {
+      if (this.ws) this.vergiss(this.ws);
+      this.leer = true;
+      return this.setze(true);
+    }
+    const p = JSON.parse(roh) as Post;
+    if (p.neu) this.setze(true);
+    else if (p.n) this.melde(p.n, p.d);
     else if (p.i !== undefined) {
       this.offen.get(p.i)?.ok(p.a);
       this.offen.delete(p.i);
     }
-  }
-  private schicke(p: Post) {
-    if (this.conn?.open) void this.conn.send(JSON.stringify(p));
-  }
-  private raeumeUhren() {
-    for (const t of this.uhren.splice(0)) clearTimeout(t);
-  }
-  private verloren() {
-    this.connected = false;
-    this.lauf++;
-    this.raeumeUhren();
-    this.conn?.close();
-    this.conn = null;
-    for (const f of this.offen.values()) f.nein(new Error('Verbindung weg'));
-    this.offen.clear();
-    this.melde('disconnect');
-    if (this.active) this.uhren.push(setTimeout(() => { if (!this.connected && this.active) void this.versuche(); }, 700));
   }
 
   protected frage(name: string, daten: object): Promise<unknown> {
@@ -193,15 +165,13 @@ class HandyLeitung extends Leitung {
     return new Promise((ok, nein) => {
       const i = ++this.nr;
       this.offen.set(i, { ok, nein });
-      this.schicke({ n: name, d: daten, i });
+      if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ n: name, d: daten, i } satisfies Post));
     });
   }
   disconnect() {
     this.active = this.connected = false;
-    this.lauf++;
-    this.raeumeUhren();
-    this.peer?.destroy();
-    this.peer = this.conn = null;
+    clearTimeout(this.uhr);
+    if (this.ws) this.vergiss(this.ws);
   }
 }
 

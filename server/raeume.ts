@@ -2,7 +2,7 @@ import type { Antwort, Song } from '../shared/typen';
 import { Regelfehler, Spiel } from './spiel';
 
 /** Räume und Aktionen, ohne zu wissen, worüber die Geräte verbunden sind.
- *  Zu Hause steckt Socket.IO dahinter (server/index.ts), auf der Webseite eine direkte Verbindung (src/web). */
+ *  Zu Hause steckt Socket.IO dahinter (server/index.ts), auf der Webseite der Spiele-Server (src/web). */
 export interface Leitung {
   on(name: string, tue: (...a: unknown[]) => void): unknown;
   emit(name: string, ...a: unknown[]): unknown;

@@ -1,13 +1,12 @@
-import { Peer, type DataConnection } from 'peerjs';
 import songAdresse from '../../server/songs.json?url';
 import { GUELTIG, starteRaeume, wuerfleCode, type Gesichert, type Leitung as Seite } from '../../server/raeume';
 import { Regelfehler } from '../../server/spiel';
 import type { Song } from '../../shared/typen';
 import { merke } from '../netz';
-import { NETZ, STILL, peerId, type Leitung, type Post } from './leitung';
+import { RELAIS, STILL, type Leitung, type Post } from './leitung';
 import { halteBereit } from './musik';
 
-/** Der Server im Browser des großen Bildschirms: ein Raum, die Regeln aus server/ und eine Leitung je Handy. */
+/** Der Server im Browser des großen Bildschirms: ein Raum, die Regeln aus server/ und je Handy eine Leitung über den Spiele-Server. */
 type Ablage = { schluessel: string; raum: Gesichert };
 const ABLAGE = 'hipster-raum';
 const MAX_HANDYS = 40;
@@ -32,9 +31,12 @@ export async function starteZentrale(bildschirm: Leitung) {
 
   const host = merke.lies<{ code: string; token: string }>('hipster-host');
   const alt = merke.lies<Ablage>(ABLAGE);
-  const gilt = !!alt && !!host && alt.raum.spiel.code === host.code && alt.raum.spiel.hostToken === host.token && Date.now() - alt.raum.zuletzt < GUELTIG;
-  const schluessel = gilt ? alt.schluessel : crypto.randomUUID();
-  const { code, peer } = await meldeAn(gilt ? host.code : null, schluessel);
+  let gilt = !!alt && !!host && alt.raum.spiel.code === host.code && alt.raum.spiel.hostToken === host.token && Date.now() - alt.raum.zuletzt < GUELTIG;
+  const schluessel = gilt ? alt!.schluessel : crypto.randomUUID();
+  const draht = gilt ? await meldeAn(host!.code, schluessel) : null;
+  // Den alten Code hat inzwischen jemand anderes: Dann gibt es einen neuen Raum
+  gilt = !!draht;
+  const { code, ws: erster } = draht ?? (await neuerCode(schluessel));
 
   /* ---------- Raum ---------- */
 
@@ -57,7 +59,7 @@ export async function starteZentrale(bildschirm: Leitung) {
       return code;
     },
   });
-  if (gilt) lade([alt.raum]);
+  if (gilt) lade([alt!.raum]);
   vergeben = raeume.has(code);
 
   /* ---------- Der Bildschirm selbst ---------- */
@@ -68,58 +70,88 @@ export async function starteZentrale(bildschirm: Leitung) {
 
   /* ---------- Handys ---------- */
 
-  const handys = new Set<{ gehoert: number; weg: () => void }>();
-  function handy(conn: DataConnection) {
-    if (handys.size >= MAX_HANDYS) return conn.close();
-    const schicke = (p: Post) => { if (conn.open) void conn.send(JSON.stringify(p)); };
+  let ws = erster, offen = true;
+  const handys = new Map<string, { gehoert: number; rufe: ReturnType<typeof seite>['rufe']; weg: () => void }>();
+  function handy(nr: string) {
+    const schicke = (p: Post) => { if (offen) ws.send(`${nr}|${JSON.stringify(p)}`); };
     const { s, rufe } = seite((name, d) => schicke({ n: name, d }));
-    const h = {
-      gehoert: Date.now(),
-      weg: () => {
-        if (!handys.delete(h)) return;
-        rufe('disconnect');
-        conn.close();
-      },
-    };
-    handys.add(h);
-    conn.on('open', () => { h.gehoert = Date.now(); verbinde(s); });
-    conn.on('data', (roh) => {
-      h.gehoert = Date.now();
-      if (typeof roh !== 'string' || roh.length > MAX_POST) return;
-      let p: Post;
-      try { p = JSON.parse(roh) as Post; } catch { return; }
-      if (p?.p) return schicke({ p: 1 });
-      // Den Raum steuert nur dieser Bildschirm, und „weg“ meldet die Leitung, nicht das Handy
-      if (typeof p?.n !== 'string' || !/^(raum|spieler|zug):/.test(p.n)) return;
-      rufe(p.n, p.d, (a: unknown) => schicke({ i: p.i, a }));
-    });
-    conn.on('close', h.weg);
-    conn.on('error', h.weg);
+    const h = { gehoert: Date.now(), rufe, weg: () => { if (handys.delete(nr)) rufe('disconnect'); } };
+    handys.set(nr, h);
+    verbinde(s);
+    return h;
   }
-  peer.on('connection', handy);
+  const alleWeg = () => { for (const h of [...handys.values()]) h.weg(); };
+
+  let gehoert = Date.now(), gemeldet = 0;
+  function empfange(roh: string) {
+    const jetzt = (gehoert = Date.now());
+    // Zeigt dem Server, dass hier noch jemand ist, auch wenn der Browser im Hintergrund die Uhren bremst
+    if (jetzt - gemeldet > 2000) { gemeldet = jetzt; ws.send('k'); }
+    const i = roh.indexOf('|');
+    if (i < 1) return;
+    const nr = roh.slice(0, i), post = roh.slice(i + 1);
+    let h = handys.get(nr);
+    if (h) h.gehoert = jetzt;
+    if (!post) return h?.weg();
+    // Es galt schon als weg oder kommt von vor dem Neuladen: soll sich neu anmelden
+    if (post === 'q') { if (!h) ws.send(`${nr}|{"neu":1}`); return; }
+    if (post.length > MAX_POST) return;
+    let p: Post;
+    try { p = JSON.parse(post) as Post; } catch { return; }
+    // Den Raum steuert nur dieser Bildschirm, und „weg“ meldet die Leitung, nicht das Handy
+    if (typeof p?.n !== 'string' || !/^(raum|spieler|zug):/.test(p.n)) return;
+    h ??= handy(nr);
+    h.rufe(p.n, p.d, (a: unknown) => { if (offen) ws.send(`${nr}|${JSON.stringify({ i: p.i, a } satisfies Post)}`); });
+  }
+
+  let zuEnde = false;
+  function horche() {
+    const dieser = ws;
+    offen = true;
+    gehoert = Date.now();
+    dieser.onmessage = (e) => empfange(String(e.data));
+    dieser.onclose = () => { if (dieser === ws) void neuVerbinden(); };
+  }
+  async function neuVerbinden() {
+    if (!offen || zuEnde) return;
+    offen = false;
+    ws.onmessage = ws.onclose = null;
+    ws.close();
+    alleWeg();
+    const neu = await meldeAn(code, schluessel, () => zuEnde);
+    if (!neu) return;
+    if (zuEnde) return neu.ws.close();
+    ws = neu.ws;
+    horche();
+  }
+  horche();
 
   let zuletzt = Date.now();
   const puls = setInterval(() => {
     const jetzt = Date.now();
     // War der Rechner zugeklappt, sind nicht alle Handys weg, sondern er hat geschlafen
-    if (jetzt - zuletzt > 5000) for (const h of handys) h.gehoert = jetzt;
+    if (jetzt - zuletzt > 5000) { gehoert = jetzt; for (const h of handys.values()) h.gehoert = jetzt; }
     zuletzt = jetzt;
-    for (const h of [...handys]) if (jetzt - h.gehoert > STILL) h.weg();
-    // Reißt nur der Draht zum Vermittler ab, läuft das Spiel weiter. Neue Handys brauchen ihn aber.
-    if (peer.disconnected && !peer.destroyed) peer.reconnect();
+    for (const h of [...handys.values()]) if (jetzt - h.gehoert > STILL) h.weg();
+    if (!offen) return;
+    if (jetzt - gehoert > STILL) return void neuVerbinden();
+    if (jetzt - gehoert > 2500) ws.send('p');
   }, 2000);
 
   /* ---------- Ende ---------- */
 
   function schliesse() {
+    zuEnde = true;
     sichere();
     clearInterval(puls);
     removeEventListener('pagehide', sichere);
     funk.close();
     for (const r of raeume.values()) r.spiel.schliesse();
-    for (const h of [...handys]) h.weg();
+    alleWeg();
     if (sicherUhr) clearTimeout(sicherUhr);
-    peer.destroy();
+    offen = false;
+    ws.onclose = null;
+    ws.close();
   }
   addEventListener('pagehide', sichere);
   funk.onmessage = () => { schliesse(); bildschirm.melde('ersetzt'); };
@@ -133,21 +165,27 @@ export async function starteZentrale(bildschirm: Leitung) {
 const rufeKopie = (rufe: (n: string, ...a: unknown[]) => void, name: string, daten: object, ok: (x: unknown) => void) =>
   queueMicrotask(() => rufe(name, structuredClone(daten), (a: unknown) => ok(structuredClone(a))));
 
-/** Beim Vermittler unter dem Raumcode anmelden. Neue Räume weichen auf einen anderen Code aus, alte warten auf ihren. */
-async function meldeAn(fest: string | null, schluessel: string): Promise<{ code: string; peer: Peer }> {
-  for (;;) {
-    const code = fest ?? wuerfleCode();
-    const peer = new Peer(peerId(code), { debug: 0, token: schluessel, config: NETZ });
-    const ok = await new Promise<boolean>((fertig) => {
-      peer.once('open', () => fertig(true));
-      peer.once('error', () => fertig(false));
-      setTimeout(() => fertig(false), 10_000);
+/** Meldet den Raum beim Server an und bleibt dran, bis es klappt. null: Der Code gehört jemand anderem. */
+async function meldeAn(code: string, schluessel: string, schluss = () => false): Promise<{ code: string; ws: WebSocket } | null> {
+  for (let n = 0; !schluss(); n++) {
+    const ws = new WebSocket(`${RELAIS}${code}?bildschirm`);
+    const antwort = await new Promise<string>((fertig) => {
+      ws.onopen = () => ws.send(JSON.stringify({ h: schluessel }));
+      ws.onmessage = (e) => fertig(String(e.data));
+      ws.onclose = () => fertig('');
+      setTimeout(() => fertig(''), 8000);
     });
-    if (ok) {
-      peer.on('error', () => { /* Der Puls verbindet neu */ });
-      return { code, peer };
-    }
-    peer.destroy();
-    await new Promise((weiter) => setTimeout(weiter, fest ? 2000 : 800));
+    if (antwort === 'ok') return { code, ws };
+    ws.onmessage = ws.onclose = ws.onopen = null;
+    ws.close();
+    if (antwort === 'belegt') return null;
+    await new Promise((weiter) => setTimeout(weiter, Math.min(500 * 2 ** n, 5000)));
+  }
+  return null;
+}
+async function neuerCode(schluessel: string) {
+  for (;;) {
+    const d = await meldeAn(wuerfleCode(), schluessel);
+    if (d) return d;
   }
 }

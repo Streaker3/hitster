@@ -8,7 +8,7 @@ const zaehler: Plugin = {
   transformIndexHtml: () => [{ tag: 'script', attrs: { 'data-goatcounter': 'https://streaker3.goatcounter.com/count', async: true, src: '//gc.zgo.at/count.js' }, injectTo: 'body' }],
 };
 
-// `--mode web` baut die Fassung ohne Server: Die Handys verbinden sich direkt mit dem großen Bildschirm
+// `--mode web` baut die Webseite: Der große Bildschirm führt das Spiel, der Spiele-Server reicht die Nachrichten weiter
 export default defineConfig(({ mode }) => ({
   plugins: [react(), ...(mode === 'web' ? [zaehler] : [])],
   ...(mode === 'web' && {
