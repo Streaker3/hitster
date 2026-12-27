@@ -67,6 +67,7 @@ export class Spiel {
   spieler: Spieler[] = [];
   auswahl: Auswahl = ALLES;
   chipLeicht = false;
+  einspruchSek: number = REGELN.einspruchMs / 1000;
   ziel = 10;
   song: Song | null = null;
   audio: string | null = null;
@@ -220,14 +221,16 @@ export class Spiel {
     this.geaendert();
   }
 
-  setzeEinstellungen(e: { auswahl?: unknown; ziel?: number; chipLeicht?: unknown }) {
+  setzeEinstellungen(e: { auswahl?: unknown; ziel?: number; chipLeicht?: unknown; einspruchSek?: unknown }) {
     if (this.phase !== 'LOBBY') nein('Einstellungen gehen nur vor dem Spiel.');
     const auswahl = e.auswahl === undefined ? this.auswahl : pruefeAuswahl(e.auswahl);
     if (e.chipLeicht !== undefined && typeof e.chipLeicht !== 'boolean') nein('Diese Einstellung gibt es nicht.');
+    if (e.einspruchSek !== undefined && !(REGELN.einspruchZeiten as readonly unknown[]).includes(e.einspruchSek)) nein('Diese Einspruchszeit gibt es nicht.');
     if (e.ziel !== undefined && (!Number.isInteger(e.ziel) || e.ziel < REGELN.zielMin || e.ziel > REGELN.zielMax)) nein('Ungültige Kartenzahl.');
     this.auswahl = auswahl;
     this.anzahl = waehleSongs(this.songs, auswahl).length;
     if (e.chipLeicht !== undefined) this.chipLeicht = e.chipLeicht as boolean;
+    if (e.einspruchSek !== undefined) this.einspruchSek = e.einspruchSek as number;
     if (e.ziel !== undefined) this.ziel = e.ziel;
     this.geaendert();
   }
@@ -386,7 +389,7 @@ export class Spiel {
     // Auch ohne gelegte Karte dürfen die anderen ran, sonst wäre Abwarten der beste Schutz vor Einspruch
     this.phase = 'EINSPRUCH';
     if (!this.koennenEinsprechen().length) return this.loeseAuf();
-    this.stelle(this.koennenEinsprechen(true).length ? REGELN.einspruchMs : REGELN.einspruchLeerMs, () => this.loeseAuf());
+    this.stelle(this.koennenEinsprechen(true).length ? this.einspruchSek * 1000 : REGELN.einspruchLeerMs, () => this.loeseAuf());
   }
 
   private koennenEinsprechen(nurVerbundene = false) {
@@ -535,7 +538,7 @@ export class Spiel {
   sichern() {
     return {
       pause: this.pause, luecke: this.luecke, text: this.text,
-      code: this.code, hostToken: this.hostToken, phase: this.phase, nr: this.nr, auswahl: this.auswahl, chipLeicht: this.chipLeicht, ziel: this.ziel,
+      code: this.code, hostToken: this.hostToken, phase: this.phase, nr: this.nr, auswahl: this.auswahl, chipLeicht: this.chipLeicht, einspruchSek: this.einspruchSek, ziel: this.ziel,
       spieler: this.spieler, aktiv: this.aktiv, song: this.song?.id ?? null, stapel: this.stapel.map((s) => s.id),
       gespielt: [...this.gespielt], sieger: this.sieger, einsprueche: this.phase === 'EINSPRUCH' ? this.einsprueche.map((e) => e.spieler) : [],
     };
@@ -549,6 +552,7 @@ export class Spiel {
     sp.auswahl = d.auswahl ?? ALLES;
     sp.anzahl = waehleSongs(songs, sp.auswahl).length;
     sp.chipLeicht = d.chipLeicht ?? false;
+    sp.einspruchSek = d.einspruchSek ?? sp.einspruchSek;
     sp.ziel = d.ziel;
     sp.nr = d.nr;
     sp.spieler = d.spieler.map((s) => ({ ...s, verbunden: false }));
@@ -591,6 +595,7 @@ export class Spiel {
       auswahl: this.auswahl,
       anzahl: this.anzahl,
       chipLeicht: this.chipLeicht,
+      einspruchSek: this.einspruchSek,
       ziel: this.ziel,
       spieler: this.spieler.map(({ tokens: _, ...s }) => s),
       aktiv: this.aktiv,

@@ -415,12 +415,29 @@ describe('Wünsche nach dem ersten Spieleabend', () => {
     leer.setzeEinstellungen({ auswahl: { jahre: [], richtungen: ['schlager'], sprache: 'alle' } });
     expect(() => leer.starte()).toThrow(/zu wenige/);
   });
+  it('Einspruchszeit ist einstellbar', () => {
+    const lobby = new Spiel('TEST', viele);
+    expect(st(lobby).einspruchSek).toBe(10);
+    for (const x of [0, 7, -5, '30', null, NaN]) expect(() => lobby.setzeEinstellungen({ einspruchSek: x })).toThrow();
+    lobby.setzeEinstellungen({ einspruchSek: 30 });
+    expect(st(lobby).einspruchSek).toBe(30);
+    for (const sek of REGELN.einspruchZeiten) {
+      const { sp, a } = aufbau();
+      sp.einspruchSek = sek;
+      sp.bestaetige(a.id, sp.nr, { luecke: 0, titel: '', interpret: '' });
+      expect(st(sp)).toMatchObject({ phase: 'EINSPRUCH', dauerMs: sek * 1000 });
+      vi.advanceTimersByTime(sek * 1000 - 1);
+      expect(sp.phase).toBe('EINSPRUCH');
+      vi.advanceTimersByTime(1);
+      expect(sp.phase).toBe('AUFLOESUNG');
+    }
+  });
   it('Einstellungen überstehen Neustart und nächste Runde, alte Sicherungen laden weiter', () => {
     const sp = new Spiel('TEST', viele);
-    sp.setzeEinstellungen({ chipLeicht: true, auswahl: { jahre: [1990], richtungen: [], sprache: 'alle' } });
+    sp.setzeEinstellungen({ chipLeicht: true, einspruchSek: 45, auswahl: { jahre: [1990], richtungen: [], sprache: 'alle' } });
     const d = JSON.parse(JSON.stringify(sp.sichern()));
-    expect(st(Spiel.lade(d, viele, () => {}))).toMatchObject({ chipLeicht: true, anzahl: 10, auswahl: { jahre: [1990] } });
-    delete d.auswahl; delete d.chipLeicht;
-    expect(st(Spiel.lade({ ...d, paket: 'alles' }, viele, () => {}))).toMatchObject({ chipLeicht: false, anzahl: 60 });
+    expect(st(Spiel.lade(d, viele, () => {}))).toMatchObject({ chipLeicht: true, einspruchSek: 45, anzahl: 10, auswahl: { jahre: [1990] } });
+    delete d.auswahl; delete d.chipLeicht; delete d.einspruchSek;
+    expect(st(Spiel.lade({ ...d, paket: 'alles' }, viele, () => {}))).toMatchObject({ chipLeicht: false, einspruchSek: 10, anzahl: 60 });
   });
 });

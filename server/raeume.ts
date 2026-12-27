@@ -148,6 +148,7 @@ export function starteRaeume(songs: Song[], { geaendert, naechsterCode = wuerfle
     auf('host:einstellungen', (d) => alsHost().spiel.setzeEinstellungen({
       auswahl: d.auswahl,
       chipLeicht: d.chipLeicht,
+      einspruchSek: d.einspruchSek,
       ziel: d.ziel === undefined ? undefined : zahl(d.ziel),
     }));
     auf('host:start', () => alsHost().spiel.starte());

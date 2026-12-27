@@ -23,7 +23,7 @@ https://streaker3.github.io/hipster/ braucht zu Hause nichts Installiertes. Der 
 - Wer dran ist, hört den Song und legt die Karte davor, dazwischen oder dahinter. Gleiche Jahre: beide Seiten zählen.
 - Titel und Interpret richtig getippt: +1 Chip. Kleine Tippfehler sind erlaubt. Mit „Leichter Chip“ in der Lobby reicht eins von beiden.
 - 1 Chip: Song überspringen.
-- Danach haben die anderen 10 Sekunden für „Einspruch!“ (1 Chip, andere Lücke). Lag die Karte falsch und der Einspruch richtig, wechselt sie den Besitzer. Passen bei gleichen Jahren mehrere Lücken, bekommt die Karte nur, wer zuerst gelegt hat.
+- Danach haben die anderen 10 Sekunden für „Einspruch!“ (1 Chip, andere Lücke). In der Lobby lassen sich 5 bis 60 Sekunden einstellen. Lag die Karte falsch und der Einspruch richtig, wechselt sie den Besitzer. Passen bei gleichen Jahren mehrere Lücken, bekommt die Karte nur, wer zuerst gelegt hat.
 - Wer zuerst 10 Karten hat, gewinnt. Die Zahl lässt sich in der Lobby ändern.
 - Die Songs lassen sich in der Lobby nach Jahrzehnt, Musikrichtung und Sprache eingrenzen, auch mehrere zugleich.
 

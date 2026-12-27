@@ -6,6 +6,8 @@ export const REGELN = {
   hoerenMs: 3000,
   platzierenMs: 60_000,
   einspruchMs: 10_000,
+  /** Wählbare Einspruchszeiten in Sekunden */
+  einspruchZeiten: [5, 10, 15, 20, 30, 45, 60],
   /** So lange bleibt der letzte mögliche Einspruch zu sehen, bevor aufgelöst wird */
   einspruchZeigenMs: 1600,
   /** Sind alle weg, die Einspruch erheben könnten, bleibt nur kurz Zeit zum Wiederkommen */
@@ -95,6 +97,8 @@ export interface Stand {
   anzahl: number;
   /** Titel oder Interpret reicht schon für einen Chip */
   chipLeicht: boolean;
+  /** So viele Sekunden bleiben für einen Einspruch */
+  einspruchSek: number;
   ziel: number;
   spieler: SpielerSicht[];
   aktiv: string | null;

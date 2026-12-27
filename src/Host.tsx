@@ -219,6 +219,7 @@ function Lobby({ stand, tu, start }: { stand: Stand; tu: Tu; start: () => Promis
   const fehlen = REGELN.minSpieler - stand.spieler.length;
   const kurz = adresse ? ohneHttp(adresse) : '';
   const wahl = (neu: Partial<Auswahl>) => void tu('host:einstellungen', { auswahl: { ...stand.auswahl, ...neu } });
+  const zeiten: readonly number[] = REGELN.einspruchZeiten, zeit = zeiten.indexOf(stand.einspruchSek);
   const knapp = stand.anzahl < zuege(stand.ziel, stand.spieler.length) + stand.spieler.length;
   return (
     <>
@@ -241,6 +242,11 @@ function Lobby({ stand, tu, start }: { stand: Stand; tu: Tu; start: () => Promis
         <button className="schalter" role="switch" aria-checked={stand.chipLeicht} onClick={() => void tu('host:einstellungen', { chipLeicht: !stand.chipLeicht })}>
           <span>Leichter Chip<small>{stand.chipLeicht ? 'Titel oder Interpret reicht' : 'Titel und Interpret nötig'}</small></span><i />
         </button>
+        <div className="ziel" role="group" aria-label="Zeit für Einspruch">
+          <button onClick={() => void tu('host:einstellungen', { einspruchSek: zeiten[zeit - 1] })} disabled={zeit <= 0} aria-label="Weniger Zeit für Einspruch">−</button>
+          <output><b>{stand.einspruchSek}</b> Sek. für Einspruch</output>
+          <button onClick={() => void tu('host:einstellungen', { einspruchSek: zeiten[zeit + 1] })} disabled={zeit >= zeiten.length - 1} aria-label="Mehr Zeit für Einspruch">+</button>
+        </div>
         <div className="ziel" role="group" aria-label="Karten zum Sieg">
           <button onClick={() => void tu('host:einstellungen', { ziel: stand.ziel - 1 })} disabled={stand.ziel <= REGELN.zielMin} aria-label="Weniger Karten">−</button>
           <output><b>{stand.ziel}</b> Karten zum Sieg<small>{knapp ? 'Songs reichen evtl. nicht' : `etwa ${spieldauer(stand.ziel, stand.spieler.length)} Minuten`}</small></output>
