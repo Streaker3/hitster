@@ -219,6 +219,10 @@ input::placeholder { color: #8783a3; opacity: 1; }
 @keyframes schlag { 0% { transform: scale(1.22); } 40% { transform: none; } }
 .led.ansage { position: relative; inset: auto; height: auto; display: block; text-align: center; font-size: calc(33 * var(--e)); line-height: 1; padding: .36em .3em .2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 14px var(--f); }
 
+.achse { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.achse > p { flex: none; display: flex; align-items: center; justify-content: center; gap: .4em; font-size: calc(24 * var(--e)); line-height: 1; padding-top: .1em; color: var(--h); text-shadow: 0 0 12px var(--f); }
+.achse > p::before, .achse > p::after { content: ""; width: .62em; height: .5em; margin-top: -.18em; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.achse > .spaeter::before, .achse > .spaeter::after { clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .senkrecht { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; padding: calc(4 * var(--e)) calc(4 * var(--e)); display: flex; flex-direction: column; }
 .senkrecht { mask-image: linear-gradient(#0000, #000 14px calc(100% - 14px), #0000); }
 .senkrecht::-webkit-scrollbar { display: none; }
@@ -231,6 +235,7 @@ input::placeholder { color: #8783a3; opacity: 1; }
 .luecke { flex: none; height: calc(38 * var(--e)); display: grid; place-items: center; position: relative; }
 .luecke button { width: 100%; height: calc(100% + 8 * var(--e)); margin: calc(-4 * var(--e)) 0; position: relative; z-index: 1; font-size: calc(30 * var(--e)); line-height: 1; color: var(--h); display: flex; align-items: center; gap: calc(10 * var(--e)); }
 .luecke button::before, .luecke button::after { content: ""; flex: 1; height: 3px; border-radius: 2px; background: var(--f); opacity: .75; box-shadow: 0 0 9px var(--f); }
+.luecke button span { font-size: calc(24 * var(--e)); padding-top: .12em; margin-left: calc(-4 * var(--e)); }
 .luecke button:active, .zieht .luecke.drueber button { color: #fff; } .zieht .luecke.drueber { background: color-mix(in srgb, var(--f) 45%, #0000); border-radius: calc(10 * var(--e)); box-shadow: 0 0 18px var(--f); }
 .nurschau .luecke, .nurschau .streifen + .streifen { margin-top: calc(7 * var(--e)); }
 .nurschau .luecke + .streifen { margin-top: calc(7 * var(--e)); }
@@ -293,7 +298,7 @@ input::placeholder { color: #8783a3; opacity: 1; }
   .handy { --e: min(calc(100vh / 390), 1.1px); padding-inline: max(22px, env(safe-area-inset-left)); }
   .handy .zug { display: grid; grid-template-columns: 1fr calc(300 * var(--e)); grid-template-rows: auto auto 1fr; column-gap: 14px; }
   .handy .zug > .led.ansage { display: block; grid-column: 2; grid-row: 1; font-size: calc(27 * var(--e)); }
-  .handy .zug > .senkrecht { grid-column: 1; grid-row: 1 / 4; }
+  .handy .zug > .achse { grid-column: 1; grid-row: 1 / 4; }
   .handy .zug > .reiter { grid-column: 2; grid-row: 2; }
   .handy .zug > .pult, .handy .zug > .einsprechen, .handy .zug > .taste { grid-column: 2; grid-row: 3; align-self: end; }
   .sockel { --d: calc(168 * var(--e)); } .handy .zug .tipp { flex-direction: column; }

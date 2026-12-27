@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection } from '@dnd-kit/core';
 import { FARBEN, REGELN, type Karte, type Stand } from '../shared/typen';
 import { alsUhr, hartnaeckig, merke, useNetz, useRest, type Sende } from './netz';
@@ -188,6 +188,18 @@ function Kopf({ stand, empfangen, ichId }: { stand: Stand; empfangen: number; ic
 
 /* ---------- Zeitleiste ---------- */
 
+/** Rahmen um die Zeitleiste: Oben ist früher, unten später. Steht fest, auch wenn die Liste rollt. */
+const Achse = ({ children }: { children: ReactNode }) => (
+  <div className="achse">
+    <p className="frueher">Früher</p>
+    {children}
+    <p className="spaeter">Später</p>
+  </div>
+);
+
+/** Beschriftung einer Lücke. Ganz oben und ganz unten steht dabei, was sie bedeutet. */
+const Plus = ({ karten, i }: { karten: Karte[]; i: number }) => <>+{(i === 0 || i === karten.length) && <span>{lueckenName(karten, i)}</span>}</>;
+
 function Streifen({ karte, art = '' }: { karte: Karte; art?: string }) {
   return (
     <div className={`streifen ${art}`}>
@@ -215,15 +227,15 @@ function Luecke({ i, karten, gewaehlt, waehle }: { i: number; karten: Karte[]; g
   const { setNodeRef, isOver } = useDroppable({ id: i });
   return (
     <div ref={setNodeRef} data-luecke={i} className={`luecke ${gewaehlt ? 'voll' : ''} ${isOver ? 'drueber' : ''}`}>
-      {gewaehlt ? <Ziehkarte /> : <button onClick={() => waehle(i)} aria-label={`Hier ablegen: ${lueckenName(karten, i)}`}>+</button>}
+      {gewaehlt ? <Ziehkarte /> : <button onClick={() => waehle(i)} aria-label={`Hier ablegen: ${lueckenName(karten, i)}`}><Plus karten={karten} i={i} /></button>}
     </div>
   );
 }
 
-/** Nächste Lücke zum Finger, aber nur innerhalb der Liste. Daneben losgelassen heißt: nichts ändern. */
+/** Nächste Lücke zum Finger, aber nur innerhalb der Liste samt „Früher“ und „Später“. Daneben losgelassen heißt: nichts ändern. */
 const trifft = (liste: () => HTMLElement | null): CollisionDetection => ({ pointerCoordinates: p, droppableContainers }) => {
-  const r = liste()?.getBoundingClientRect();
-  if (!p || !r || p.y < r.top - 20 || p.y > r.bottom + 12 || p.x < r.left - 20 || p.x > r.right + 20) return [];
+  const r = liste()?.parentElement!.getBoundingClientRect();
+  if (!p || !r || p.y < r.top - 8 || p.y > r.bottom + 4 || p.x < r.left - 20 || p.x > r.right + 20) return [];
   let beste: { id: number; weit: number } | null = null;
   for (const el of liste()!.querySelectorAll<HTMLElement>('[data-luecke]')) {
     const q = el.getBoundingClientRect(), weit = Math.abs((q.top + q.bottom) / 2 - p.y);
@@ -286,8 +298,8 @@ function AmZug({ stand, karten, chips, tu, sende, verbunden }: { stand: Stand; k
       const el = liste.current, jetzt = performance.now(), dt = jetzt - letzt;
       letzt = jetzt;
       if (!el || y < 0) return;
-      const r = el.getBoundingClientRect();
-      const richtung = y > r.top - 20 && y < r.top + 44 ? -1 : y < r.bottom + 12 && y > r.bottom - 44 ? 1 : 0;
+      const r = el.getBoundingClientRect(), a = el.parentElement!.getBoundingClientRect();
+      const richtung = y > a.top - 8 && y < r.top + 44 ? -1 : y < a.bottom + 4 && y > r.bottom - 44 ? 1 : 0;
       seit = richtung ? seit + dt : 0;
       if (seit > 250) el.scrollTop += richtung * dt * 0.28;
     };
@@ -321,7 +333,7 @@ function AmZug({ stand, karten, chips, tu, sende, verbunden }: { stand: Stand; k
     >
       <main className="zug">
         <p className="led ansage">{luecke !== null ? lueckenName(karten, luecke) : stand.phase === 'HOEREN' ? 'Du bist dran! Hör hin' : 'Wohin damit?'}</p>
-        <div className={`senkrecht ${zieht ? 'zieht' : ''}`} ref={liste}>
+        <Achse><div className={`senkrecht ${zieht ? 'zieht' : ''}`} ref={liste}>
           {karten.map((k, i) => (
             <div key={k.id}>
               <Luecke i={i} karten={karten} gewaehlt={luecke === i} waehle={waehle} />
@@ -329,7 +341,7 @@ function AmZug({ stand, karten, chips, tu, sende, verbunden }: { stand: Stand; k
             </div>
           ))}
           <Luecke i={karten.length} karten={karten} gewaehlt={luecke === karten.length} waehle={waehle} />
-        </div>
+        </div></Achse>
         <div className="pult">
           {luecke === null && <div className="ablage"><Ziehkarte /><span>Zieh die Karte hoch<br />oder tipp auf +</span></div>}
           <div className="tipp">
@@ -361,10 +373,10 @@ function Liste({ karten, stand, waehle, zeige }: { karten: Karte[]; stand: Stand
     const s = e && stand!.spieler.find((x) => x.id === e.spieler);
     if (luecke === i) teile.push(<div key={`l${i}`} className="luecke voll"><Griff /></div>);
     else if (e && s) teile.push(<div key={`l${i}`} className="luecke"><span className="fahne" style={farbig(s.farbe)}>{s.name}!</span></div>);
-    else if (waehle) teile.push(<div key={`l${i}`} className="luecke"><button onClick={() => waehle(i)} aria-label={`Einspruch: ${lueckenName(karten, i)}`}>+</button></div>);
+    else if (waehle) teile.push(<div key={`l${i}`} className="luecke"><button onClick={() => waehle(i)} aria-label={`Einspruch: ${lueckenName(karten, i)}`}><Plus karten={karten} i={i} /></button></div>);
     if (karten[i]) teile.push(<Streifen key={karten[i]!.id} karte={karten[i]!} />);
   }
-  return <div className={`senkrecht ${waehle ? '' : 'nurschau'}`} ref={el}>{teile}</div>;
+  return <Achse><div className={`senkrecht ${waehle ? '' : 'nurschau'}`} ref={el}>{teile}</div></Achse>;
 }
 
 function Zuschauen({ stand, ichId, tu }: { stand: Stand; ichId: string; tu: Tu }) {
