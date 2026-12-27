@@ -1,0 +1,433 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection } from '@dnd-kit/core';
+import { FARBEN, REGELN, type Karte, type Stand } from '../shared/typen';
+import { alsUhr, hartnaeckig, merke, useNetz, useRest, type Sende } from './netz';
+import { aufgedeckt, phasenZeit, vorDerAufloesung } from './bilanz';
+import { Brille, Chips, Passt, TippErgebnis, ausgang, farbig, lueckenName, rangfolge } from './Teile';
+
+type Platz = { code: string; id: string; token: string };
+type Tu = (name: string, daten?: object, gilt?: () => boolean) => Promise<boolean>;
+
+/** Kennung dieses Handys. Geht die Antwort beim Beitritt verloren, erkennt der Server es daran wieder. */
+const kennung = merke.lies<string>('hipster-kennung') ?? [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+merke.setze('hipster-kennung', kennung);
+
+export function Handy({ code }: { code: string }) {
+  const ort = `hipster-platz-${code}`;
+  const [lage, setLage] = useState<'laedt' | 'beitritt' | 'drin' | 'kein-raum'>('laedt');
+  const [vergeben, setVergeben] = useState<string[]>([]);
+  const [fehler, setFehler] = useState('');
+  const [wahl, setWahl] = useState<string | null>(null);
+  const lauf = useRef(0);
+  const { stand, empfangen, verbunden, raus, sende } = useNetz(async (sende) => {
+    const nr = ++lauf.current;
+    const gilt = () => nr === lauf.current;
+    const platz = merke.lies<Platz>(ort);
+    if (platz) {
+      const a = await hartnaeckig<Platz>(sende, 'spieler:zurueck', { ...platz, holen: merke.lies('hipster-holen') }, gilt);
+      if (!gilt()) return;
+      merke.setze('hipster-holen', null);
+      if (a.ok) return setLage('drin');
+    }
+    const r = await hartnaeckig<{ farben: string[] }>(sende, 'raum:pruefen', { code }, gilt);
+    if (!gilt()) return;
+    if (r.ok) setVergeben(r.farben);
+    setLage(r.ok ? 'beitritt' : 'kein-raum');
+  });
+
+  useEffect(() => {
+    if (!fehler) return;
+    const t = setTimeout(() => setFehler(''), 4000);
+    return () => clearTimeout(t);
+  }, [fehler]);
+
+  // Mit `gilt` wird im Funkloch weiter versucht, solange die Aktion noch Sinn hat
+  const tu: Tu = async (name, daten, gilt) => {
+    const a = gilt ? await hartnaeckig(sende, name, daten, gilt) : await sende(name, daten);
+    if (!a.ok) setFehler(a.fehler);
+    return a.ok;
+  };
+
+  const beitreten = async (name: string, farbe: string) => {
+    const a = await sende<Platz>('spieler:beitreten', { code, name, farbe, kennung });
+    if (!a.ok) return setFehler(a.fehler);
+    merke.setze(ort, { code: a.code, id: a.id, token: a.token });
+    merke.setze('hipster-name', name);
+    setLage('drin');
+  };
+
+  const ich = stand?.spieler.find((s) => s.id === stand.ich?.id);
+  const drin = lage === 'drin' && stand && ich;
+  let inhalt;
+  if (raus)
+    inhalt = (
+      <main className="mitte">
+        <h1>{raus === 'entfernt' ? 'Du bist raus' : 'Woanders offen'}</h1>
+        <p>{raus === 'entfernt' ? 'Du wurdest am großen Bildschirm entfernt.' : 'Dein Platz läuft in einem anderen Tab oder Handy.'}</p>
+        <button className="taste" onClick={() => { merke.setze('hipster-holen', true); location.reload(); }}>{raus === 'entfernt' ? 'Neu beitreten' : 'Hier weiterspielen'}</button>
+      </main>
+    );
+  else if (lage === 'kein-raum') inhalt = <main className="mitte"><h1>Raum {code} gibt es nicht</h1><p>Prüf den Code auf dem großen Bildschirm.</p><a className="taste" href="/">Code neu eingeben</a></main>;
+  else if (lage === 'beitritt') inhalt = <Beitritt vergeben={vergeben} beitreten={beitreten} code={code} zeige={setWahl} />;
+  else if (!drin) inhalt = <main className="mitte"><Brille dreht /><p>Verbinde …</p></main>;
+  else inhalt = <Spielen stand={stand} empfangen={empfangen} verbunden={verbunden} tu={tu} sende={sende} />;
+
+  return (
+    <div className="handy" style={farbig(ich?.farbe ?? wahl ?? '#9670ff')}>
+      {inhalt}
+      {!verbunden && !raus && lage !== 'laedt' && <p className="meldung" role="status">Keine Verbindung …</p>}
+      {fehler && verbunden && <button className="meldung" role="alert" onClick={() => setFehler('')}>{fehler}</button>}
+    </div>
+  );
+}
+
+function FarbWahl({ farbe, vergeben, waehle }: { farbe: string; vergeben: string[]; waehle: (f: string) => void }) {
+  return (
+    <div className="farben" role="group" aria-label="Deine Brille">
+      {FARBEN.map((f, i) => (
+        <button key={f} type="button" style={farbig(f)} className={f === farbe ? 'an' : ''} disabled={vergeben.includes(f) && f !== farbe} aria-pressed={f === farbe} aria-label={`Farbe ${i + 1}`} onClick={() => waehle(f)}>
+          <Brille />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Beitritt({ vergeben, beitreten, code, zeige }: { vergeben: string[]; zeige: (f: string) => void; beitreten: (name: string, farbe: string) => Promise<void>; code: string }) {
+  const [name, setName] = useState((merke.lies<string>('hipster-name') ?? '').slice(0, REGELN.maxName));
+  const [farbe, setFarbe] = useState<string>(FARBEN.find((f) => !vergeben.includes(f)) ?? FARBEN[0]);
+  const [laeuft, setLaeuft] = useState(false);
+  useEffect(() => zeige(farbe), [farbe, zeige]);
+  return (
+    <main className="beitreten">
+      <div className="led kopfzeile"><span>Hipster</span><span>Raum {code}</span></div>
+      <form onSubmit={async (e) => { e.preventDefault(); setLaeuft(true); await beitreten(name.trim(), farbe); setLaeuft(false); }}>
+        <label htmlFor="name">Dein Name oder Teamname</label>
+        <input id="name" value={name} maxLength={REGELN.maxName} onChange={(e) => setName(e.target.value)} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" />
+        <span className="beschriftung">Deine Brille</span>
+        <FarbWahl farbe={farbe} vergeben={vergeben} waehle={setFarbe} />
+        <button className="taste gross" disabled={!name.trim() || laeuft}>Mitspielen</button>
+      </form>
+    </main>
+  );
+}
+
+function Spielen({ stand, empfangen, verbunden, tu, sende }: { stand: Stand; empfangen: number; verbunden: boolean; tu: Tu; sende: Sende }) {
+  const ichId = stand.ich!.id;
+  const ich = stand.spieler.find((s) => s.id === ichId)!;
+  const dran = stand.aktiv === ichId;
+  useEffect(() => {
+    if (dran && stand.phase === 'HOEREN') navigator.vibrate?.(120);
+    if (!dran && stand.phase === 'EINSPRUCH') navigator.vibrate?.([60, 60, 60]);
+  }, [dran, stand.nr, stand.phase]);
+
+  if (stand.phase === 'LOBBY')
+    return (
+      <main className="wartet">
+        <Brille dreht />
+        <h1 className="led">Du bist drin, {ich.name}!</h1>
+        <p>{stand.spieler.length === 1 ? 'Noch bist du allein.' : `Ihr seid zu ${['', '', 'zweit', 'dritt', 'viert', 'fünft', 'sechst', 'siebt', 'acht'][stand.spieler.length]}.`} Gleich geht es los.</p>
+        <span className="beschriftung">Deine Brille</span>
+        <FarbWahl farbe={ich.farbe} vergeben={stand.spieler.map((s) => s.farbe)} waehle={(farbe) => void tu('spieler:farbe', { farbe })} />
+      </main>
+    );
+  if (stand.phase === 'ENDE') {
+    const gewonnen = stand.sieger.includes(ichId);
+    return (
+      <main className={`wartet ${gewonnen ? 'gewonnen' : ''}`}>
+        <Brille dreht={gewonnen} />
+        <h1 className="led">{gewonnen ? 'Gewonnen!' : 'Vorbei!'}</h1>
+        <ol className="rangliste">
+          {rangfolge(stand).map((s) => (
+            <li key={s.id} className={s.id === ichId ? 'ich' : ''} style={farbig(s.farbe)}><span>{s.name}</span><b>{s.karten.length}</b></li>
+          ))}
+        </ol>
+        <p>Neue Runde am großen Bildschirm</p>
+      </main>
+    );
+  }
+  return (
+    <>
+      <Kopf stand={stand} empfangen={empfangen} ichId={ichId} />
+      {stand.phase === 'AUFLOESUNG' ? <Aufgedeckt key={stand.nr} stand={stand} empfangen={empfangen} ichId={ichId} tu={tu} />
+        : dran ? <AmZug key={stand.nr} stand={stand} karten={ich.karten} chips={ich.chips} tu={tu} sende={sende} verbunden={verbunden} />
+        : <Zuschauen key={stand.nr} stand={stand} ichId={ichId} tu={tu} />}
+      {stand.pause && <div className="schleier" role="status"><div className="led"><b>Pause</b><small>{stand.pause === 'ton' ? 'Die Musik lädt nicht' : stand.pause === 'host' ? 'Der große Bildschirm ist weg' : 'Gleich geht es weiter'}</small></div></div>}
+    </>
+  );
+}
+
+/** Zählt mit, bis der große Bildschirm das Ergebnis gezeigt hat */
+function useOffen(stand: Stand, empfangen: number) {
+  const [, neu] = useState(0);
+  const offen = aufgedeckt(stand, empfangen);
+  useEffect(() => {
+    if (offen || stand.pause) return;
+    const t = setTimeout(() => neu((x) => x + 1), REGELN.spannungMs - phasenZeit(stand, empfangen) + 20);
+    return () => clearTimeout(t);
+  });
+  return offen;
+}
+
+function Kopf({ stand, empfangen, ichId }: { stand: Stand; empfangen: number; ichId: string }) {
+  const offen = useOffen(stand, empfangen);
+  const ich = (offen ? stand.spieler : vorDerAufloesung(stand)).find((s) => s.id === ichId)!;
+  const rest = useRest(stand, empfangen);
+  const zeigt = rest !== null && (stand.phase === 'PLATZIEREN' || stand.phase === 'EINSPRUCH');
+  const knapp = zeigt && rest <= (stand.phase === 'EINSPRUCH' ? 3000 : 5000);
+  return (
+    <header className="led kopfzeile">
+      <span className="name"><Passt text={ich.name} h={1} w={3.35} einheit="em" /></span>
+      <span className="punkte" aria-label={`${ich.karten.length} von ${stand.ziel} Karten`}><b>{ich.karten.length}</b>/{stand.ziel}</span>
+      <Chips n={ich.chips} />
+      {zeigt && <span className={`uhr ${knapp ? 'knapp' : ''}`}>{alsUhr(rest)}</span>}
+    </header>
+  );
+}
+
+/* ---------- Zeitleiste ---------- */
+
+function Streifen({ karte, art = '' }: { karte: Karte; art?: string }) {
+  return (
+    <div className={`streifen ${art}`}>
+      <b>{karte.jahr}</b>
+      <span><i>{karte.titel}</i><small>{karte.interpret}</small></span>
+    </div>
+  );
+}
+
+/** Die verdeckte Karte: ein Metallgriff mit Plattenbrille */
+const Griff = () => (
+  <div className="griff"><Brille /></div>
+);
+
+function Ziehkarte() {
+  const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id: 'karte' });
+  return (
+    <div ref={setNodeRef} {...listeners} {...attributes} tabIndex={-1} className={`ziehkarte ${isDragging ? 'unterwegs' : ''}`} aria-label="Verdeckte Karte">
+      <Griff />
+    </div>
+  );
+}
+
+function Luecke({ i, karten, gewaehlt, waehle }: { i: number; karten: Karte[]; gewaehlt: boolean; waehle: (i: number) => void }) {
+  const { setNodeRef, isOver } = useDroppable({ id: i });
+  return (
+    <div ref={setNodeRef} data-luecke={i} className={`luecke ${gewaehlt ? 'voll' : ''} ${isOver ? 'drueber' : ''}`}>
+      {gewaehlt ? <Ziehkarte /> : <button onClick={() => waehle(i)} aria-label={`Hier ablegen: ${lueckenName(karten, i)}`}>+</button>}
+    </div>
+  );
+}
+
+/** Nächste Lücke zum Finger, aber nur innerhalb der Liste. Daneben losgelassen heißt: nichts ändern. */
+const trifft = (liste: () => HTMLElement | null): CollisionDetection => ({ pointerCoordinates: p, droppableContainers }) => {
+  const r = liste()?.getBoundingClientRect();
+  if (!p || !r || p.y < r.top - 20 || p.y > r.bottom + 12 || p.x < r.left - 20 || p.x > r.right + 20) return [];
+  let beste: { id: number; weit: number } | null = null;
+  for (const el of liste()!.querySelectorAll<HTMLElement>('[data-luecke]')) {
+    const q = el.getBoundingClientRect(), weit = Math.abs((q.top + q.bottom) / 2 - p.y);
+    if (!beste || weit < beste.weit) beste = { id: Number(el.dataset.luecke), weit };
+  }
+  const c = beste && droppableContainers.find((d) => d.id === beste.id);
+  return c ? [{ id: c.id, data: { droppableContainer: c } }] : [];
+};
+
+const zurGelegten = (liste: HTMLElement | null) => liste?.querySelector('.voll')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+
+/* ---------- Am Zug ---------- */
+
+function AmZug({ stand, karten, chips, tu, sende, verbunden }: { stand: Stand; karten: Karte[]; chips: number; tu: Tu; sende: Sende; verbunden: boolean }) {
+  const [luecke, setLuecke] = useState<number | null>(stand.luecke);
+  const [titel, setTitel] = useState(stand.ich!.titel);
+  const [interpret, setInterpret] = useState(stand.ich!.interpret);
+  const [zieht, setZieht] = useState(false);
+  const [sendet, setSendet] = useState(false);
+  const liste = useRef<HTMLDivElement>(null);
+  const [kollision] = useState(() => trifft(() => liste.current));
+  const sensoren = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const frei = (stand.phase === 'PLATZIEREN' || stand.phase === 'HOEREN') && !stand.pause;
+  const nr = stand.nr;
+
+  const waehle = (i: number) => {
+    if (!frei) return;
+    setLuecke(i);
+    navigator.vibrate?.(15);
+    void sende('zug:entwurf', { nr, luecke: i });
+  };
+  // Laufend sichern, damit alles auch zählt, wenn die Zeit abläuft. Nach einem Funkloch noch mal komplett.
+  const entwurf = useRef({ luecke, titel, interpret });
+  entwurf.current = { luecke, titel, interpret };
+  const schicke = useCallback(() => {
+    const { luecke, ...text } = entwurf.current;
+    void sende('zug:entwurf', { nr, ...text, ...(luecke === null ? {} : { luecke }) });
+  }, [nr, sende]);
+  const erstes = useRef(true);
+  useEffect(() => {
+    if (erstes.current) { erstes.current = false; return; }
+    const t = setTimeout(schicke, 250);
+    return () => clearTimeout(t);
+  }, [titel, interpret, verbunden, stand.pause, schicke]);
+  // Beim Neuladen oder Wegwischen sofort sichern, nicht erst nach der Tipppause
+  useEffect(() => {
+    addEventListener('pagehide', schicke);
+    return () => removeEventListener('pagehide', schicke);
+  }, [schicke]);
+
+  useEffect(() => { if (entwurf.current.luecke !== null) zurGelegten(liste.current); }, []);
+
+  /* Eigenes, ruhiges Mitrollen: erst wenn der Finger kurz am Rand der Liste bleibt */
+  useEffect(() => {
+    if (!zieht) return;
+    let y = -1, seit = 0, bild = 0, letzt = performance.now();
+    const merk = (e: PointerEvent) => { y = e.clientY; };
+    const roll = () => {
+      bild = requestAnimationFrame(roll);
+      const el = liste.current, jetzt = performance.now(), dt = jetzt - letzt;
+      letzt = jetzt;
+      if (!el || y < 0) return;
+      const r = el.getBoundingClientRect();
+      const richtung = y > r.top - 20 && y < r.top + 44 ? -1 : y < r.bottom + 12 && y > r.bottom - 44 ? 1 : 0;
+      seit = richtung ? seit + dt : 0;
+      if (seit > 250) el.scrollTop += richtung * dt * 0.28;
+    };
+    addEventListener('pointermove', merk);
+    roll();
+    return () => { removeEventListener('pointermove', merk); cancelAnimationFrame(bild); };
+  }, [zieht]);
+
+  if (stand.phase === 'EINSPRUCH')
+    return (
+      <main className="zug">
+        <p className="led ansage">Liegt! Einsprüche?</p>
+        <Liste karten={karten} stand={stand} />
+      </main>
+    );
+
+  const absenden = async (name: string, daten: object) => {
+    setSendet(true);
+    await tu(name, daten);
+    setSendet(false);
+  };
+  const darfHandeln = stand.phase === 'PLATZIEREN' && !stand.pause && !sendet;
+  return (
+    <DndContext
+      sensors={sensoren}
+      collisionDetection={kollision}
+      autoScroll={false}
+      onDragStart={() => setZieht(true)}
+      onDragCancel={() => setZieht(false)}
+      onDragEnd={(e) => { setZieht(false); if (e.over) waehle(Number(e.over.id)); }}
+    >
+      <main className="zug">
+        <p className="led ansage">{luecke !== null ? lueckenName(karten, luecke) : stand.phase === 'HOEREN' ? 'Du bist dran! Hör hin' : 'Wohin damit?'}</p>
+        <div className={`senkrecht ${zieht ? 'zieht' : ''}`} ref={liste}>
+          {karten.map((k, i) => (
+            <div key={k.id}>
+              <Luecke i={i} karten={karten} gewaehlt={luecke === i} waehle={waehle} />
+              <Streifen karte={k} />
+            </div>
+          ))}
+          <Luecke i={karten.length} karten={karten} gewaehlt={luecke === karten.length} waehle={waehle} />
+        </div>
+        <div className="pult">
+          {luecke === null && <div className="ablage"><Ziehkarte /><span>Zieh die Karte hoch<br />oder tipp auf +</span></div>}
+          <div className="tipp">
+            <input value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="Titel" aria-label="Titel" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={80} enterKeyHint="done" onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+            <input value={interpret} onChange={(e) => setInterpret(e.target.value)} placeholder="Interpret" aria-label="Interpret" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={80} enterKeyHint="done" onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+          </div>
+          <small className="bonus">{stand.chipLeicht ? 'Titel oder Interpret richtig' : 'Beides richtig'}: +1 Chip</small>
+          <div className="knoepfe">
+            <button className="taste grau" disabled={!darfHandeln || chips < 1} onClick={() => void absenden('zug:ueberspringen', { nr })}>Überspringen<small>1 Chip</small></button>
+            <button className="taste" disabled={!darfHandeln || luecke === null} onClick={() => void absenden('zug:bestaetigen', { nr, luecke, titel, interpret })}>Bestätigen</button>
+          </div>
+        </div>
+      </main>
+      <DragOverlay dropAnimation={null}>{zieht ? <Griff /> : null}</DragOverlay>
+    </DndContext>
+  );
+}
+
+/* ---------- Zuschauen ---------- */
+
+/** Zeitleiste zum Ansehen, auf Wunsch mit wählbaren Lücken */
+function Liste({ karten, stand, waehle, zeige }: { karten: Karte[]; stand: Stand | null; waehle?: (i: number) => void; zeige?: unknown }) {
+  const el = useRef<HTMLDivElement>(null);
+  const luecke = stand?.luecke ?? null;
+  useEffect(() => { if (luecke !== null) zurGelegten(el.current); }, [luecke, zeige]);
+  const teile = [];
+  for (let i = 0; i <= karten.length; i++) {
+    const e = stand?.einsprueche.find((x) => x.luecke === i);
+    const s = e && stand!.spieler.find((x) => x.id === e.spieler);
+    if (luecke === i) teile.push(<div key={`l${i}`} className="luecke voll"><Griff /></div>);
+    else if (e && s) teile.push(<div key={`l${i}`} className="luecke"><span className="fahne" style={farbig(s.farbe)}>{s.name}!</span></div>);
+    else if (waehle) teile.push(<div key={`l${i}`} className="luecke"><button onClick={() => waehle(i)} aria-label={`Einspruch: ${lueckenName(karten, i)}`}>+</button></div>);
+    if (karten[i]) teile.push(<Streifen key={karten[i]!.id} karte={karten[i]!} />);
+  }
+  return <div className={`senkrecht ${waehle ? '' : 'nurschau'}`} ref={el}>{teile}</div>;
+}
+
+function Zuschauen({ stand, ichId, tu }: { stand: Stand; ichId: string; tu: Tu }) {
+  const [meine, setMeine] = useState(false);
+  const [waehlt, setWaehlt] = useState(false);
+  const [sendet, setSendet] = useState(false);
+  // Solange Einspruch möglich ist, wird er auch nach einem Funkloch noch nachgeschickt
+  const gilt = useRef(false);
+  gilt.current = stand.phase === 'EINSPRUCH' && !stand.einsprueche.some((e) => e.spieler === ichId);
+  useEffect(() => () => { gilt.current = false; }, []);
+  const aktiv = stand.spieler.find((s) => s.id === stand.aktiv);
+  const ich = stand.spieler.find((s) => s.id === ichId)!;
+  if (!aktiv) return null;
+  const einspruch = stand.phase === 'EINSPRUCH';
+  const mein = stand.einsprueche.some((e) => e.spieler === ichId);
+  const gepasst = stand.gepasst.includes(ichId);
+  const offen = einspruch && !mein && !gepasst;
+  const darf = offen && ich.chips > 0;
+  const zeigeMeine = meine && !darf;
+  const schicke = async (name: string, daten: object) => {
+    setSendet(true);
+    await tu(name, { nr: stand.nr, ...daten }, () => gilt.current);
+    setSendet(false);
+  };
+  return (
+    <main className="zug" style={farbig((zeigeMeine ? ich : aktiv).farbe)}>
+      <p className="led ansage">
+        {darf && waehlt ? 'Wo gehört sie hin?'
+          : darf ? (stand.luecke === null ? 'Nichts gelegt!' : 'Liegt das richtig?')
+          : mein ? 'Einspruch liegt!'
+          : einspruch ? (offen ? 'Kein Chip für Einspruch' : 'Gleich wird aufgedeckt')
+          : `${aktiv.name} ist dran`}
+      </p>
+      {!darf && (
+        <div className="reiter" role="group" aria-label="Zeitleiste wählen">
+          <button aria-pressed={!zeigeMeine} onClick={() => setMeine(false)}>{aktiv.name}</button>
+          <button aria-pressed={zeigeMeine} onClick={() => setMeine(true)}>Meine Karten</button>
+        </div>
+      )}
+      <Liste karten={zeigeMeine ? ich.karten : aktiv.karten} stand={zeigeMeine ? null : stand} zeige={`${stand.phase}${waehlt}`} waehle={darf && waehlt && !sendet ? (luecke) => void schicke('zug:einspruch', { luecke }) : undefined} />
+      {darf && (waehlt ? <button className="taste grau" onClick={() => setWaehlt(false)}>Doch nicht</button> : (
+        <div className="einsprechen">
+          <div className="sockel"><button className="dom" onClick={() => setWaehlt(true)}>Einspruch!<small>1 Chip</small></button></div>
+          <button className="taste grau" disabled={sendet} onClick={() => void schicke('zug:passen', {})}>Stimmt so</button>
+        </div>
+      ))}
+    </main>
+  );
+}
+
+function Aufgedeckt({ stand, empfangen, ichId, tu }: { stand: Stand; empfangen: number; ichId: string; tu: Tu }) {
+  const offen = useOffen(stand, empfangen);
+  const [sendet, setSendet] = useState(false);
+  const a = stand.aufloesung!;
+  const { kopf, satz, gut } = ausgang(stand, ichId);
+  useEffect(() => { if (offen && (a.aktiv === ichId || a.einsprueche.some((e) => e.spieler === ichId))) navigator.vibrate?.(gut ? [40, 40, 120] : 250); }, [offen]);
+  if (!offen) return <main className="hinsehen"><Brille dreht /><h1 className="led">Schau auf den Bildschirm!</h1></main>;
+  return (
+    <main className={`ergebnis ${gut ? 'gut' : 'schlecht'}`}>
+      <h1 className="led">{kopf}</h1>
+      <div className="led jahr"><b>{a.karte.jahr}</b><span>{a.karte.titel}</span><span className="wer">{a.karte.interpret}</span></div>
+      <p>{satz}</p>
+      {a.aktiv === ichId && <TippErgebnis stand={stand} />}
+      {a.aktiv === ichId && <button className="taste gross" disabled={sendet} onClick={async () => { setSendet(true); if (!(await tu('zug:weiter', { nr: stand.nr }))) setSendet(false); }}>Weiter</button>}
+    </main>
+  );
+}

@@ -1,0 +1,426 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { REGELN, type Richtung, type Song, type Sprache } from '../shared/typen';
+import { Spiel, lueckePasst, waehleSongs } from '../server/spiel';
+import { ausgang } from '../src/Teile';
+
+const song = (jahr: number, id = `s${jahr}`): Song => ({ id, titel: `Titel ${id}`, interpret: `Band ${id}`, jahr, titelAuch: [], interpretAuch: [], deutsch: false, richtung: 'pop', audioUrl: '' });
+const viele = Array.from({ length: 60 }, (_, i) => song(1960 + i));
+
+beforeEach(() => { vi.useFakeTimers(); });
+afterEach(() => { vi.useRealTimers(); });
+
+/** Spiel mit festen Zeitleisten und bekanntem nächsten Song, aktiv ist immer A, bereit zum Platzieren */
+function aufbau(opt: { a?: number[]; b?: number[]; c?: number[]; song?: number; ziel?: number } = {}) {
+  const sp = new Spiel('TEST', viele, () => {}, () => 0);
+  const [a, b, c] = ['Anna', 'Ben', 'Cem'].map((n) => sp.tritBei(n));
+  sp.setzeEinstellungen({ ziel: opt.ziel ?? 10 });
+  sp.starte();
+  a!.karten = (opt.a ?? [1975, 1984, 1999]).map((j) => song(j, `a${j}`));
+  b!.karten = (opt.b ?? [1980]).map((j) => song(j, `b${j}`));
+  c!.karten = (opt.c ?? [1990]).map((j) => song(j, `c${j}`));
+  sp.song = song(opt.song ?? 1990, 'neu');
+  sp.tonLaeuft(sp.audio!);
+  vi.advanceTimersByTime(REGELN.hoerenMs);
+  expect(sp.phase).toBe('PLATZIEREN');
+  return { sp, a: a!, b: b!, c: c! };
+}
+const st = (sp: Spiel) => sp.sicht({ host: true });
+
+describe('Lücken', () => {
+  const k = [1975, 1984, 1984, 1999].map((j) => song(j));
+  it('davor, dazwischen, danach', () => {
+    expect(lueckePasst(k, 0, 1970)).toBe(true);
+    expect(lueckePasst(k, 1, 1980)).toBe(true);
+    expect(lueckePasst(k, 4, 2005)).toBe(true);
+    expect(lueckePasst(k, 1, 1990)).toBe(false);
+  });
+  it('gleiches Jahr zählt auf beiden Seiten', () => {
+    for (const l of [1, 2, 3]) expect(lueckePasst(k, l, 1984)).toBe(true);
+    expect(lueckePasst(k, 4, 1984)).toBe(false);
+  });
+});
+
+describe('Zug', () => {
+  it('Start: je eine Karte und zwei Chips, Zeit erst wenn der Ton läuft', () => {
+    const sp = new Spiel('TEST', viele);
+    sp.tritBei('Anna'); sp.tritBei('Ben'); sp.starte();
+    expect(sp.spieler.map((s) => [s.karten.length, s.chips])).toEqual([[1, 2], [1, 2]]);
+    vi.advanceTimersByTime(120_000);
+    expect(sp.phase).toBe('HOEREN');
+    expect(sp.pause).toBe('ton');
+    expect(st(sp).restMs).toBe(null);
+  });
+  it('richtig: Karte bleibt an der Stelle', () => {
+    const { sp, a, b, c } = aufbau();
+    sp.bestaetige(a.id, sp.nr, { luecke: 2 });
+    expect(sp.phase).toBe('EINSPRUCH');
+    sp.passe(b.id, sp.nr); sp.passe(c.id, sp.nr);
+    expect(sp.phase).toBe('AUFLOESUNG');
+    expect(a.karten.map((k) => k.jahr)).toEqual([1975, 1984, 1990, 1999]);
+    expect(st(sp).aufloesung).toMatchObject({ richtig: true, gewinner: a.id });
+  });
+  it('falsch ohne Einspruch: Karte fliegt raus, nach 10 s wird aufgelöst', () => {
+    const { sp, a } = aufbau();
+    sp.bestaetige(a.id, sp.nr, { luecke: 0 });
+    vi.advanceTimersByTime(REGELN.einspruchMs - 1);
+    expect(sp.phase).toBe('EINSPRUCH');
+    vi.advanceTimersByTime(1);
+    expect(st(sp).aufloesung).toMatchObject({ richtig: false, gewinner: null });
+    expect(a.karten).toHaveLength(3);
+  });
+  it('Zeit um: der Entwurf zählt, ohne Entwurf ist die Karte weg', () => {
+    const x = aufbau();
+    x.sp.entwurf(x.a.id, x.sp.nr, { luecke: 2, titel: 'titel neu', interpret: 'band neu' });
+    vi.advanceTimersByTime(REGELN.platzierenMs);
+    expect(x.sp.phase).toBe('EINSPRUCH');
+    vi.advanceTimersByTime(REGELN.einspruchMs);
+    expect(x.a.karten).toHaveLength(4);
+    expect(x.a.chips).toBe(3);
+    const y = aufbau();
+    vi.advanceTimersByTime(REGELN.platzierenMs + REGELN.einspruchMs);
+    expect(y.sp.phase).toBe('AUFLOESUNG');
+    expect(y.a.karten).toHaveLength(3);
+  });
+  it('nach der Auflösung ist der Nächste dran, alte Klicks verpuffen', () => {
+    const { sp, a, b } = aufbau();
+    const alt = sp.nr;
+    sp.bestaetige(a.id, alt, { luecke: 2 });
+    vi.advanceTimersByTime(REGELN.einspruchMs);
+    sp.weiter(alt);
+    expect(st(sp).aktiv).toBe(b.id);
+    sp.weiter(alt);
+    expect(st(sp).aktiv).toBe(b.id);
+    expect(() => sp.bestaetige(a.id, alt, { luecke: 0 })).toThrow();
+  });
+  it('andere dürfen nicht platzieren, Unsinn wird abgelehnt', () => {
+    const { sp, a, b } = aufbau();
+    expect(() => sp.bestaetige(b.id, sp.nr, { luecke: 0 })).toThrow(/nicht dran/);
+    for (const l of [-1, 4, 1.5, NaN]) expect(() => sp.bestaetige(a.id, sp.nr, { luecke: l })).toThrow();
+  });
+});
+
+describe('Einspruch und Chips', () => {
+  it('Einspruch gewinnt die Karte, wird richtig einsortiert, kostet einen Chip', () => {
+    const { sp, a, b, c } = aufbau({ b: [1980, 1995] });
+    sp.bestaetige(a.id, sp.nr, { luecke: 0 });
+    sp.erhebeEinspruch(b.id, sp.nr, 2);
+    expect(() => sp.erhebeEinspruch(c.id, sp.nr, 2)).toThrow(/schneller/);
+    expect(() => sp.erhebeEinspruch(c.id, sp.nr, 0)).toThrow(/schon/);
+    sp.erhebeEinspruch(c.id, sp.nr, 1);
+    expect(sp.phase).toBe('EINSPRUCH');
+    vi.advanceTimersByTime(REGELN.einspruchZeigenMs);
+    expect(sp.phase).toBe('AUFLOESUNG');
+    expect(b.karten.map((k) => k.jahr)).toEqual([1980, 1990, 1995]);
+    expect([a.chips, b.chips, c.chips]).toEqual([2, 1, 1]);
+  });
+  it('liegt der aktive Spieler richtig, ist der Chip weg', () => {
+    const { sp, a, b } = aufbau({ song: 1984 });
+    sp.bestaetige(a.id, sp.nr, { luecke: 1 });
+    sp.erhebeEinspruch(b.id, sp.nr, 2);
+    vi.advanceTimersByTime(REGELN.einspruchMs);
+    expect(st(sp).aufloesung).toMatchObject({ richtig: true, gewinner: a.id });
+    expect(b.karten).toHaveLength(1);
+    expect(b.chips).toBe(1);
+  });
+  it('gleiches Jahr: Von zwei richtigen Einsprüchen gewinnt der schnellere', () => {
+    const { sp, a, b, c } = aufbau({ song: 1984 });
+    sp.bestaetige(a.id, sp.nr, { luecke: 0 });
+    sp.erhebeEinspruch(c.id, sp.nr, 2);
+    sp.erhebeEinspruch(b.id, sp.nr, 1);
+    vi.advanceTimersByTime(REGELN.einspruchZeigenMs);
+    expect(st(sp).aufloesung!.gewinner).toBe(c.id);
+  });
+  it('hat niemand Chips, entfällt die Einspruchszeit', () => {
+    const { sp, a, b, c } = aufbau();
+    b.chips = c.chips = 0;
+    sp.bestaetige(a.id, sp.nr, { luecke: 2 });
+    expect(sp.phase).toBe('AUFLOESUNG');
+  });
+  it('Titel und Interpret geben einen Chip, höchstens fünf, auch bei falscher Position', () => {
+    const x = aufbau();
+    x.sp.bestaetige(x.a.id, x.sp.nr, { luecke: 0, titel: 'Tittel neu', interpret: 'band neu' });
+    vi.advanceTimersByTime(REGELN.einspruchMs);
+    expect(x.a.chips).toBe(3);
+    const y = aufbau();
+    y.a.chips = 5;
+    y.sp.bestaetige(y.a.id, y.sp.nr, { luecke: 0, titel: 'Titel neu', interpret: 'Band neu' });
+    vi.advanceTimersByTime(REGELN.einspruchMs);
+    expect(y.a.chips).toBe(5);
+    const z = aufbau();
+    z.sp.bestaetige(z.a.id, z.sp.nr, { luecke: 0, titel: 'Titel neu', interpret: 'ganz falsch' });
+    vi.advanceTimersByTime(REGELN.einspruchMs);
+    expect(z.a.chips).toBe(2);
+  });
+  it('Überspringen kostet einen Chip und zieht neu', () => {
+    const { sp, a } = aufbau();
+    const nr = sp.nr;
+    sp.ueberspringe(a.id, nr);
+    expect(a.chips).toBe(1);
+    expect(sp.phase).toBe('HOEREN');
+    expect(sp.nr).toBe(nr + 1);
+    expect(st(sp)).toMatchObject({ aktiv: a.id, uebersprungen: { id: 'neu' } });
+    a.chips = 0;
+    sp.tonLaeuft(sp.audio!); vi.advanceTimersByTime(REGELN.hoerenMs);
+    expect(() => sp.ueberspringe(a.id, sp.nr)).toThrow(/Chip/);
+  });
+});
+
+describe('Ende, Pause, Ausfälle', () => {
+  it('Zielkarten erreicht: Sieg nach der Auflösung, danach neue Runde möglich', () => {
+    const { sp, a } = aufbau({ ziel: 4 });
+    sp.bestaetige(a.id, sp.nr, { luecke: 2 });
+    vi.advanceTimersByTime(REGELN.einspruchMs);
+    expect(sp.phase).toBe('AUFLOESUNG');
+    sp.weiter(sp.nr);
+    expect(st(sp)).toMatchObject({ phase: 'ENDE', sieger: [a.id] });
+    sp.nochmal();
+    expect(sp.phase).toBe('LOBBY');
+    sp.starte();
+    expect(sp.spieler.every((s) => s.karten.length === 1 && s.chips === 2)).toBe(true);
+  });
+  it('auch ein Einspruch kann das Spiel gewinnen', () => {
+    const { sp, a, b } = aufbau({ ziel: 4, b: [1960, 1970, 1980] });
+    sp.bestaetige(a.id, sp.nr, { luecke: 0 });
+    sp.erhebeEinspruch(b.id, sp.nr, 2);
+    vi.advanceTimersByTime(REGELN.einspruchMs + REGELN.aufloesungMs);
+    expect(st(sp)).toMatchObject({ phase: 'ENDE', sieger: [b.id] });
+  });
+  it('leerer Stapel: die meisten Karten gewinnen', () => {
+    const { sp, a } = aufbau();
+    sp.stapel = [];
+    sp.bestaetige(a.id, sp.nr, { luecke: 0 });
+    vi.advanceTimersByTime(REGELN.einspruchMs);
+    sp.weiter(sp.nr);
+    expect(st(sp)).toMatchObject({ phase: 'ENDE', sieger: [a.id] });
+  });
+  it('Pause hält die Uhr an und sperrt Aktionen', () => {
+    const { sp, a } = aufbau();
+    vi.advanceTimersByTime(20_000);
+    sp.setzePause('hand');
+    vi.advanceTimersByTime(500_000);
+    expect(st(sp).restMs).toBe(40_000);
+    expect(() => sp.bestaetige(a.id, sp.nr, { luecke: 2 })).toThrow(/angehalten/);
+    sp.setzePause(null);
+    vi.advanceTimersByTime(39_999);
+    expect(sp.phase).toBe('PLATZIEREN');
+    vi.advanceTimersByTime(1);
+    expect(sp.phase).toBe('EINSPRUCH');
+  });
+  it('kaputter Ton: neuer Song, nach drei Fehlern Pause', () => {
+    const sp = new Spiel('TEST', viele);
+    sp.tritBei('Anna'); sp.tritBei('Ben'); sp.starte();
+    sp.tonKaputt(sp.audio!); sp.tonKaputt(sp.audio!);
+    expect(sp.pause).toBe(null);
+    sp.tonKaputt(sp.audio!);
+    expect(sp.pause).toBe('ton');
+    sp.setzePause(null);
+    sp.tonLaeuft(sp.audio!);
+    vi.advanceTimersByTime(REGELN.hoerenMs);
+    expect(sp.phase).toBe('PLATZIEREN');
+  });
+  it('aktiver Spieler wird entfernt: der Nächste ist dran; bleibt einer übrig, ist Schluss', () => {
+    const { sp, a, b, c } = aufbau();
+    sp.entferne(a.id);
+    expect(st(sp)).toMatchObject({ aktiv: b.id, phase: 'HOEREN' });
+    sp.entferne(b.id);
+    expect(st(sp)).toMatchObject({ phase: 'ENDE', sieger: [c.id] });
+  });
+  it('getrennter Platz kommt über den Namen zurück, Nachzügler steigen mit Startkarte ein', () => {
+    const { sp, b } = aufbau();
+    expect(() => sp.tritBei('Ben')).toThrow(/schon mit/);
+    const d = sp.tritBei('Dora');
+    expect([d.karten.length, d.chips, sp.spieler.at(-1)!.id]).toEqual([1, 2, d.id]);
+    sp.setzeVerbunden(b.id, false);
+    expect(sp.tritBei(' ben ').id).toBe(b.id);
+  });
+});
+
+it('Die Lösung steht vor der Auflösung in keiner Sicht', () => {
+  const { sp, a, b } = aufbau();
+  sp.entwurf(a.id, sp.nr, { titel: 'geheimer tipp' });
+  for (const sicht of [sp.sicht({ host: true }), sp.sicht({ spieler: a.id }), sp.sicht({ spieler: b.id })]) {
+    const j = JSON.stringify(sicht);
+    expect(j).not.toContain('Titel neu');
+    expect(j).not.toContain('Band neu');
+    expect(j).not.toContain('token');
+  }
+  expect(JSON.stringify(sp.sicht({ spieler: b.id }))).not.toContain('geheimer tipp');
+  expect(JSON.stringify(sp.sicht({ host: true }))).not.toContain('geheimer tipp');
+});
+
+describe('Befunde der Prüfer', () => {
+  it('ohne gelegte Karte dürfen die anderen trotzdem Einspruch erheben', () => {
+    const { sp, b } = aufbau();
+    vi.advanceTimersByTime(REGELN.platzierenMs);
+    expect(sp.phase).toBe('EINSPRUCH');
+    sp.erhebeEinspruch(b.id, sp.nr, 2);
+    vi.advanceTimersByTime(REGELN.einspruchMs);
+    expect(b.karten.map((k) => k.jahr)).toEqual([1980, 1990]);
+  });
+  it('schon beim Hören getippter Text zählt', () => {
+    const { sp, a } = aufbau();
+    sp.ueberspringe(a.id, sp.nr);
+    sp.song = song(1990, 'neu');
+    sp.entwurf(a.id, sp.nr, { titel: 'Titel neu', interpret: 'Band neu' });
+    sp.tonLaeuft(sp.audio!);
+    vi.advanceTimersByTime(REGELN.hoerenMs + REGELN.platzierenMs + REGELN.einspruchMs);
+    expect(a.chips).toBe(2);
+  });
+  it('gleicher Name in der Lobby nimmt niemandem den Platz weg', () => {
+    const sp = new Spiel('TEST', viele);
+    const max = sp.tritBei('Max');
+    sp.setzeVerbunden(max.id, false);
+    expect(() => sp.tritBei('max')).toThrow(/schon/);
+    expect(() => sp.tritBei('\u200b')).toThrow(/Namen ein/);
+  });
+  it('im Spiel bleibt das alte Handy nach einer Rückkehr über den Namen gültig', () => {
+    const { sp, b } = aufbau();
+    const alt = b.tokens[0]!;
+    sp.setzeVerbunden(b.id, false);
+    sp.tritBei('Ben');
+    expect(b.tokens).toContain(alt);
+    expect(b.tokens).toHaveLength(2);
+  });
+  it('wird der Sieger entfernt, gewinnt kein Geist', () => {
+    const { sp, a, b, c } = aufbau({ ziel: 4 });
+    sp.bestaetige(a.id, sp.nr, { luecke: 2 });
+    vi.advanceTimersByTime(REGELN.einspruchMs);
+    sp.weiter(sp.nr);
+    sp.entferne(a.id);
+    expect(st(sp).sieger).toEqual([b.id, c.id]);
+  });
+  it('Netzausfall verbraucht keine Songs', () => {
+    const { sp } = aufbau();
+    sp.ueberspringe(sp.sicht({ host: true }).aktiv!, sp.nr);
+    const vorher = sp.stapel.length;
+    for (let i = 0; i < 30; i++) { sp.tonKaputt(sp.audio!); sp.setzePause(null); }
+    expect(sp.stapel.length).toBe(vorher);
+  });
+  it('wird der Aktive beim Einspruch entfernt, gibt es die Chips zurück', () => {
+    const { sp, a, b, c } = aufbau();
+    sp.bestaetige(a.id, sp.nr, { luecke: 0 });
+    sp.erhebeEinspruch(b.id, sp.nr, 1);
+    sp.entferne(a.id);
+    expect([b.chips, c.chips]).toEqual([2, 2]);
+    expect(st(sp).aktiv).toBe(b.id);
+  });
+  it('sind nur noch kaputte Songs übrig, endet das Spiel', () => {
+    const { sp } = aufbau();
+    sp.stapel = sp.stapel.slice(0, 3);
+    sp.ueberspringe(st(sp).aktiv!, sp.nr);
+    for (let i = 0; i < 10 && sp.phase !== 'ENDE'; i++) { sp.tonKaputt(sp.audio!); sp.setzePause(null); }
+    expect(sp.phase).toBe('ENDE');
+  });
+  it('Namen: Unsichtbares zählt nicht, Emojis bleiben ganz', () => {
+    const sp = new Spiel('TEST', viele);
+    for (const n of ['\u3164', '\u2800', '\u115f']) expect(() => sp.tritBei(n)).toThrow(/Namen ein/);
+    expect(sp.tritBei('12345678901😀x').name).toBe('12345678901😀');
+  });
+  it('getrennte Spieler bremsen den Einspruch nicht', () => {
+    const { sp, a, b, c } = aufbau();
+    sp.setzeVerbunden(c.id, false);
+    sp.bestaetige(a.id, sp.nr, { luecke: 2 });
+    sp.passe(b.id, sp.nr);
+    expect(sp.phase).toBe('AUFLOESUNG');
+  });
+  it('Einstellungen gelten ganz oder gar nicht', () => {
+    const sp = new Spiel('TEST', viele);
+    expect(() => sp.setzeEinstellungen({ auswahl: { jahre: [1980], richtungen: [], sprache: 'alle' }, ziel: 99 })).toThrow();
+    expect(sp.auswahl.jahre).toEqual([]);
+    expect(st(sp).anzahl).toBe(60);
+  });
+  it('Sichern und Laden: gleicher Song von vorn, Chips zurück, angehalten', () => {
+    const { sp, a, b } = aufbau();
+    sp.song = viele[7]!;
+    sp.bestaetige(a.id, sp.nr, { luecke: 0 });
+    sp.erhebeEinspruch(b.id, sp.nr, 1);
+    const neu = Spiel.lade(JSON.parse(JSON.stringify(sp.sichern())), viele, () => {});
+    expect(neu).toMatchObject({ phase: 'HOEREN', pause: 'host', hostToken: sp.hostToken });
+    expect(neu.song!.id).toBe(viele[7]!.id);
+    expect(st(neu).aktiv).toBe(a.id);
+    expect(neu.spieler.map((s) => s.chips)).toEqual([2, 2, 2]);
+    neu.setzePause(null);
+    neu.tonLaeuft(neu.audio!);
+    vi.advanceTimersByTime(REGELN.hoerenMs);
+    expect(neu.phase).toBe('PLATZIEREN');
+  });
+  it('Host gibt weiter, wenn der aktive Spieler fehlt', () => {
+    const { sp, b } = aufbau();
+    sp.gibWeiter(sp.nr);
+    expect(st(sp)).toMatchObject({ aktiv: b.id, phase: 'HOEREN' });
+    expect(sp.spieler).toHaveLength(3);
+  });
+});
+
+describe('Wünsche nach dem ersten Spieleabend', () => {
+  it('gleiches Jahr, beide Lücken passen: Nur wer zuerst gelegt hat, bekommt die Karte', () => {
+    const { sp, a, b, c } = aufbau({ a: [2015, 2020], b: [1980], song: 2020 });
+    sp.bestaetige(a.id, sp.nr, { luecke: 1 });
+    sp.erhebeEinspruch(b.id, sp.nr, 2);
+    sp.passe(c.id, sp.nr);
+    vi.advanceTimersByTime(REGELN.einspruchMs);
+    expect([a, b, c].map((s) => s.karten.length)).toEqual([3, 1, 1]);
+    expect(b.chips).toBe(1);
+    const host = st(sp);
+    expect(host.aufloesung).toMatchObject({ gewinner: a.id, einsprueche: [{ spieler: b.id, richtig: true }] });
+    expect(ausgang(host)).toMatchObject({ kopf: 'Richtig!', satz: 'Anna war zuerst da und behält die Karte.' });
+    expect(ausgang(host, b.id)).toMatchObject({ gut: false, kopf: 'Zu spät!' });
+  });
+  it('zwei passende Einsprüche: der spätere geht leer aus und erfährt warum', () => {
+    const { sp, a, b, c } = aufbau({ song: 1984 });
+    sp.bestaetige(a.id, sp.nr, { luecke: 0 });
+    sp.erhebeEinspruch(c.id, sp.nr, 2);
+    sp.erhebeEinspruch(b.id, sp.nr, 1);
+    vi.advanceTimersByTime(REGELN.einspruchZeigenMs);
+    expect([a, b, c].map((s) => s.karten.length)).toEqual([3, 1, 2]);
+    expect(ausgang(st(sp), b.id).satz).toContain('Cem war schneller');
+  });
+  it('leichter Chip: Titel oder Interpret reicht, beides zusammen gibt trotzdem nur einen', () => {
+    const chips = (chipLeicht: boolean, titel: string, interpret: string) => {
+      const { sp, a } = aufbau();
+      sp.chipLeicht = chipLeicht;
+      sp.bestaetige(a.id, sp.nr, { luecke: 0, titel, interpret });
+      vi.advanceTimersByTime(REGELN.einspruchMs);
+      return a.chips;
+    };
+    expect(chips(true, 'Titel neu', '')).toBe(3);
+    expect(chips(true, '', 'Band neu')).toBe(3);
+    expect(chips(true, 'Titel neu', 'Band neu')).toBe(3);
+    expect(chips(true, 'falsch', 'daneben')).toBe(2);
+    expect(chips(false, 'Titel neu', '')).toBe(2);
+  });
+  it('Songauswahl: Jahrzehnte, Richtung und Sprache lassen sich kombinieren', () => {
+    const songs = [song(1955), song(1968), { ...song(1985), deutsch: true }, { ...song(1986), richtung: 'rock' as const }, { ...song(2021), richtung: 'rock' as const, deutsch: true }];
+    const jahre = (jahre: number[], richtungen: Richtung[] = [], sprache: Sprache = 'alle') => waehleSongs(songs, { jahre, richtungen, sprache }).map((s) => s.jahr);
+    expect(jahre([])).toHaveLength(5);
+    expect(jahre([1960])).toEqual([1955, 1968]);
+    expect(jahre([1960, 1980])).toEqual([1955, 1968, 1985, 1986]);
+    expect(jahre([], ['rock'])).toEqual([1986, 2021]);
+    expect(jahre([1980], ['rock'], 'deutsch')).toEqual([]);
+    expect(jahre([], [], 'international')).toEqual([1955, 1968, 1986]);
+  });
+  it('Songauswahl: Unsinn wird abgelehnt, alles angekreuzt heißt alles, nur Passendes wird gespielt', () => {
+    const sp = new Spiel('TEST', viele);
+    const setze = (auswahl: unknown) => sp.setzeEinstellungen({ auswahl });
+    for (const x of [null, 5, {}, { jahre: [1985], richtungen: [], sprache: 'alle' }, { jahre: [], richtungen: ['toString'], sprache: 'alle' }, { jahre: [], richtungen: [], sprache: 'toString' }]) expect(() => setze(x)).toThrow();
+    expect(() => sp.setzeEinstellungen({ chipLeicht: 'ja' })).toThrow();
+    setze({ jahre: [1960, 1970, 1980, 1990, 2000, 2010, 2020], richtungen: [], sprache: 'alle' });
+    expect(sp.auswahl.jahre).toEqual([]);
+    setze({ jahre: [1980], richtungen: [], sprache: 'alle' });
+    expect(st(sp).anzahl).toBe(10);
+    sp.tritBei('Anna'); sp.tritBei('Ben'); sp.starte();
+    expect([sp.song!, ...sp.stapel, ...sp.spieler.flatMap((s) => s.karten)].every((s) => s.jahr >= 1980 && s.jahr < 1990)).toBe(true);
+    const leer = new Spiel('TEST', viele);
+    leer.tritBei('Anna'); leer.tritBei('Ben');
+    leer.setzeEinstellungen({ auswahl: { jahre: [], richtungen: ['schlager'], sprache: 'alle' } });
+    expect(() => leer.starte()).toThrow(/zu wenige/);
+  });
+  it('Einstellungen überstehen Neustart und nächste Runde, alte Sicherungen laden weiter', () => {
+    const sp = new Spiel('TEST', viele);
+    sp.setzeEinstellungen({ chipLeicht: true, auswahl: { jahre: [1990], richtungen: [], sprache: 'alle' } });
+    const d = JSON.parse(JSON.stringify(sp.sichern()));
+    expect(st(Spiel.lade(d, viele, () => {}))).toMatchObject({ chipLeicht: true, anzahl: 10, auswahl: { jahre: [1990] } });
+    delete d.auswahl; delete d.chipLeicht;
+    expect(st(Spiel.lade({ ...d, paket: 'alles' }, viele, () => {}))).toMatchObject({ chipLeicht: false, anzahl: 60 });
+  });
+});

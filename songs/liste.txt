@@ -1,0 +1,1187 @@
+# Jahr|Titel|Interpret|d (d = deutschsprachig)
+# Jahr = Erstveröffentlichung dieser Aufnahme (Single oder Album, was früher kam), nicht Remaster/Best-of.
+# "~" trennt weitere erlaubte Schreibweisen, "*" markiert den Nachnamen, der allein als Antwort reicht.
+1954|Rock Around the Clock|Bill *Haley~Bill Haley & His Comets
+1954|Mr. Sandman|The Chordettes
+1955|Tutti Frutti|Little Richard
+1955|Only You (And You Alone)~Only You|The Platters
+1956|Hound Dog|Elvis *Presley~Elvis
+1956|I Walk the Line|Johnny *Cash
+1956|Whatever Will Be, Will Be (Que Sera, Sera)~Que Sera Sera~Que Sera~Whatever Will Be|Doris *Day
+1956|Heartbreak Hotel|Elvis *Presley~Elvis
+1956|Blue Suede Shoes|Elvis *Presley~Elvis
+1956|Be-Bop-A-Lula|Gene *Vincent
+1956|Heimweh|Freddy *Quinn|d
+1957|Jailhouse Rock|Elvis *Presley~Elvis
+1957|Great Balls of Fire|Jerry Lee *Lewis
+1957|Diana|Paul *Anka
+1957|That'll Be the Day|Buddy *Holly~The Crickets~Buddy Holly & The Crickets
+1957|Wake Up Little Susie|The Everly Brothers
+1957|Bye Bye Love|The Everly Brothers
+1958|Johnny B. Goode|Chuck *Berry
+1958|La Bamba|Ritchie *Valens
+1958|Nel blu, dipinto di blu (Volare)~Volare|Domenico *Modugno
+1958|Sugar Baby|Peter *Kraus|d
+1958|All I Have to Do Is Dream~Dream|The Everly Brothers
+1958|Fever|Peggy *Lee
+1959|Put Your Head on My Shoulder|Paul *Anka
+1959|Marina|Rocco *Granata
+1959|What'd I Say|Ray *Charles
+1959|Die Gitarre und das Meer|Freddy *Quinn|d
+1960|The Twist|Chubby *Checker
+1960|Itsy Bitsy Teenie Weenie Yellow Polka Dot Bikini~Itsy Bitsy Teenie Weenie~Itsy Bitsy|Brian *Hyland
+1960|Georgia on My Mind|Ray *Charles
+1960|Only the Lonely|Roy *Orbison
+1960|Save the Last Dance for Me|The Drifters
+1960|Are You Lonesome Tonight?|Elvis *Presley~Elvis
+1961|Stand by Me|Ben E. *King
+1961|Hit the Road Jack|Ray *Charles
+1961|Can't Help Falling in Love|Elvis *Presley~Elvis
+1961|Let's Twist Again|Chubby *Checker
+1961|Weiße Rosen aus Athen|Nana *Mouskouri|d
+1961|Runaway|Del *Shannon
+1961|Blue Moon|The Marcels
+1962|Junge, komm bald wieder|Freddy *Quinn|d
+1962|Love Me Do|The Beatles
+1962|Zwei kleine Italiener|Conny *Froboess|d
+1963|She Loves You|The Beatles
+1963|Ring of Fire|Johnny *Cash
+1963|Surfin' U.S.A.|The Beach Boys
+1963|Schuld war nur der Bossa Nova~Bossa Nova|Manuela|d
+1963|Ich will 'nen Cowboy als Mann~Cowboy als Mann|Gitte *Hænning~Gitte~Haenning|d
+1963|Rote Lippen soll man küssen~Rote Lippen|Cliff *Richard|d
+1963|Twist and Shout|The Beatles
+1963|I Want to Hold Your Hand|The Beatles
+1963|Be My Baby|The Ronettes
+1963|Blowin' in the Wind|Bob *Dylan
+1963|Louie Louie|The Kingsmen
+1963|Vom Stadtpark die Laternen|Gitte & Rex Gildo~Gitte~Rex Gildo|d
+1964|Oh, Pretty Woman|Roy *Orbison
+1964|The House of the Rising Sun|The Animals
+1964|My Girl|The Temptations
+1964|Liebeskummer lohnt sich nicht~Liebeskummer|Siw *Malmkvist|d
+1964|You Really Got Me|The Kinks
+1964|A Hard Day's Night|The Beatles
+1964|Baby Love|The Supremes
+1964|I Get Around|The Beach Boys
+1964|The Girl from Ipanema~Girl from Ipanema|Stan Getz & Astrud Gilberto~Stan Getz~Astrud Gilberto~João Gilberto
+1965|(I Can't Get No) Satisfaction~Satisfaction|The Rolling Stones~Stones
+1965|Yesterday|The Beatles
+1965|Like a Rolling Stone|Bob *Dylan
+1965|I Got You (I Feel Good)~I Feel Good~I Got You|James *Brown
+1965|California Dreamin'|The Mamas & The Papas
+1965|Marmor, Stein und Eisen bricht~Marmor, Stein und Eisen|Drafi *Deutscher|d
+1965|Help!|The Beatles
+1965|My Generation|The Who
+1965|Stop! In the Name of Love|The Supremes
+1965|Mit 17 hat man noch Träume~Mit siebzehn hat man noch Träume|Peggy *March|d
+1965|Unchained Melody|The Righteous Brothers
+1966|Good Vibrations|The Beach Boys
+1966|Paint It, Black|The Rolling Stones~Stones
+1966|Strangers in the Night|Frank *Sinatra
+1966|Merci, Chérie|Udo *Jürgens|d
+1966|Bang Bang (My Baby Shot Me Down)~Bang Bang|Nancy *Sinatra
+1966|When a Man Loves a Woman|Percy *Sledge
+1966|Yellow Submarine|The Beatles
+1966|Monday, Monday|The Mamas & The Papas
+1966|Wild Thing|The Troggs
+1966|Sunny|Bobby *Hebb
+1966|You Can't Hurry Love|The Supremes
+1966|I'm a Believer|The Monkees
+1967|Respect|Aretha *Franklin
+1967|Light My Fire|The Doors
+1967|Purple Haze|Jimi *Hendrix~The Jimi Hendrix Experience
+1967|What a Wonderful World~Wonderful World|Louis *Armstrong
+1967|All You Need Is Love|The Beatles
+1967|Brown Eyed Girl|Van *Morrison
+1967|A Whiter Shade of Pale|Procol Harum
+1967|San Francisco (Be Sure to Wear Flowers in Your Hair)~San Francisco|Scott *McKenzie
+1967|Ruby Tuesday|The Rolling Stones~Stones
+1967|Lucy in the Sky with Diamonds|The Beatles
+1967|Massachusetts|Bee Gees
+1967|Can't Take My Eyes Off You|Frankie *Valli
+1968|(Sittin' On) The Dock of the Bay~Dock of the Bay|Otis *Redding
+1968|Hey Jude|The Beatles
+1968|Mrs. Robinson|Simon & Garfunkel
+1968|Born to Be Wild|Steppenwolf
+1968|Für mich soll's rote Rosen regnen~Rote Rosen|Hildegard *Knef|d
+1968|All Along the Watchtower|Jimi *Hendrix~The Jimi Hendrix Experience
+1968|Sympathy for the Devil|The Rolling Stones~Stones
+1968|I Heard It Through the Grapevine|Marvin *Gaye
+1968|Son of a Preacher Man|Dusty *Springfield
+1968|Those Were the Days|Mary *Hopkin
+1968|Delilah|Tom *Jones
+1968|Harlekin|Siw *Malmkvist|d
+1969|Come Together|The Beatles
+1969|Space Oddity|David *Bowie
+1969|Bad Moon Rising|Creedence Clearwater Revival~CCR~Creedence
+1969|Suspicious Minds|Elvis *Presley~Elvis
+1969|My Way|Frank *Sinatra
+1969|Sweet Caroline|Neil *Diamond
+1969|Whole Lotta Love|Led Zeppelin
+1969|I Want You Back|The Jackson 5~Jackson Five
+1969|Mendocino|Michael *Holm|d
+1969|Proud Mary|Creedence Clearwater Revival~CCR~Creedence
+1969|Fortunate Son|Creedence Clearwater Revival~CCR~Creedence
+1969|Honky Tonk Women|The Rolling Stones~Stones
+1969|Here Comes the Sun|The Beatles
+1969|In the Ghetto|Elvis *Presley~Elvis
+1969|Sugar, Sugar|The Archies
+1969|Je t'aime... moi non plus~Je t'aime|Jane Birkin & Serge Gainsbourg~Jane Birkin~Serge Gainsbourg
+1969|Er steht im Tor|Wencke *Myhre|d
+1970|Let It Be|The Beatles
+1970|Paranoid|Black Sabbath
+1970|Bridge over Troubled Water|Simon & Garfunkel
+1970|ABC|The Jackson 5~Jackson Five
+1970|Your Song|Elton *John
+1970|Er hat ein knallrotes Gummiboot~Knallrotes Gummiboot|Wencke *Myhre|d
+1970|Lola|The Kinks
+1970|All Right Now|Free
+1970|Black Magic Woman|Santana
+1970|War|Edwin *Starr
+1970|Layla|Derek & The Dominos~Eric Clapton~Clapton
+1970|Get Up (I Feel Like Being a) Sex Machine~Sex Machine~Get Up|James *Brown
+1971|Imagine|John *Lennon
+1971|Stairway to Heaven|Led Zeppelin
+1971|What's Going On|Marvin *Gaye
+1971|Take Me Home, Country Roads~Country Roads~Take Me Home~Country Road|John *Denver
+1971|Schöne Maid|Tony *Marshall|d
+1971|Ain't No Sunshine|Bill *Withers
+1971|It's Too Late|Carole *King
+1971|Maggie May|Rod *Stewart
+1971|Life on Mars?|David *Bowie
+1971|Riders on the Storm|The Doors
+1971|Brown Sugar|The Rolling Stones~Stones
+1971|Baba O'Riley|The Who
+1971|Akropolis adieu|Mireille *Mathieu|d
+1972|Smoke on the Water|Deep Purple
+1972|Superstition|Stevie *Wonder
+1972|Rocket Man|Elton *John
+1972|Heart of Gold|Neil *Young
+1972|Walk on the Wild Side|Lou *Reed
+1972|Lean on Me|Bill *Withers
+1972|You're So Vain|Carly *Simon
+1972|Papa Was a Rollin' Stone|The Temptations
+1972|School's Out|Alice *Cooper
+1972|Crocodile Rock|Elton *John
+1972|Eine neue Liebe ist wie ein neues Leben~Eine neue Liebe|Jürgen *Marcus|d
+1972|Es fährt ein Zug nach nirgendwo~Ein Zug nach nirgendwo|Christian *Anders|d
+1972|Fiesta Mexicana|Rex *Gildo|d
+1972|Michaela|Bata *Illic|d
+1972|Am Tag, als Conny Kramer starb~Conny Kramer|Juliane *Werding|d
+1973|Money|Pink Floyd
+1973|Knockin' on Heaven's Door|Bob *Dylan
+1973|Piano Man|Billy *Joel
+1973|Jolene|Dolly *Parton
+1973|Let's Get It On|Marvin *Gaye
+1973|Goodbye Yellow Brick Road|Elton *John
+1973|Angie|The Rolling Stones~Stones
+1973|Killing Me Softly with His Song~Killing Me Softly|Roberta *Flack
+1973|Ring Ring|ABBA
+1973|Dream On|Aerosmith
+1973|Free Bird|Lynyrd Skynyrd
+1973|La Paloma ade|Mireille *Mathieu|d
+1973|Cello|Udo *Lindenberg|d
+1974|Waterloo|ABBA
+1974|Sweet Home Alabama|Lynyrd Skynyrd
+1974|Griechischer Wein|Udo *Jürgens|d
+1974|Über den Wolken|Reinhard *Mey|d
+1974|Kung Fu Fighting|Carl *Douglas
+1974|I Shot the Sheriff|Eric *Clapton
+1974|Rock Your Baby|George *McCrae
+1974|Autobahn|Kraftwerk|d
+1974|Killer Queen|Queen
+1974|Lady Marmalade|Labelle~Patti LaBelle
+1974|Theo, wir fahr'n nach Lodz~Theo wir fahren nach Lodz|Vicky *Leandros|d
+1974|Tränen lügen nicht|Michael *Holm|d
+1974|Du hast den Farbfilm vergessen~Farbfilm|Nina *Hagen|d
+1975|Er gehört zu mir|Marianne *Rosenberg|d
+1975|Bohemian Rhapsody|Queen
+1975|Walk This Way|Aerosmith
+1975|Mamma Mia|ABBA
+1975|Wish You Were Here|Pink Floyd
+1975|SOS|ABBA
+1975|Sailing|Rod *Stewart
+1975|That's the Way (I Like It)|KC & The Sunshine Band
+1975|Born to Run|Bruce *Springsteen
+1975|You Sexy Thing|Hot Chocolate
+1975|I'm Not in Love|10cc
+1975|Kashmir|Led Zeppelin
+1975|Fly, Robin, Fly|Silver Convention
+1975|Moviestar~Movie Star|Harpo
+1975|Wann wird's mal wieder richtig Sommer?~Wann wird's mal wieder Sommer|Rudi *Carrell|d
+1976|Dancing Queen|ABBA
+1976|Hotel California|Eagles
+1976|More Than a Feeling|Boston
+1976|Blitzkrieg Bop|Ramones
+1976|Daddy Cool|Boney M.
+1976|Ein Bett im Kornfeld|Jürgen *Drews|d
+1976|Und es war Sommer|Peter *Maffay|d
+1976|Don't Go Breaking My Heart|Elton John & Kiki Dee~Elton John~Kiki Dee
+1976|Fernando|ABBA
+1976|Money, Money, Money|ABBA
+1976|Knowing Me, Knowing You|ABBA
+1976|Somebody to Love|Queen
+1976|(Don't Fear) The Reaper~Don't Fear the Reaper|Blue Öyster Cult
+1976|Living Next Door to Alice|Smokie
+1976|Play That Funky Music|Wild Cherry
+1976|Go Your Own Way|Fleetwood Mac
+1976|Sir Duke|Stevie *Wonder
+1976|Aber bitte mit Sahne|Udo *Jürgens|d
+1976|Die kleine Kneipe|Peter *Alexander|d
+1976|Anita|Costa *Cordalis|d
+1976|Schifoan|Wolfgang *Ambros|d
+1977|Stayin' Alive|Bee Gees
+1977|I Feel Love|Donna *Summer
+1977|We Will Rock You|Queen
+1977|"Heroes"|David *Bowie
+1977|Dreams|Fleetwood Mac
+1977|We Are the Champions|Queen
+1977|Ma Baker|Boney M.
+1977|Rockin' All Over the World|Status Quo
+1977|Paradise by the Dashboard Light|Meat Loaf
+1977|God Save the Queen|Sex Pistols
+1977|Psycho Killer|Talking Heads
+1977|How Deep Is Your Love|Bee Gees
+1977|The Chain|Fleetwood Mac
+1977|Mit 66 Jahren|Udo *Jürgens|d
+1977|Das bisschen Haushalt~Das bisschen Haushalt sagt mein Mann~Das bißchen Haushalt|Johanna von Koczian|d
+1977|Im Wagen vor mir|Henry Valentino & Uschi~Henry Valentino|d
+1978|I Will Survive|Gloria *Gaynor
+1978|Le Freak|Chic
+1978|Y.M.C.A.|Village People
+1978|Rasputin|Boney M.
+1978|Wuthering Heights|Kate *Bush
+1978|Roxanne|The Police
+1978|Sultans of Swing|Dire Straits
+1978|Das Model|Kraftwerk|d
+1978|September|Earth, Wind & Fire
+1978|Don't Stop Me Now|Queen
+1978|Baker Street|Gerry *Rafferty
+1978|Rivers of Babylon|Boney M.
+1978|You're the One That I Want|John Travolta & Olivia Newton-John~John Travolta~Olivia Newton-John
+1978|Blame It on the Boogie|The Jacksons~Jackson 5
+1978|Hold the Line|Toto
+1978|Heart of Glass|Blondie
+1978|One Way or Another|Blondie
+1978|Copacabana (At the Copa)~Copacabana|Barry *Manilow
+1978|Buenos Dias, Argentina|Udo *Jürgens|d
+1978|Kreuzberger Nächte|Gebrüder Blattschuss|d
+1979|Highway to Hell|AC/DC
+1979|Another Brick in the Wall, Pt. 2~Another Brick in the Wall|Pink Floyd
+1979|Gimme! Gimme! Gimme! (A Man After Midnight)~Gimme Gimme Gimme|ABBA
+1979|I Was Made for Lovin' You|KISS
+1979|Message in a Bottle|The Police
+1979|London Calling|The Clash
+1979|Video Killed the Radio Star|The Buggles
+1979|Don't Stop 'Til You Get Enough|Michael *Jackson
+1979|Moskau|Dschinghis Khan|d
+1979|Rapper's Delight|The Sugarhill Gang
+1979|We Are Family|Sister Sledge
+1979|Ring My Bell|Anita *Ward
+1979|Hot Stuff|Donna *Summer
+1979|Dschinghis Khan|Dschinghis Khan|d
+1979|Voulez-Vous|ABBA
+1979|My Sharona|The Knack
+1979|Cars|Gary *Numan
+1979|Boys Don't Cry|The Cure
+1979|The Logical Song|Supertramp
+1979|Breakfast in America|Supertramp
+1979|Crazy Little Thing Called Love|Queen
+1979|Comfortably Numb|Pink Floyd
+1979|So bist du|Peter *Maffay|d
+1980|Back in Black|AC/DC
+1980|The Winner Takes It All|ABBA
+1980|Another One Bites the Dust|Queen
+1980|Ace of Spades|Motörhead
+1980|Upside Down|Diana *Ross
+1980|Could You Be Loved|Bob *Marley & The Wailers~Bob Marley
+1980|Santa Maria|Roland *Kaiser|d
+1980|Über sieben Brücken musst du gehn~Über sieben Brücken|Peter *Maffay|d
+1980|Super Trouper|ABBA
+1980|Hells Bells|AC/DC
+1980|Call Me|Blondie
+1980|Enola Gay|Orchestral Manoeuvres in the Dark~OMD
+1980|Celebration|Kool & The Gang
+1980|Fade to Grey|Visage
+1980|Don't Stand So Close to Me|The Police
+1980|Love Will Tear Us Apart|Joy Division
+1980|Crazy Train|Ozzy *Osbourne~Ozzy
+1980|Hurra, hurra, die Schule brennt~Die Schule brennt|Extrabreit|d
+1980|Blaue Augen|Ideal|d
+1981|In the Air Tonight|Phil *Collins
+1981|Tainted Love|Soft Cell
+1981|Don't Stop Believin'|Journey
+1981|Under Pressure|Queen & David Bowie~Queen~David Bowie
+1981|Der Kommissar|Falco|d
+1981|Skandal im Sperrbezirk~Skandal um Rosi~Skandal|Spider Murphy Gang|d
+1981|Polonäse Blankenese~Polonäse~Polonaise|Gottlieb *Wendehals|d
+1981|Bette Davis Eyes|Kim *Carnes
+1981|Kids in America|Kim *Wilde
+1981|Start Me Up|The Rolling Stones~Stones
+1981|Don't You Want Me|The Human League
+1981|Physical|Olivia *Newton-John
+1981|I Love Rock 'n' Roll|Joan Jett & The Blackhearts~Joan Jett
+1981|Every Little Thing She Does Is Magic|The Police
+1981|Verdamp lang her|BAP|d
+1981|Fred vom Jupiter|Andreas *Dorau|d
+1981|Dich zu lieben|Roland *Kaiser|d
+1982|Billie Jean|Michael *Jackson
+1982|Eye of the Tiger|Survivor
+1982|Africa|Toto
+1982|Major Tom (Völlig losgelöst)~Major Tom~Völlig losgelöst|Peter *Schilling|d
+1982|Da Da Da|Trio|d
+1982|Ich war noch niemals in New York~Noch niemals in New York|Udo *Jürgens|d
+1982|Ein bisschen Frieden|Nicole|d
+1982|The Message|Grandmaster Flash & The Furious Five~Grandmaster Flash
+1982|Hungry Like the Wolf|Duran Duran
+1982|Should I Stay or Should I Go|The Clash
+1982|Rock the Casbah|The Clash
+1982|Beat It|Michael *Jackson
+1982|Thriller|Michael *Jackson
+1982|Maneater|Daryl Hall & John Oates~Hall & Oates
+1982|Sexual Healing|Marvin *Gaye
+1982|Come On Eileen|Dexys Midnight Runners~Dexys
+1982|Words|F.R. David
+1982|Gloria|Laura *Branigan
+1982|Run to the Hills|Iron Maiden
+1982|1999|Prince
+1982|Do You Really Want to Hurt Me|Culture Club
+1982|Nur geträumt|Nena|d
+1982|Ich will Spaß|Markus|d
+1982|Carbonara|Spliff|d
+1982|Adiós Amor|Andy *Borg|d
+1982|Sternenhimmel|Hubert *Kah|d
+1982|Kleine Taschenlampe brenn'~Kleine Taschenlampe|Markus & Nena~Markus~Nena|d
+1983|99 Luftballons|Nena|d
+1983|Sweet Dreams (Are Made of This)~Sweet Dreams|Eurythmics
+1983|Girls Just Want to Have Fun|Cyndi *Lauper
+1983|Every Breath You Take|The Police
+1983|Let's Dance|David *Bowie
+1983|Total Eclipse of the Heart|Bonnie *Tyler
+1983|Blue Monday|New Order
+1983|Karma Chameleon|Culture Club
+1983|Sonderzug nach Pankow|Udo *Lindenberg|d
+1983|Codo~Düse im Sauseschritt~Codo der Dritte~Ich düse im Sauseschritt|DÖF|d
+1983|Flashdance... What a Feeling~What a Feeling~Flashdance|Irene *Cara
+1983|Vamos a la Playa|Righeira
+1983|Moonlight Shadow|Mike *Oldfield
+1983|All Night Long (All Night)~All Night Long|Lionel *Richie
+1983|Hello|Lionel *Richie
+1983|Uptown Girl|Billy *Joel
+1983|This Charming Man|The Smiths
+1983|Relax|Frankie Goes to Hollywood
+1983|I'm Still Standing|Elton *John
+1983|Sunday Bloody Sunday|U2
+1983|Love Is a Battlefield|Pat *Benatar
+1983|Jump|Van Halen
+1983|Leuchtturm|Nena|d
+1983|Bruttosozialprodukt|Geier Sturzflug|d
+1983|Jenseits von Eden|Nino de Angelo|d
+1984|1000 und 1 Nacht (Zoom!)~Tausendundeine Nacht~1001 Nacht~Zoom~Tausend und eine Nacht|Klaus *Lage~Klaus Lage Band|d
+1984|When Doves Cry|Prince
+1984|Purple Rain|Prince
+1984|Like a Virgin|Madonna
+1984|Last Christmas|Wham!
+1984|Wake Me Up Before You Go-Go|Wham!
+1984|I Want to Know What Love Is|Foreigner
+1984|Born in the U.S.A.|Bruce *Springsteen
+1984|Big in Japan|Alphaville
+1984|Männer|Herbert *Grönemeyer|d
+1984|Hallelujah|Leonard *Cohen
+1984|Careless Whisper|George *Michael~Wham!
+1984|Smalltown Boy|Bronski Beat
+1984|What's Love Got to Do with It|Tina *Turner
+1984|Radio Ga Ga|Queen
+1984|You're My Heart, You're My Soul~You're My Heart|Modern Talking
+1984|Summer of '69|Bryan *Adams
+1984|Holding Out for a Hero|Bonnie *Tyler
+1984|Self Control|Laura *Branigan
+1984|I Just Called to Say I Love You|Stevie *Wonder
+1984|Footloose|Kenny *Loggins
+1984|Ghostbusters|Ray *Parker Jr.~Ray Parker
+1984|Forever Young|Alphaville
+1984|Pride (In the Name of Love)~Pride|U2
+1984|People Are People|Depeche Mode
+1984|The Power of Love|Jennifer *Rush
+1984|Live Is Life|Opus
+1984|Such a Shame|Talk Talk
+1984|The NeverEnding Story~Never Ending Story|Limahl
+1984|Smooth Operator|Sade
+1984|You Spin Me Round (Like a Record)~You Spin Me Round|Dead or Alive
+1984|Material Girl|Madonna
+1984|Shout|Tears for Fears
+1984|Irgendwie, irgendwo, irgendwann|Nena|d
+1984|Bochum|Herbert *Grönemeyer|d
+1984|Flugzeuge im Bauch|Herbert *Grönemeyer|d
+1984|Fürstenfeld|S.T.S.~STS|d
+1985|Take On Me|a-ha~aha
+1985|Rock Me Amadeus|Falco|d
+1985|Money for Nothing|Dire Straits
+1985|Running Up That Hill (A Deal with God)~Running Up That Hill|Kate *Bush
+1985|Everybody Wants to Rule the World|Tears for Fears
+1985|Cheri Cheri Lady|Modern Talking
+1985|We Are the World|U.S.A. for Africa
+1985|Don't You (Forget About Me)~Don't You|Simple Minds
+1985|Maria Magdalena~I'll Never Be Maria Magdalena|Sandra
+1985|The Power of Love|Huey Lewis & The News~Huey Lewis
+1985|Into the Groove|Madonna
+1985|How Will I Know|Whitney *Houston
+1985|A View to a Kill|Duran Duran
+1985|We Built This City|Starship
+1985|Nikita|Elton *John
+1985|Brothers in Arms|Dire Straits
+1985|Jeanny|Falco|d
+1985|Ohne dich (schlaf' ich heut' Nacht nicht ein)~Ohne dich|Münchener Freiheit|d
+1985|Dein ist mein ganzes Herz|Heinz Rudolf *Kunze|d
+1986|The Final Countdown|Europe
+1986|Livin' on a Prayer|Bon Jovi
+1986|Walk Like an Egyptian|The Bangles
+1986|Papa Don't Preach|Madonna
+1986|Kiss|Prince
+1986|Take My Breath Away|Berlin
+1986|Sledgehammer|Peter *Gabriel
+1986|The Lady in Red~Lady in Red|Chris de Burgh~de Burgh
+1986|(I Just) Died in Your Arms~Died in Your Arms|Cutting Crew
+1986|Walk This Way|Run-D.M.C.~Run DMC~Aerosmith
+1986|You Can Call Me Al|Paul *Simon
+1986|Venus|Bananarama
+1986|Brother Louie|Modern Talking
+1986|Don't Leave Me This Way|The Communards
+1986|(You Gotta) Fight for Your Right (To Party!)~Fight for Your Right|Beastie Boys
+1986|Master of Puppets|Metallica
+1986|You Give Love a Bad Name|Bon Jovi
+1986|A Kind of Magic|Queen
+1986|Voyage, voyage|Desireless
+1986|Kinder an die Macht|Herbert *Grönemeyer|d
+1986|König von Deutschland|Rio *Reiser|d
+1986|Junimond|Rio *Reiser|d
+1986|Keine Sterne in Athen|Stephan *Remmler|d
+1987|Never Gonna Give You Up|Rick *Astley
+1987|I Wanna Dance with Somebody (Who Loves Me)~I Wanna Dance with Somebody|Whitney *Houston
+1987|With or Without You|U2
+1987|Sweet Child o' Mine|Guns N' Roses
+1987|Bad|Michael *Jackson
+1987|(I've Had) The Time of My Life~Time of My Life|Bill Medley & Jennifer Warnes~Bill Medley~Jennifer Warnes
+1987|Faith|George *Michael
+1987|Where the Streets Have No Name|U2
+1987|Smooth Criminal|Michael *Jackson
+1987|Heaven Is a Place on Earth|Belinda *Carlisle
+1987|Welcome to the Jungle|Guns N' Roses
+1987|Never Let Me Down Again|Depeche Mode
+1987|It's a Sin|Pet Shop Boys
+1987|Is This Love|Whitesnake
+1987|Got My Mind Set on You|George *Harrison
+1987|Ella, elle l'a|France *Gall
+1987|Lass die Sonne in dein Herz|Wind|d
+1988|Don't Worry, Be Happy~Don't Worry~Be Happy|Bobby *McFerrin
+1988|Fast Car|Tracy *Chapman
+1988|Orinoco Flow|Enya
+1988|Hier kommt Alex|Die Toten Hosen~Hosen|d
+1988|Westerland|Die Ärzte|d
+1988|Gimme Hope Jo'anna|Eddy *Grant
+1988|Eternal Flame|The Bangles
+1988|The Look|Roxette
+1988|Kokomo|The Beach Boys
+1988|One|Metallica
+1988|Straight Outta Compton|N.W.A~NWA
+1988|Girl You Know It's True|Milli Vanilli
+1988|Macho Macho|Rainhard *Fendrich|d
+1989|Like a Prayer|Madonna
+1989|Love Shack|The B-52's
+1989|Lambada|Kaoma
+1989|Another Day in Paradise|Phil *Collins
+1989|Personal Jesus|Depeche Mode
+1989|Pump Up the Jam|Technotronic
+1989|Free Fallin'|Tom *Petty
+1989|We Didn't Start the Fire|Billy *Joel
+1989|If I Could Turn Back Time|Cher
+1989|Ride on Time|Black Box
+1989|The Best~Simply the Best|Tina *Turner
+1989|Lullaby|The Cure
+1989|Right Here Waiting|Richard *Marx
+1989|Black Velvet|Alannah *Myles
+1989|I Am from Austria|Rainhard *Fendrich|d
+1990|Verdammt, ich lieb' dich|Matthias *Reim|d
+1990|Nothing Compares 2 U~Nothing Compares to You|Sinéad *O'Connor
+1990|Enjoy the Silence|Depeche Mode
+1990|Wind of Change|Scorpions
+1990|Ice Ice Baby|Vanilla Ice
+1990|U Can't Touch This|MC Hammer
+1990|Vogue|Madonna
+1990|Thunderstruck|AC/DC
+1990|The Power|Snap!
+1990|Groove Is in the Heart|Deee-Lite
+1990|Freedom! '90~Freedom|George *Michael
+1990|Hiroshima|Sandra
+1990|More Than Words|Extreme
+1991|Smells Like Teen Spirit|Nirvana
+1991|Losing My Religion|R.E.M.
+1991|Enter Sandman|Metallica
+1991|Black or White|Michael *Jackson
+1991|(Everything I Do) I Do It for You~Everything I Do|Bryan *Adams
+1991|Under the Bridge|Red Hot Chili Peppers~Chili Peppers~RHCP
+1991|November Rain|Guns N' Roses
+1991|One|U2
+1991|Millionär|Die Prinzen|d
+1991|Joyride|Roxette
+1991|Nothing Else Matters|Metallica
+1991|The Show Must Go On|Queen
+1991|Come as You Are|Nirvana
+1991|Gypsy Woman (She's Homeless)~Gypsy Woman|Crystal *Waters
+1991|Shiny Happy People|R.E.M.
+1991|Give It Away|Red Hot Chili Peppers~Chili Peppers~RHCP
+1991|Alive|Pearl Jam
+1991|Finally|CeCe *Peniston
+1991|Das Boot|U96
+1991|Gabi und Klaus|Die Prinzen|d
+1992|I Will Always Love You|Whitney *Houston
+1992|Killing in the Name|Rage Against the Machine~RATM~Rage
+1992|Creep|Radiohead
+1992|Rhythm Is a Dancer|Snap!
+1992|It's My Life|Dr. Alban~Alban
+1992|Die da!?!~Die da|Die Fantastischen Vier~Fanta 4~Fanta Vier|d
+1992|What's Up?|4 Non Blondes
+1992|All That She Wants|Ace of Base
+1992|Friday I'm in Love|The Cure
+1992|Sweat (A La La La La Long)~Sweat|Inner Circle
+1992|Runaway Train|Soul Asylum
+1992|Jump Around|House of Pain
+1992|Baby Got Back|Sir Mix-a-Lot
+1992|Everybody Hurts|R.E.M.
+1992|Tears in Heaven|Eric *Clapton
+1992|Somebody Dance with Me|DJ BoBo
+1992|Informer|Snow
+1992|Küssen verboten|Die Prinzen|d
+1992|Verlieben, verloren, vergessen, verzeihn|Wolfgang *Petry|d
+1993|What Is Love|Haddaway
+1993|Mr. Vain|Culture Beat
+1993|Schrei nach Liebe|Die Ärzte|d
+1993|Alles nur geklaut|Die Prinzen|d
+1993|No Limit|2 Unlimited
+1993|Go West|Pet Shop Boys
+1993|Are You Gonna Go My Way|Lenny *Kravitz
+1993|Weil ich ein Mädchen bin~Mädchen|Lucilectric|d
+1993|I'd Do Anything for Love (But I Won't Do That)~I'd Do Anything for Love|Meat Loaf
+1993|The Rhythm of the Night|Corona
+1993|Loser|Beck
+1993|Linger|The Cranberries
+1993|Heart-Shaped Box|Nirvana
+1993|Somewhere over the Rainbow~Over the Rainbow~Somewhere Over the Rainbow / What a Wonderful World|Israel *Kamakawiwo'ole~Iz
+1993|Mr. Jones|Counting Crows
+1993|Insane in the Brain|Cypress Hill
+1993|Right in the Night~Right in the Night (Fall in Love with Music)|Jam & Spoon
+1993|The Sign|Ace of Base
+1993|Alles aus Liebe|Die Toten Hosen~Hosen|d
+1993|Katzeklo|Helge *Schneider|d
+1993|Tag am Meer|Die Fantastischen Vier~Fanta 4~Fanta Vier|d
+1994|Zombie|The Cranberries
+1994|Self Esteem|The Offspring
+1994|All I Want for Christmas Is You|Mariah *Carey
+1994|Cotton Eye Joe|Rednex
+1994|Basket Case|Green Day
+1994|Eins, zwei, Polizei~1 2 Polizei|Mo-Do|d
+1994|Hyper Hyper|Scooter
+1994|Buddy Holly|Weezer
+1994|Black Hole Sun|Soundgarden
+1994|Love Is All Around|Wet Wet Wet
+1994|Juicy|The Notorious B.I.G.~Biggie~Notorious BIG
+1994|Live Forever|Oasis
+1994|Girls & Boys|Blur
+1994|No Good (Start the Dance)~No Good|The Prodigy
+1994|Kiss from a Rose|Seal
+1994|Sabotage|Beastie Boys
+1994|Always|Bon Jovi
+1994|Scatman (Ski-Ba-Bop-Ba-Dop-Bop)~Scatman|Scatman John
+1995|Nordisch by Nature|Fettes Brot|d
+1995|Sie ist weg|Die Fantastischen Vier~Fanta 4~Fanta Vier|d
+1995|Lemon Tree|Fools Garden
+1995|Wonderwall|Oasis
+1995|Gangsta's Paradise|Coolio
+1995|Ironic|Alanis *Morissette
+1995|Earth Song|Michael *Jackson
+1995|Back for Good|Take That
+1995|Children|Robert *Miles
+1995|Herz an Herz|Blümchen|d
+1995|Over My Shoulder|Mike + The Mechanics
+1995|You Are Not Alone|Michael *Jackson
+1995|Boombastic|Shaggy
+1995|Don't Speak|No Doubt
+1995|Common People|Pulp
+1995|Don't Look Back in Anger|Oasis
+1995|Be My Lover|La Bouche
+1995|1979|The Smashing Pumpkins
+1995|California Love|2Pac~Tupac~Dr. Dre~2Pac & Dr. Dre
+1995|Insomnia|Faithless
+1996|Wannabe|Spice Girls
+1996|Killing Me Softly with His Song~Killing Me Softly|Fugees
+1996|Firestarter|The Prodigy
+1996|Un-Break My Heart|Toni *Braxton
+1996|Coco Jamboo|Mr. President
+1996|Zehn kleine Jägermeister~10 kleine Jägermeister|Die Toten Hosen~Hosen|d
+1996|Verpiss dich|Tic Tac Toe|d
+1996|Jein|Fettes Brot|d
+1996|No Diggity|Blackstreet
+1996|Virtual Insanity|Jamiroquai
+1996|Time to Say Goodbye (Con te partirò)~Time to Say Goodbye~Con te partirò|Sarah Brightman & Andrea Bocelli~Andrea Bocelli~Sarah Brightman
+1996|Lovefool|The Cardigans
+1996|Breathe|The Prodigy
+1996|Ready or Not|Fugees
+1996|Freed from Desire|Gala
+1996|Say You'll Be There|Spice Girls
+1996|Kleiner Satellit (Piep, piep)~Kleiner Satellit|Blümchen|d
+1997|Bitter Sweet Symphony|The Verve
+1997|Barbie Girl|Aqua
+1997|My Heart Will Go On|Céline *Dion
+1997|Torn|Natalie *Imbruglia
+1997|Song 2~Song Two|Blur
+1997|Around the World|Daft Punk
+1997|Engel|Rammstein|d
+1997|Everybody (Backstreet's Back)~Everybody|Backstreet Boys
+1997|MMMBop|Hanson
+1997|Tubthumping~I Get Knocked Down|Chumbawamba
+1997|Angels|Robbie *Williams
+1997|Samba de Janeiro|Bellini
+1997|Men in Black|Will *Smith
+1997|I'll Be Missing You|Puff Daddy & Faith Evans~Puff Daddy~P. Diddy~Diddy~Faith Evans
+1997|Karma Police|Radiohead
+1997|Everlong|Foo Fighters
+1997|Doctor Jones|Aqua
+1997|Du hast|Rammstein|d
+1997|A-N-N-A~Anna|Freundeskreis|d
+1998|...Baby One More Time~Hit Me Baby One More Time|Britney *Spears
+1998|Believe|Cher
+1998|Iris|The Goo Goo Dolls
+1998|Music Sounds Better with You|Stardust
+1998|Pretty Fly (For a White Guy)~Pretty Fly|The Offspring
+1998|Männer sind Schweine|Die Ärzte|d
+1998|Guildo hat euch lieb!|Guildo *Horn|d
+1998|Blue (Da Ba Dee)~Blue|Eiffel 65
+1998|Frozen|Madonna
+1998|Intergalactic|Beastie Boys
+1998|Bailando|Loona
+1998|Doo Wop (That Thing)~Doo Wop|Lauryn *Hill
+1998|I Don't Want to Miss a Thing|Aerosmith
+1998|Big Big World|Emilia
+1998|Teardrop|Massive Attack
+1998|Narcotic|Liquido
+1998|Liebes Lied|Absolute Beginner~Beginner|d
+1999|Mambo No. 5 (A Little Bit of...)~Mambo No. 5~Mambo Number 5~Mambo Nummer 5|Lou *Bega
+1999|Livin' la Vida Loca|Ricky *Martin
+1999|I Want It That Way|Backstreet Boys
+1999|Genie in a Bottle|Christina *Aguilera
+1999|Californication|Red Hot Chili Peppers~Chili Peppers~RHCP
+1999|No Scrubs|TLC
+1999|All Star|Smash Mouth
+1999|All the Small Things|blink-182
+1999|Freestyler|Bomfunk MC's
+1999|Sandstorm|Darude
+1999|MfG~Mit freundlichen Grüßen|Die Fantastischen Vier~Fanta 4~Fanta Vier|d
+1999|Anton aus Tirol|DJ Ötzi~Anton feat. DJ Ötzi~Ötzi|d
+1999|Why Does My Heart Feel So Bad?|Moby
+1999|Smooth|Santana~Rob Thomas~Santana & Rob Thomas
+1999|My Name Is|Eminem
+1999|Still D.R.E.|Dr. Dre~Snoop Dogg~Dr. Dre & Snoop Dogg
+1999|Say My Name|Destiny's Child
+1999|Maria|Blondie
+1999|L'amour toujours|Gigi D'Agostino
+1999|Maschen-Draht-Zaun|Stefan *Raab|d
+1999|Du trägst keine Liebe in dir|Echt|d
+1999|Weinst du|Echt|d
+1999|Sie sieht mich nicht|Xavier *Naidoo|d
+1999|Zehn nackte Friseusen~10 nackte Friseusen|Mickie *Krause|d
+2000|Oops!... I Did It Again|Britney *Spears
+2000|It's My Life|Bon Jovi
+2000|Beautiful Day|U2
+2000|The Real Slim Shady|Eminem
+2000|Yellow|Coldplay
+2000|One More Time|Daft Punk
+2000|Ms. Jackson|OutKast
+2000|In the End|Linkin Park
+2000|Who Let the Dogs Out|Baha Men
+2000|Rock DJ|Robbie *Williams
+2000|Lady (Hear Me Tonight)~Lady|Modjo
+2000|Supergirl|Reamonn
+2000|Wadde hadde dudde da?|Stefan *Raab|d
+2000|Stan|Eminem~Dido
+2000|Bye Bye Bye|NSYNC~'N Sync
+2000|Music|Madonna
+2000|Last Resort|Papa Roach
+2000|Try Again|Aaliyah
+2000|I'm Like a Bird|Nelly *Furtado
+2000|Teenage Dirtbag|Wheatus
+2000|Around the World (La La La La La)~Around the World|ATC~A Touch of Class
+2000|It Wasn't Me|Shaggy
+2000|Hey Baby (Uhh, Ahh)~Hey Baby|DJ Ötzi~Ötzi
+2000|Türlich, türlich (sicher, Dicker)~Türlich, türlich|Das Bo|d
+2000|Bon Voyage|Deichkind~Nina|d
+2001|Can't Get You Out of My Head|Kylie *Minogue
+2001|Clint Eastwood|Gorillaz
+2001|Get the Party Started|P!nk
+2001|Whenever, Wherever|Shakira
+2001|How You Remind Me|Nickelback
+2001|Chop Suey!|System of a Down~SOAD~System
+2001|Sonne|Rammstein|d
+2001|Dickes B|Seeed|d
+2001|Murder on the Dancefloor|Sophie *Ellis-Bextor
+2001|Survivor|Destiny's Child
+2001|Fallin'|Alicia *Keys
+2001|Harder, Better, Faster, Stronger|Daft Punk
+2001|Family Affair|Mary J. *Blige
+2001|Drops of Jupiter|Train
+2001|Wherever You Will Go|The Calling
+2001|Island in the Sun|Weezer
+2001|Fat Lip|Sum 41
+2001|Du hast mich tausendmal belogen~Tausendmal belogen|Andrea *Berg|d
+2002|Lose Yourself|Eminem
+2002|The Ketchup Song (Aserejé)~Ketchup Song~Aserejé|Las Ketchup
+2002|Complicated|Avril *Lavigne
+2002|Mensch|Herbert *Grönemeyer|d
+2002|Ein Kompliment|Sportfreunde Stiller|d
+2002|Feel|Robbie *Williams
+2002|The Scientist|Coldplay
+2002|All the Things She Said|t.A.T.u.
+2002|Without Me|Eminem
+2002|Hot in Herre|Nelly
+2002|Dilemma|Nelly & Kelly Rowland~Nelly~Kelly Rowland
+2002|A Thousand Miles|Vanessa *Carlton
+2002|No One Knows|Queens of the Stone Age
+2002|By the Way|Red Hot Chili Peppers~Chili Peppers~RHCP
+2002|Cry Me a River|Justin *Timberlake
+2002|Clocks|Coldplay
+2002|Nessaja|Scooter
+2003|Seven Nation Army~7 Nation Army|The White Stripes
+2003|Crazy in Love|Beyoncé~Beyoncé & Jay-Z
+2003|Hey Ya!|OutKast
+2003|In da Club|50 Cent
+2003|Where Is the Love?|The Black Eyed Peas~Peas~Black Eyed Peas
+2003|Bring Me to Life|Evanescence
+2003|Mr. Brightside|The Killers
+2003|Toxic|Britney *Spears
+2003|Dragostea din tei~Dragostea~Numa Numa~Ma-ia-hii|O-Zone
+2003|Ab in den Süden|Buddy|d
+2003|Für dich|Yvonne *Catterfeld|d
+2003|Ich lebe|Christina *Stürmer|d
+2003|Numb|Linkin Park
+2003|Milkshake|Kelis
+2003|Aurélie|Wir sind Helden|d
+2003|Müssen nur wollen|Wir sind Helden|d
+2003|Kein Zurück|Wolfsheim|d
+2003|Viva Colonia|Höhner|d
+2004|Yeah!|Usher~Usher & Lil Jon~Usher & Ludacris
+2004|Boulevard of Broken Dreams|Green Day
+2004|Take Me Out|Franz Ferdinand
+2004|Perfekte Welle|Juli|d
+2004|Symphonie|Silbermond|d
+2004|Augen auf!|OOMPH!|d
+2004|Call on Me|Eric *Prydz
+2004|Vertigo|U2
+2004|American Idiot|Green Day
+2004|Drop It Like It's Hot|Snoop *Dogg~Pharrell
+2004|Somebody Told Me|The Killers
+2004|Lonely|Akon
+2004|Since U Been Gone|Kelly *Clarkson
+2004|You're Beautiful|James *Blunt
+2004|Amerika|Rammstein|d
+2004|Geile Zeit|Juli|d
+2004|Mein Block|Sido|d
+2004|Liebe ist alles|Rosenstolz|d
+2005|Feel Good Inc.|Gorillaz
+2005|Hung Up|Madonna
+2005|Durch den Monsun|Tokio Hotel|d
+2005|Emanuela|Fettes Brot|d
+2005|Dieser Weg|Xavier *Naidoo|d
+2005|Nur ein Wort|Wir sind Helden|d
+2005|Ding|Seeed|d
+2005|Gold Digger|Kanye *West
+2005|Axel F|Crazy Frog
+2005|Fix You|Coldplay
+2005|Bad Day|Daniel *Powter
+2005|Don't Cha|The Pussycat Dolls
+2005|Sugar, We're Goin Down|Fall Out Boy
+2005|I Bet You Look Good on the Dancefloor|Arctic Monkeys
+2005|Push the Button|Sugababes
+2005|Love Generation|Bob *Sinclar
+2005|Aufstehn!|Seeed|d
+2006|Crazy|Gnarls Barkley
+2006|Hips Don't Lie|Shakira~Shakira & Wyclef Jean
+2006|Rehab|Amy *Winehouse
+2006|SexyBack|Justin *Timberlake
+2006|Chasing Cars|Snow Patrol
+2006|Das Beste|Silbermond|d
+2006|Welcome to the Black Parade~Black Parade|My Chemical Romance
+2006|Supermassive Black Hole|Muse
+2006|I Don't Feel Like Dancin'|Scissor Sisters
+2006|Patience|Take That
+2006|Smack That|Akon
+2006|Naïve|The Kooks
+2006|'54, '74, '90, 2006~54, 74, 90, 2006|Sportfreunde Stiller|d
+2006|Remmidemmi (Yippie Yippie Yeah)~Remmidemmi~Yippie Yippie Yeah|Deichkind|d
+2006|Zieh die Schuh aus|Roger *Cicero|d
+2006|Zeit, dass sich was dreht|Herbert *Grönemeyer|d
+2007|Umbrella|Rihanna~Rihanna & Jay-Z
+2007|Grace Kelly|MIKA
+2007|Ruby|Kaiser Chiefs
+2007|Stronger|Kanye *West
+2007|Bleeding Love|Leona *Lewis
+2007|Vom selben Stern|Ich + Ich|d
+2007|Ein Stern (der deinen Namen trägt)~Ein Stern|DJ Ötzi & Nik P.~DJ Ötzi~Nik P.~Ötzi|d
+2007|Hamma!|Culcha Candela|d
+2007|Apologize|OneRepublic~Timbaland
+2007|This Is the Life|Amy *Macdonald
+2007|Don't Stop the Music|Rihanna
+2007|The Way I Are|Timbaland
+2007|Valerie|Mark Ronson & Amy Winehouse~Amy Winehouse~Mark Ronson
+2007|Summer Wine|Ville Valo & Natalia Avelon~Ville Valo~Natalia Avelon
+2007|Girlfriend|Avril *Lavigne
+2007|Paper Planes|M.I.A.
+2007|Junge|Die Ärzte|d
+2007|Lasse redn|Die Ärzte|d
+2007|So soll es bleiben|Ich + Ich|d
+2007|That's Not My Name|The Ting Tings
+2008|Viva la Vida|Coldplay
+2008|Single Ladies (Put a Ring on It)~Single Ladies|Beyoncé
+2008|Poker Face|Lady *Gaga
+2008|I'm Yours|Jason *Mraz
+2008|Sex on Fire|Kings of Leon
+2008|Haus am See|Peter *Fox|d
+2008|Alles neu|Peter *Fox|d
+2008|Allein allein|Polarkreis 18|d
+2008|I Kissed a Girl|Katy *Perry
+2008|Love Story|Taylor *Swift
+2008|Just Dance|Lady *Gaga
+2008|Mercy|Duffy
+2008|Human|The Killers
+2008|So What|P!nk
+2008|Hot n Cold|Katy *Perry
+2008|Halo|Beyoncé
+2008|Use Somebody|Kings of Leon
+2008|Jungle Drum|Emilíana *Torrini
+2008|Schwarz zu blau|Peter *Fox|d
+2008|Für immer jung|Bushido & Karel Gott~Bushido~Karel Gott|d
+2009|I Gotta Feeling|The Black Eyed Peas~Peas~Black Eyed Peas
+2009|Bad Romance|Lady *Gaga
+2009|Empire State of Mind|JAY-Z & Alicia Keys~JAY-Z~Alicia Keys
+2009|TiK ToK~Tick Tock|Kesha
+2009|Uprising|Muse
+2009|Heavy Cross|Gossip
+2009|Fireflies|Owl City
+2009|Irgendwas bleibt|Silbermond|d
+2009|Hey, Soul Sister|Train
+2009|Stereo Love|Edward *Maya~Edward Maya & Vika Jigulina
+2009|Meet Me Halfway|The Black Eyed Peas~Peas~Black Eyed Peas
+2009|Not Fair|Lily *Allen
+2009|Sexy Bitch|David *Guetta~Akon
+2009|Rude Boy|Rihanna
+2009|Monsta|Culcha Candela|d
+2009|Pflaster|Ich + Ich|d
+2009|Stadt|Cassandra Steen & Adel Tawil~Cassandra Steen~Adel Tawil|d
+2010|Rolling in the Deep|Adele
+2010|Firework|Katy *Perry
+2010|Love the Way You Lie|Eminem~Rihanna
+2010|Waka Waka (This Time for Africa)~Waka Waka|Shakira
+2010|Just the Way You Are|Bruno *Mars
+2010|Satellite|Lena~Lena Meyer-Landrut
+2010|Danza Kuduro|Don Omar
+2010|We No Speak Americano|Yolanda Be Cool & DCUP~Yolanda Be Cool
+2010|Nein, Mann!|Laserkraft 3D|d
+2010|Pumped Up Kicks|Foster the People
+2010|Only Girl (In the World)~Only Girl|Rihanna
+2010|California Gurls|Katy *Perry
+2010|Grenade|Bruno *Mars
+2010|Barbra Streisand|Duck Sauce
+2010|Dynamite|Taio *Cruz
+2010|Geboren um zu leben|Unheilig|d
+2011|Someone Like You|Adele
+2011|Party Rock Anthem~Party Rock|LMFAO
+2011|Moves Like Jagger|Maroon 5~Christina Aguilera
+2011|Somebody That I Used to Know~Somebody I Used to Know~Used to Know|Gotye~Kimbra
+2011|Levels|Avicii
+2011|Video Games|Lana *Del Rey
+2011|Call Me Maybe|Carly Rae *Jepsen
+2011|Titanium|David *Guetta~Sia
+2011|Nur noch kurz die Welt retten~Kurz die Welt retten~Die Welt retten|Tim *Bendzko|d
+2011|Price Tag|Jessie *J~Jessie J
+2011|We Found Love|Rihanna~Calvin Harris
+2011|On the Floor|Jennifer *Lopez~J.Lo~Pitbull
+2011|Paradise|Coldplay
+2011|Give Me Everything|Pitbull~Ne-Yo
+2011|Set Fire to the Rain|Adele
+2011|Midnight City|M83
+2011|What Makes You Beautiful|One Direction
+2011|We Are Young|fun.
+2011|Little Talks|Of Monsters and Men
+2011|New Age|Marlon *Roudette
+2011|Hollywood Hills|Sunrise Avenue
+2011|Ai Se Eu Te Pego!|Michel *Teló
+2011|So perfekt|Casper|d
+2012|Gangnam Style|PSY
+2012|Tage wie diese|Die Toten Hosen~Hosen|d
+2012|Lila Wolken|Marteria, Yasha & Miss Platnum~Marteria|d
+2012|Einmal um die Welt|Cro|d
+2012|Diamonds|Rihanna
+2012|Thrift Shop|Macklemore & Ryan Lewis~Macklemore
+2012|Skyfall|Adele
+2012|Ho Hey|The Lumineers
+2012|Don't You Worry Child|Swedish House Mafia
+2012|Let Her Go|Passenger
+2012|Locked Out of Heaven|Bruno *Mars
+2012|Radioactive|Imagine Dragons
+2012|I Love It|Icona Pop~Charli XCX
+2012|Scream & Shout|will.i.am & Britney Spears~will.i.am~Britney Spears
+2012|We Are Never Ever Getting Back Together|Taylor *Swift
+2012|I Knew You Were Trouble.|Taylor *Swift
+2012|Starships|Nicki *Minaj
+2012|Another Love|Tom *Odell
+2012|Leider geil (Leider geil)~Leider geil|Deichkind|d
+2012|Bilder im Kopf|Sido|d
+2012|Augenbling|Seeed|d
+2013|Get Lucky|Daft Punk~Pharrell Williams~Pharrell
+2013|Wake Me Up|Avicii~Avicii & Aloe Blacc
+2013|Happy|Pharrell *Williams~Pharrell
+2013|Wrecking Ball|Miley *Cyrus
+2013|Do I Wanna Know?|Arctic Monkeys
+2013|Stolen Dance|Milky Chance
+2013|Atemlos durch die Nacht~Atemlos|Helene *Fischer|d
+2013|Applaus, Applaus|Sportfreunde Stiller|d
+2013|Take Me to Church|Hozier
+2013|Team|Lorde
+2013|Royals|Lorde
+2013|Roar|Katy *Perry
+2013|Blurred Lines|Robin *Thicke~Pharrell
+2013|Counting Stars|OneRepublic
+2013|Story of My Life|One Direction
+2013|Hey Brother|Avicii
+2013|Pompeii|Bastille
+2013|Timber|Pitbull~Kesha
+2013|Animals|Martin *Garrix
+2013|All of Me|John *Legend
+2013|Riptide|Vance *Joy
+2013|The Fox (What Does the Fox Say?)~The Fox~What Does the Fox Say|Ylvis
+2013|Whatever|Cro|d
+2013|Lieder|Adel *Tawil|d
+2013|Im Ascheregen|Casper|d
+2014|Shake It Off|Taylor *Swift
+2014|Uptown Funk|Mark Ronson & Bruno Mars~Mark Ronson~Bruno Mars
+2014|All About That Bass|Meghan *Trainor
+2014|Chandelier|Sia
+2014|Stay with Me|Sam *Smith
+2014|Thinking Out Loud|Ed *Sheeran
+2014|Auf uns~Ein Hoch auf uns|Andreas *Bourani|d
+2014|Au revoir|Mark *Forster|d
+2014|Traum|Cro|d
+2014|Bologna|Wanda|d
+2014|Blank Space|Taylor *Swift
+2014|Rather Be|Clean Bandit~Jess Glynne
+2014|A Sky Full of Stars|Coldplay
+2014|Prayer in C|Lilly Wood & The Prick~Robin Schulz~Lilly Wood & The Prick & Robin Schulz
+2014|Are You with Me|Lost Frequencies
+2014|Wolke 4~Wolke vier|Philipp Dittberner & Marv~Philipp Dittberner|d
+2015|Hello|Adele
+2015|Lean On|Major Lazer & DJ Snake~Major Lazer~DJ Snake
+2015|Hotline Bling|Drake
+2015|Can't Feel My Face|The Weeknd
+2015|Sorry|Justin *Bieber
+2015|Astronaut|Sido~Sido & Andreas Bourani|d
+2015|Lieblingsmensch|Namika|d
+2015|Ham kummst|Seiler und Speer|d
+2015|Love Yourself|Justin *Bieber
+2015|Stressed Out|twenty one pilots
+2015|See You Again|Wiz *Khalifa~Charlie Puth
+2015|Reality|Lost Frequencies
+2015|Adventure of a Lifetime|Coldplay
+2015|Faded|Alan *Walker
+2015|7 Years|Lukas Graham
+2015|Cake by the Ocean|DNCE
+2015|Geiles Leben|Glasperlenspiel|d
+2015|Herz über Kopf|Joris|d
+2015|Wie schön du bist|Sarah *Connor|d
+2015|Die immer lacht|Stereoact & Kerstin Ott~Kerstin Ott~Stereoact|d
+2015|Hulapalu|Andreas *Gabalier|d
+2016|Can't Stop the Feeling!|Justin *Timberlake
+2016|Closer|The Chainsmokers~Halsey
+2016|One Dance|Drake
+2016|24K Magic|Bruno *Mars
+2016|Human|Rag'n'Bone Man
+2016|Musik sein|Wincent *Weiss|d
+2016|Chöre|Mark *Forster|d
+2016|80 Millionen|Max *Giesinger|d
+2016|Palmen aus Plastik|Bonez MC & RAF Camora~Bonez MC~RAF Camora|d
+2016|This Girl|Kungs~Kungs vs. Cookin' on 3 Burners
+2016|Starboy|The Weeknd
+2016|Let Me Love You|DJ Snake~Justin Bieber
+2016|Rockabye|Clean Bandit
+2016|Black Beatles|Rae Sremmurd
+2016|Heathens|twenty one pilots
+2016|Work|Rihanna~Drake
+2016|Wir sind groß|Mark *Forster|d
+2016|Pocahontas|AnnenMayKantereit|d
+2016|Wenn sie tanzt|Max *Giesinger|d
+2017|Shape of You|Ed *Sheeran
+2017|Despacito|Luis *Fonsi~Daddy Yankee
+2017|Havana|Camila *Cabello
+2017|New Rules|Dua *Lipa
+2017|Believer|Imagine Dragons
+2017|Feel It Still|Portugal. The Man
+2017|Was du Liebe nennst|Bausa|d
+2017|HUMBLE.|Kendrick *Lamar
+2017|Something Just Like This|The Chainsmokers & Coldplay~Coldplay~The Chainsmokers
+2017|Attention|Charlie *Puth
+2017|rockstar|Post *Malone
+2017|Perfect|Ed *Sheeran
+2017|Thunder|Imagine Dragons
+2017|Look What You Made Me Do|Taylor *Swift
+2017|What About Us|P!nk
+2017|Katchi|Ofenbach
+2017|Beggin'|Måneskin
+2017|Leiser|LEA|d
+2017|Achterbahn|Helene *Fischer|d
+2018|Shallow|Lady *Gaga & Bradley Cooper~Lady Gaga~Bradley Cooper
+2018|thank u, next|Ariana *Grande
+2018|Someone You Loved|Lewis *Capaldi
+2018|Sweet but Psycho|Ava *Max
+2018|Cordula Grün|Josh.|d
+2018|Je ne parle pas français|Namika|d
+2018|God's Plan|Drake
+2018|In My Feelings|Drake
+2018|One Kiss|Calvin Harris & Dua Lipa~Calvin Harris~Dua Lipa
+2018|Girls Like You|Maroon 5~Cardi B
+2018|no tears left to cry|Ariana *Grande
+2018|High Hopes|Panic! At the Disco
+2018|SICKO MODE|Travis *Scott~Drake
+2018|Old Town Road|Lil Nas X~Billy Ray Cyrus
+2018|Melodien|Capital Bra~Juju|d
+2018|Regenbogenfarben|Kerstin *Ott|d
+2018|194 Länder|Mark *Forster|d
+2019|bad guy|Billie *Eilish
+2019|Blinding Lights|The Weeknd
+2019|Dance Monkey|Tones And I
+2019|Don't Start Now|Dua *Lipa
+2019|Watermelon Sugar|Harry *Styles
+2019|Señorita|Shawn Mendes & Camila Cabello~Shawn Mendes~Camila Cabello
+2019|Roller|Apache 207|d
+2019|Vermissen|Juju~Juju feat. Henning May~Henning May~AnnenMayKantereit|d
+2019|Deutschland|Rammstein|d
+2019|Memories|Maroon 5
+2019|Circles|Post *Malone
+2019|Sucker|Jonas Brothers
+2019|7 rings|Ariana *Grande
+2019|Ride It|Regard
+2019|Piece of Your Heart|MEDUZA~Goodboys
+2019|Cruel Summer|Taylor *Swift
+2019|Jerusalema|Master KG
+2019|Breaking Me|Topic~A7S~Topic & A7S
+2019|Vincent|Sarah *Connor|d
+2019|Cherry Lady|Capital Bra|d
+2019|Ticket|Seeed|d
+2019|Kein Problem|Apache 207|d
+2020|Dynamite|BTS
+2020|Levitating|Dua *Lipa
+2020|Rain On Me|Lady *Gaga & Ariana Grande~Lady Gaga~Ariana Grande
+2020|Mood|24kGoldn
+2020|Head & Heart|Joel *Corry
+2020|Heat Waves|Glass Animals
+2020|WAP|Cardi B~Megan Thee Stallion
+2020|Savage Love (Laxed - Siren Beat)~Savage Love|Jawsh 685 & Jason Derulo~Jason Derulo~Jawsh 685
+2020|Physical|Dua *Lipa
+2020|cardigan|Taylor *Swift
+2020|The Business|Tiësto
+2020|Save Your Tears|The Weeknd
+2020|Übermorgen|Mark *Forster|d
+2020|Bläulich|Apache 207|d
+2020|Airwaves|Pashanim|d
+2021|Easy on Me|Adele
+2021|drivers license|Olivia *Rodrigo
+2021|Stay|The Kid LAROI & Justin Bieber~The Kid LAROI~Justin Bieber
+2021|Bad Habits|Ed *Sheeran
+2021|MONTERO (Call Me by Your Name)~Montero~Call Me by Your Name|Lil Nas X
+2021|Der letzte Song (Alles wird gut)~Der letzte Song~Alles wird gut|KUMMER|d
+2021|good 4 u|Olivia *Rodrigo
+2021|Shivers|Ed *Sheeran
+2021|INDUSTRY BABY|Lil Nas X & Jack Harlow~Lil Nas X~Jack Harlow
+2021|ZITTI E BUONI|Måneskin
+2021|I WANNA BE YOUR SLAVE|Måneskin
+2021|Kiss Me More|Doja Cat~SZA
+2021|Butter|BTS
+2021|Cold Heart (PNAU Remix)~Cold Heart|Elton John & Dua Lipa~Elton John~Dua Lipa
+2021|Peaches|Justin *Bieber
+2021|Wellerman (Sea Shanty)~Wellerman|Nathan *Evans
+2021|Auf & Ab~Auf und Ab|Montez|d
+2022|As It Was|Harry *Styles
+2022|Anti-Hero|Taylor *Swift
+2022|Layla|DJ Robin & Schürze~DJ Robin~Schürze|d
+2022|Wildberry Lillet|Nina *Chuba|d
+2022|Zukunft Pink|Peter *Fox|d
+2022|Unholy|Sam *Smith & Kim Petras~Sam Smith
+2022|I'm Good (Blue)|David Guetta & Bebe Rexha~David Guetta~Bebe Rexha
+2022|About Damn Time|Lizzo
+2022|BREAK MY SOUL|Beyoncé
+2022|I Ain't Worried|OneRepublic
+2022|Calm Down|Rema~Selena Gomez
+2022|Made You Look|Meghan *Trainor
+2022|Kill Bill|SZA
+2022|Escapism.|RAYE
+2022|Stick Season|Noah *Kahan
+2022|People|Libianca
+2022|Zeit|Rammstein|d
+2022|Ohne Benzin|Domiziana|d
+2022|Beautiful Girl|Luciano|d
+2023|Sie weiß|AYLIVA & Mero~AYLIVA~Mero|d
+2023|Flowers|Miley *Cyrus
+2023|vampire|Olivia *Rodrigo
+2023|Komet|Udo Lindenberg & Apache 207~Udo Lindenberg~Apache 207|d
+2023|Friesenjung|Ski Aggu, Joost & Otto Waalkes~Ski Aggu~Joost~Otto|d
+2023|Paint the Town Red|Doja Cat
+2023|Dance the Night|Dua *Lipa
+2023|What Was I Made For?|Billie *Eilish
+2023|greedy|Tate *McRae
+2023|Water|Tyla
+2023|Padam Padam|Kylie *Minogue
+2023|Tattoo|Loreen
+2023|Strangers|Kenya *Grace
+2023|Prada|cassö, RAYE & D-Block Europe~cassö~RAYE
+2023|Houdini|Dua *Lipa
+2023|Lose Control|Teddy *Swims
+2023|Daylight|David *Kushner
+2023|Cha Cha Cha|Käärijä
+2023|Hässlich|AYLIVA|d
+2024|Espresso|Sabrina *Carpenter
+2024|BIRDS OF A FEATHER|Billie *Eilish
+2024|Beautiful Things|Benson *Boone
+2024|A Bar Song (Tipsy)~Tipsy~A Bar Song|Shaboozey
+2024|TEXAS HOLD 'EM|Beyoncé
+2024|APT.|ROSÉ & Bruno Mars~ROSÉ~Bruno Mars
+2024|Die With A Smile|Lady *Gaga & Bruno Mars~Lady Gaga~Bruno Mars
+2024|Bauch Beine Po|Shirin *David|d
+2024|Wunder|AYLIVA & Apache 207~AYLIVA~Apache 207|d
+2024|Houdini|Eminem
+2024|Not Like Us|Kendrick *Lamar
+2024|Good Luck, Babe!|Chappell *Roan
+2024|Please Please Please|Sabrina *Carpenter
+2024|Taste|Sabrina *Carpenter
+2024|Too Sweet|Hozier
+2024|MILLION DOLLAR BABY|Tommy *Richman
+2024|we can't be friends (wait for your love)~we can't be friends|Ariana *Grande
+2024|i like the way you kiss me|Artemas
+2024|The Code|Nemo
+2024|Stargazing|Myles *Smith
+2024|That's So True|Gracie *Abrams
+2024|Messy|Lola *Young
+2024|Sailor Song|Gigi *Perez
+2024|Love Me Not|Ravyn *Lenae
+2024|back to friends|sombr
+2025|Abracadabra|Lady *Gaga
+2025|Ordinary|Alex *Warren
+2025|Golden|HUNTR/X~Huntrix
+2025|The Fate of Ophelia~Ophelia|Taylor *Swift
+2025|Azizam|Ed *Sheeran
+2025|Baller|Abor & Tynna|d
+2025|Manchild|Sabrina *Carpenter
+2025|Sapphire|Ed *Sheeran
+2025|Wasted Love|JJ
+2025|Anxiety|Doechii
+2025|Man I Need|Olivia *Dean
+2025|Soda Pop|Saja Boys
+2025|JUMP|BLACKPINK
+2025|WHERE IS MY HUSBAND!~Where Is My Husband|RAYE
+2025|Blessings|Calvin *Harris~Clementine Douglas
