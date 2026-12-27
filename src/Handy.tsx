@@ -101,7 +101,7 @@ function Beitritt({ vergeben, beitreten, code, zeige }: { vergeben: string[]; ze
   useEffect(() => zeige(farbe), [farbe, zeige]);
   return (
     <main className="beitreten">
-      <div className="led kopfzeile"><span>Hipster</span><span>Raum {code}</span></div>
+      <div className="led kopfzeile"><span>Hitster</span><span>Raum {code}</span></div>
       <form onSubmit={async (e) => { e.preventDefault(); setLaeuft(true); await beitreten(name.trim(), farbe); setLaeuft(false); }}>
         <label htmlFor="name">Dein Name oder Teamname</label>
         <input id="name" value={name} maxLength={REGELN.maxName} onChange={(e) => setName(e.target.value)} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" />

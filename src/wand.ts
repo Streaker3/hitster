@@ -41,7 +41,7 @@ const platte = (f: string, seite: string) =>
     l.addColorStop(0, fm(f, '#ffffff', 0.25)); l.addColorStop(1, fm(f, '#000000', 0.45));
     y.beginPath(); y.arc(0, 0, 58, 0, 2 * PI); y.fillStyle = l; y.fill();
     y.strokeStyle = fa('#ffffff', 0.5); y.lineWidth = 2; y.beginPath(); y.arc(0, 0, 51, 0, 2 * PI); y.stroke();
-    txt(y, 'Hipster', 0, -26, 17);
+    txt(y, 'Hitster', 0, -26, 17);
     txt(y, 'Seite ' + seite, 0, 28, 12, { al: 0.85 });
     y.beginPath(); y.arc(0, 0, 7, 0, 2 * PI); y.fillStyle = '#04040c'; y.fill();
   }));
@@ -225,7 +225,7 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
       if (u < 1.3) t3(x, 'Das Jahr ist …', MX, 660, 92, { u: LICHT, vy: 400, al: st(0.15, 0.4, u) });
     }
 
-    if (stand.phase === 'LOBBY') t3(x, 'Hipster', MX, 78, 96, { u: LICHT, vy: 400 });
+    if (stand.phase === 'LOBBY') t3(x, 'Hitster', MX, 78, 96, { u: LICHT, vy: 400 });
 
     /* Mitte: Ansage, Titel in Gold, Sieger */
     const zeile = (s: string, y: number, h: number, breit: number, gold: boolean, al = 1, k = 1) => {

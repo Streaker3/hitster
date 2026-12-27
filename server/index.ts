@@ -109,9 +109,9 @@ const io = new Server(server, { pingInterval: 5000, pingTimeout: 6000, maxHttpBu
 io.on('connection', verbinde);
 
 server.on('error', (e: NodeJS.ErrnoException) => {
-  console.log(e.code === 'EADDRINUSE' ? `Port ${PORT} ist belegt. Läuft Hipster schon? Dann kannst du dieses Fenster schließen.` : e.message);
+  console.log(e.code === 'EADDRINUSE' ? `Port ${PORT} ist belegt. Läuft Hitster schon? Dann kannst du dieses Fenster schließen.` : e.message);
   process.exit(1);
 });
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Hipster läuft mit ${songs.length} Songs.\n  Bildschirm: http://localhost:${PORT}/\n  Handys:     http://${wlanAdresse() ?? 'kein-wlan'}:${PORT}/\nDieses Fenster offen lassen, solange ihr spielt.`);
+  console.log(`Hitster läuft mit ${songs.length} Songs.\n  Bildschirm: http://localhost:${PORT}/\n  Handys:     http://${wlanAdresse() ?? 'kein-wlan'}:${PORT}/\nDieses Fenster offen lassen, solange ihr spielt.`);
 });

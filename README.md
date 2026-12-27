@@ -1,10 +1,10 @@
-# Hipster
+# Hitster
 
 Song hören, Jahr schätzen, Karte in die eigene Zeitleiste legen. Der große Bildschirm spielt die Musik, die Handys sind die Fernbedienungen.
 
 ## Starten
 
-Doppelklick auf `Hipster starten.command`. Der Browser öffnet http://localhost:4242, dort „Raum öffnen“. Alle anderen scannen den QR-Code. Computer und Handys müssen im selben WLAN sein.
+Doppelklick auf `Hitster starten.command`. Der Browser öffnet http://localhost:4242, dort „Raum öffnen“. Alle anderen scannen den QR-Code. Computer und Handys müssen im selben WLAN sein.
 
 Im Terminal geht es auch mit `npm install`, `npm run build`, `npm start`. Anderer Port: `PORT=5000 npm start`.
 

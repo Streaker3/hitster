@@ -7,7 +7,7 @@ import { FO, aus, br, kl, lw, mi, st, txt } from './malen';
 /** Zeitplan des Vorspanns in Sekunden */
 export const SCHLAG = 2.15;
 export const FERTIG = 2.75;
-const WORT = 'HIPSTER';
+const WORT = 'HITSTER';
 const TREFFER = [...WORT].map((_, i) => 2.42 + i * 0.07);
 const TAUCHEN = 0.8;
 const ERSTES = 1954, LETZTES = 2025, JAHRE = LETZTES - ERSTES + 1;
@@ -368,7 +368,7 @@ export function starteSchau(leinwand: HTMLCanvasElement, rahmen: HTMLElement, { 
     v.addColorStop(0, '#8a5cf5'); v.addColorStop(1, '#3d1a9c');
     y.fillStyle = v; y.fillRect(-256, -256, 512, 512);
     y.strokeStyle = '#ffffffb0'; y.lineWidth = 5; y.beginPath(); y.arc(0, 0, 222, 0, 7); y.stroke();
-    txt(y, 'Hipster', 0, -112, 76); txt(y, '33⅓', 0, 84, 40, { al: 0.9 }); txt(y, 'Seite A', 0, 146, 44, { al: 0.9 });
+    txt(y, 'Hitster', 0, -112, 76); txt(y, '33⅓', 0, 84, 40, { al: 0.9 }); txt(y, 'Seite A', 0, 146, 44, { al: 0.9 });
   })), g.LINEAR_MIPMAP_LINEAR);
   textur(3, bildDaten(lw(2048, 1008, (y) => {
     y.fillStyle = '#000'; y.fillRect(0, 0, 2048, 1008);

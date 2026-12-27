@@ -106,7 +106,7 @@ export function Start({ falsch }: { falsch?: string }) {
     <main className={`start ${schau ? 'schau' : ''} ${da ? 'da' : ''} ${weg ? 'weg' : ''}`}>
       {schau && <canvas ref={leinwand} aria-hidden="true" />}
       {schau ? <div className="platz3d" ref={rahmen} /> : <Brille dreht />}
-      <h1 className={schau ? 'nurlaut' : 'logo'}>Hipster</h1>
+      <h1 className={schau ? 'nurlaut' : 'logo'}>Hitster</h1>
       <p className="motto">Song hören, Jahr einordnen, Karten sammeln</p>
       <div className="zwei">{klein ? [mitspielen, eroeffnen] : [eroeffnen, mitspielen]}</div>
       {!klein && <Klang musik={musik} />}

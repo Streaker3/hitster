@@ -228,7 +228,7 @@ function Lobby({ stand, tu, start }: { stand: Stand; tu: Tu; start: () => Promis
   const knapp = stand.anzahl < zuege(stand.ziel, stand.spieler.length) + stand.spieler.length;
   return (
     <>
-      <h1 className="nurlaut">Hipster, Raum <span className="raumcode">{stand.code}</span></h1>
+      <h1 className="nurlaut">Hitster, Raum <span className="raumcode">{stand.code}</span></h1>
       <section className="beitritt">
         <h2>Handy raus!</h2>
         {adresse ? <QR adresse={adresse} /> : <p className="qr leer">{basis === null ? 'Kein WLAN gefunden. Verbinde diesen Computer mit dem WLAN der Handys.' : ''}</p>}

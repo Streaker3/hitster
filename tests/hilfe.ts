@@ -19,7 +19,7 @@ export async function server(port: number, env = {}): Promise<ChildProcess> {
   const weg = new Promise((ok) => p.on('close', ok));
   offen.push(() => { p.kill('SIGKILL'); return weg; });
   await new Promise<void>((ok, nein) => {
-    p.stdout!.on('data', (d) => String(d).includes('Hipster läuft') && ok());
+    p.stdout!.on('data', (d) => String(d).includes('Hitster läuft') && ok());
     p.on('exit', (c) => nein(new Error(`Server beendet: ${c}`)));
   });
   return p;
