@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import type { Karte, SpielerSicht, Stand } from '../shared/typen';
 import { REGELN } from '../shared/typen';
 import { hell, pass } from './malen';
@@ -114,3 +114,19 @@ export function TippErgebnis({ stand }: { stand: Stand }) {
 
 export const rangfolge = (stand: Stand): SpielerSicht[] =>
   [...stand.spieler].sort((a, b) => Number(stand.sieger.includes(b.id)) - Number(stand.sieger.includes(a.id)) || b.karten.length - a.karten.length || b.chips - a.chips);
+
+/** Schalter für die Lobbymusik, auf Wunsch mit Regler. Der Künstler muss genannt werden, das verlangt die Lizenz. */
+export function Klang({ musik, laut, setLaut }: { musik: { ein: boolean; gesperrt: boolean; stelleUm: () => void }; laut?: number; setLaut?: (n: number) => void }) {
+  // Der Klick, der den Ton erst freigibt, soll ihn nicht gleich wieder ausschalten
+  const warZu = useRef(false);
+  const merk = () => { warZu.current = musik.ein && musik.gesperrt; };
+  return (
+    <div className="klang">
+      <button aria-pressed={musik.ein} onPointerDown={merk} onKeyDown={merk} onClick={() => { if (!warZu.current) musik.stelleUm(); warZu.current = false; }}>
+        {!musik.ein ? 'Musik aus' : musik.gesperrt ? 'Musik starten' : 'Musik an'}
+      </button>
+      {setLaut && <input type="range" aria-label="Lautstärke" min={0} max={1} step={0.05} value={laut} onChange={(e) => setLaut(Number(e.target.value))} onPointerUp={(e) => e.currentTarget.blur()} />}
+      <a href="https://www.silvermansound.com" target="_blank" rel="noreferrer" title="Lizenz: CC BY 4.0, gekürzt">Musik: Groovy Funky Disco von Shane Ivers, silvermansound.com</a>
+    </div>
+  );
+}

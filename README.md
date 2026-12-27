@@ -45,3 +45,7 @@ https://streaker3.github.io/hipster/ braucht zu Hause nichts Installiertes. Der 
 ## Aufbau
 
 `shared/` Typen und Tippfehler-Erkennung, `server/` Räume (`raeume.ts`), Spielablauf und Ton, `src/web/` der Ersatz für den Server im Browser, `src/` Oberfläche (`wand.ts` malt die Plattenbrille, `Host.tsx` den großen Bildschirm, `Handy.tsx` die Handys), `tests/`. Prüfen mit `npm test` und `npm run check`.
+
+## Musik in der Lobby
+
+„Groovy Funky Disco“ von Shane Ivers, https://www.silvermansound.com, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), hier gekürzt und als Schleife geschnitten. Läuft auf dem großen Bildschirm auf der Startseite, in der Lobby und am Spielende (`src/lobbymusik.ts`). Der Künstler muss genannt bleiben.

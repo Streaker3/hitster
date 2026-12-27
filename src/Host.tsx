@@ -3,8 +3,9 @@ import QRCode from 'qrcode';
 import { JAHRE, REGELN, RICHTUNGEN, SPRACHEN, type Auswahl, type Karte, type PauseGrund, type Richtung, type SpielerSicht, type Sprache, type Stand } from '../shared/typen';
 import { hartnaeckig, merke, useNetz } from './netz';
 import { aufgedeckt, leistenMasse, phasenZeit, vorDerAufloesung } from './bilanz';
-import { Brille, Chips, DauertLange, Passt, TippErgebnis, ausgang, farbig, nameVon, rangfolge } from './Teile';
+import { Brille, Chips, DauertLange, Klang, Passt, TippErgebnis, ausgang, farbig, nameVon, rangfolge } from './Teile';
 import { br } from './malen';
+import { lobbyPegel, useLobbymusik } from './lobbymusik';
 import { useTon } from './ton';
 import { BASIS, OHNE_SERVER, raumPfad } from './weg';
 import { starteWand, type Bild } from './wand';
@@ -32,6 +33,7 @@ export function Host() {
   const phase = stand?.phase;
   const pause = stand?.pause;
   const laeuft = !!phase && phase !== 'LOBBY' && phase !== 'ENDE';
+  const musik = useLobbymusik(!!phase && !laeuft && !raus, ton.laut);
 
   const tu: Tu = async (name, daten) => {
     const a = await sende(name, daten);
@@ -96,7 +98,7 @@ export function Host() {
   bild.current = stand && { stand, empfangen, analyse: ton.analyse.current, laedt };
   const analyse = ton.analyse as RefObject<AnalyserNode | null>;
   const bereit = !!stand && !raus;
-  useEffect(() => (bereit ? starteWand(leinwand.current!, () => bild.current && { ...bild.current, analyse: analyse.current }) : undefined), [bereit, analyse]);
+  useEffect(() => (bereit ? starteWand(leinwand.current!, () => bild.current && { ...bild.current, analyse: lobbyPegel() ?? analyse.current }) : undefined), [bereit, analyse]);
 
   if (raus)
     return (
@@ -116,6 +118,7 @@ export function Host() {
         {phase === 'LOBBY' && <Lobby stand={stand} tu={tu} start={() => { ton.freischalten(); return tu('host:start'); }} />}
         {laeuft && <Runde key="runde" stand={stand} empfangen={empfangen} tu={tu} laut={ton.laut} setLaut={ton.setLaut} />}
         {phase === 'ENDE' && <Ende stand={stand} tu={tu} />}
+        {!laeuft && <Klang musik={musik} laut={ton.laut} setLaut={ton.setLaut} />}
         {(hinweis || !verbunden) && <p className="meldung" role="alert">{verbunden ? hinweis : 'Verbindung weg. Ich versuche es weiter …'}</p>}
       </main>
       {laeuft && (pause || !ton.frei) && <Pause code={stand.code} grund={pause ?? 'host'} weiter={() => { ton.freischalten(); void tu('host:pause', { an: false }); }} />}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Brille } from './Teile';
+import { Brille, Klang } from './Teile';
+import { useLobbymusik } from './lobbymusik';
 import { FERTIG, SCHLAG, starteSchau, type Regie } from './schau';
 import { HOST, raumPfad } from './weg';
 
@@ -15,6 +16,9 @@ export function Start({ falsch }: { falsch?: string }) {
   const [laeuft, setLaeuft] = useState(false);
   const [da, setDa] = useState(ab > FERTIG);
   const [weg, setWeg] = useState(false);
+  // Nur auf großen Bildschirmen. Wer mitspielt, hört die Musik von dort.
+  const [mit, setMit] = useState(false);
+  const musik = useLobbymusik(!klein && !mit);
   const leinwand = useRef<HTMLCanvasElement>(null);
   const rahmen = useRef<HTMLDivElement>(null);
   const regie = useRef<Regie | null>(null);
@@ -43,7 +47,7 @@ export function Start({ falsch }: { falsch?: string }) {
 
   // Zurück-Taste: Die Seite kommt aus dem Speicher und soll wieder bedienbar sein
   useEffect(() => {
-    const h = (e: PageTransitionEvent) => { if (e.persisted) setWeg(false); };
+    const h = (e: PageTransitionEvent) => { if (e.persisted) { setWeg(false); setMit(false); } };
     addEventListener('pageshow', h);
     return () => removeEventListener('pageshow', h);
   }, []);
@@ -64,7 +68,9 @@ export function Start({ falsch }: { falsch?: string }) {
       onPointerEnter={blick(seite)} onPointerLeave={blick(0)} onFocus={blick(seite)} onBlur={blick(0)}
       onSubmit={(e) => {
         e.preventDefault();
-        if (code.length === 4) geh(raumPfad(code), seite);
+        if (code.length !== 4) return;
+        setMit(true);
+        geh(raumPfad(code), seite);
       }}
     >
       <label htmlFor="code">{falsch ? 'Der Code hat vier Buchstaben' : 'Code vom großen Bildschirm'}</label>
@@ -103,6 +109,7 @@ export function Start({ falsch }: { falsch?: string }) {
       <h1 className={schau ? 'nurlaut' : 'logo'}>Hipster</h1>
       <p className="motto">Song hören, Jahr einordnen, Karten sammeln</p>
       <div className="zwei">{klein ? [mitspielen, eroeffnen] : [eroeffnen, mitspielen]}</div>
+      {!klein && <Klang musik={musik} />}
     </main>
   );
 }
