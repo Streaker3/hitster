@@ -113,7 +113,7 @@ i { font-style: normal; }
 }
 .platte-karte b.zwei { line-height: .84; }
 .platte-karte b { line-height: .95; padding-top: .1em; text-shadow: 0 0 22px var(--licht), 0 3px 6px #000; }
-.platte-karte span { width: 100%; height: 72px; padding: 0 10px; display: grid; place-items: center; font-size: 34px; line-height: 1; color: #d9d0ff; }
+.platte-karte span { width: 100%; flex: none; padding: 0 10px; display: grid; place-items: center; line-height: 1; color: #d9d0ff; }
 .platte-karte em { font-style: normal; max-width: 100%; padding-top: 8px; margin-top: -8px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-wrap: balance; }
 .platte-karte.gelegt { z-index: 1; animation: faellt .42s cubic-bezier(.3, 1.4, .5, 1); box-shadow: inset 0 0 0 4px #fff, 0 0 44px #fff8, 0 14px 22px #000a; }
 .platte-karte.zu .brille { width: 86%; }
@@ -183,7 +183,7 @@ dialog::backdrop { background: rgba(4, 4, 12, .72); }
 
 /* Ende */
 .ende .schild.sieger { box-shadow: inset 0 2px 0 #fff, inset 0 0 0 5px var(--gold), 0 0 50px #ffb01a; transform: translateY(6px) scale(1.05); z-index: 1; }
-.ende .platte-karte { top: 782px; height: 166px; }
+.ende .platte-karte { top: 782px; }
 .nochmal { left: 50%; translate: -50% 0; bottom: 14px; font-size: 60px; }
 
 /* ================= Einfache Seiten ================= */

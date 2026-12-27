@@ -12,6 +12,8 @@ import { starteWand, type Bild } from './wand';
 
 type Tu = (name: string, daten?: object) => Promise<boolean>;
 type Schluessel = { code: string; token: string };
+/** Platz für zwei Zeilen Titel auf einer Karte */
+const TITEL_HOCH = 74;
 
 export function Host() {
   const [hinweis, setHinweis] = useState('');
@@ -350,11 +352,30 @@ function Verwalten({ stand, tu }: { stand: Stand; tu: Tu }) {
 
 type Fahne = { spieler: string; luecke: number; /** Urteil: nur wer die Karte bekommt, hat ein ✓ */ zeichen?: string };
 
-function Kartenplatte({ k, w, x, art = '' }: { k: Karte; w: number; x: number; art?: string }) {
+/** Größte Schrift, bei der ein Titel in zwei Zeilen passt */
+function titelSchrift(titel: string, breite: number) {
+  const worte = titel.split(' ');
+  for (let px = 34; px > 18; px--) {
+    let zeilen = 1, zeile = '';
+    for (const wort of worte) {
+      const neu = zeile ? `${zeile} ${wort}` : wort;
+      if (br(neu, px * 0.712) <= breite) { zeile = neu; continue; }
+      if (zeile) zeilen++;
+      zeile = wort;
+      if (br(wort, px * 0.712) > breite) zeilen = 9;
+    }
+    if (zeilen <= 2) return px;
+  }
+  return 18;
+}
+
+/** h: Höhe der Platte. Jahr und Titel müssen zusammen hineinpassen. */
+function Kartenplatte({ k, w, x, h = 184, art = '' }: { k: Karte; w: number; x: number; h?: number; art?: string }) {
+  const hoch = (h - TITEL_HOCH) / 1.05;
   return (
-    <div className={`platte-karte ${art}`} style={{ width: w, left: x }}>
-      {w < 150 ? <b className="zwei" style={{ fontSize: Math.min(104, w * 0.95) }}>{String(k.jahr).slice(0, 2)}<br />{String(k.jahr).slice(2)}</b> : <b style={{ fontSize: Math.min(w > 250 ? 122 : 104, w * 0.52) }}>{k.jahr}</b>}
-      {w >= 200 && <span><em>{k.titel}</em></span>}
+    <div className={`platte-karte ${art}`} style={{ width: w, left: x, height: h }}>
+      {w < 150 ? <b className="zwei" style={{ fontSize: Math.min(104, w * 0.95, (h - 8) / 1.78) }}>{String(k.jahr).slice(0, 2)}<br />{String(k.jahr).slice(2)}</b> : <b style={{ fontSize: Math.min(w > 250 ? 122 : 104, w * 0.52, w >= 200 ? hoch : 999) }}>{k.jahr}</b>}
+      {w >= 200 && <span style={{ height: TITEL_HOCH, fontSize: titelSchrift(k.titel, w - 24) }}><em>{k.titel}</em></span>}
     </div>
   );
 }
@@ -408,7 +429,7 @@ function Ende({ stand, tu }: { stand: Stand; tu: Tu }) {
     <div className="ende">
       <Schilder stand={stand} spieler={rangfolge(stand)} />
       <h1 className="nurlaut">{text}</h1>
-      <section className="leiste" aria-label="Gewinnerkarten">{karten.map((k, i) => <Kartenplatte key={k.id} k={k} w={m.w} x={m.karte(i)} art="golden" />)}</section>
+      <section className="leiste" aria-label="Gewinnerkarten">{karten.map((k, i) => <Kartenplatte key={k.id} k={k} w={m.w} x={m.karte(i)} h={166} art="golden" />)}</section>
       <button className="taste nochmal" disabled={sendet} onClick={async () => { setSendet(true); await tu('host:nochmal'); setSendet(false); }}>Noch eine Runde</button>
     </div>
   );
