@@ -48,4 +48,4 @@ https://streaker3.github.io/hipster/ braucht zu Hause nichts Installiertes. Der 
 
 ## Musik in der Lobby
 
-„Groovy Funky Disco“ von Shane Ivers, https://www.silvermansound.com, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), hier gekürzt und als Schleife geschnitten. Läuft auf dem großen Bildschirm auf der Startseite, in der Lobby und am Spielende (`src/lobbymusik.ts`). Der Künstler muss genannt bleiben.
+„Groovy Funky Disco“ von Shane Ivers, https://www.silvermansound.com, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), hier gekürzt und als Schleife geschnitten. Läuft auf dem großen Bildschirm auf der Startseite, in der Lobby und am Spielende (`src/lobbymusik.ts`). Im Spiel selbst steht auf Wunsch des Künstlers keine Nennung.
