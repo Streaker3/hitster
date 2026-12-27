@@ -3,7 +3,7 @@ import { DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, use
 import { FARBEN, REGELN, type Karte, type Stand } from '../shared/typen';
 import { alsUhr, hartnaeckig, merke, useNetz, useRest, type Sende } from './netz';
 import { aufgedeckt, phasenZeit, vorDerAufloesung } from './bilanz';
-import { Brille, Chips, DauertLange, Passt, TippErgebnis, ausgang, farbig, lueckenName, rangfolge } from './Teile';
+import { Brille, Chips, DauertLange, Passt, TippErgebnis, ausgang, farbig, huelle, lueckenName, rangfolge } from './Teile';
 import { START } from './weg';
 
 type Platz = { code: string; id: string; token: string };
@@ -74,7 +74,7 @@ export function Handy({ code }: { code: string }) {
   else inhalt = <Spielen stand={stand} empfangen={empfangen} verbunden={verbunden} tu={tu} sende={sende} />;
 
   return (
-    <div className="handy" style={farbig(ich?.farbe ?? wahl ?? '#9670ff')}>
+    <div className="handy" style={farbig(ich?.farbe ?? wahl ?? '#e8582c')}>
       {inhalt}
       {!verbunden && !raus && lage !== 'laedt' && <p className="meldung" role="status">Keine Verbindung …</p>}
       {fehler && verbunden && <button className="meldung" role="alert" onClick={() => setFehler('')}>{fehler}</button>}
@@ -202,7 +202,7 @@ const Plus = ({ karten, i }: { karten: Karte[]; i: number }) => <>+{(i === 0 || 
 
 function Streifen({ karte, art = '' }: { karte: Karte; art?: string }) {
   return (
-    <div className={`streifen ${art}`}>
+    <div className={`streifen ${art}`} style={huelle(karte.jahr)}>
       <b>{karte.jahr}</b>
       <span><i>{karte.titel}</i><small>{karte.interpret}</small></span>
     </div>
@@ -437,7 +437,7 @@ function Aufgedeckt({ stand, empfangen, ichId, tu }: { stand: Stand; empfangen: 
   return (
     <main className={`ergebnis ${gut ? 'gut' : 'schlecht'}`}>
       <h1 className="led">{kopf}</h1>
-      <div className="led jahr"><b>{a.karte.jahr}</b><span>{a.karte.titel}</span><span className="wer">{a.karte.interpret}</span></div>
+      <div className="led jahr" style={huelle(a.karte.jahr)}><b>{a.karte.jahr}</b><span>{a.karte.titel}</span><span className="wer">{a.karte.interpret}</span></div>
       <p>{satz}</p>
       {a.aktiv === ichId && <TippErgebnis stand={stand} />}
       {a.aktiv === ichId && <button className="taste gross" disabled={sendet} onClick={async () => { setSendet(true); if (!(await tu('zug:weiter', { nr: stand.nr }))) setSendet(false); }}>Weiter</button>}

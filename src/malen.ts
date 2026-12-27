@@ -1,6 +1,7 @@
-/** Werkzeug zum Malen auf die Leinwand: 3D-Schrift, Licht, Konfetti. Gleiche Bildsprache wie die Gameshow. */
+/** Werkzeug zum Malen auf die Leinwand. Bildsprache: Siebdruck-Plakat, flache Druckfarben auf Papier. */
 type X = CanvasRenderingContext2D;
 export const PI = Math.PI;
+export const PAPIER = '#f6e8c4', TINTE = '#211a26', ORANGE = '#e8582c', LILA = '#6a4696', SENF = '#dfa127', GUT = '#3f8a4f', SCHLECHT = '#c4321f';
 export const kl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mi = (a: number, b: number, k: number) => a + (b - a) * k;
 export const st = (a: number, b: number, x: number) => { x = kl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -13,6 +14,9 @@ export const fm = (a: string, b: string, k: number) => { const p = hx(a), q = hx
 export const fa = (c: string, a: number) => `rgba(${hx(c).join()},${a})`;
 /** Wahrgenommene Helligkeit 0 bis 1 */
 export const hell = (c: string) => { const [r, g, b] = hx(c); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+
+/** Schriftfarbe, die auf dieser Fläche lesbar ist */
+export const auf = (c: string) => (hell(c) > 0.55 ? TINTE : PAPIER);
 
 export const lw = (w: number, h: number, f?: (x: X) => void) => {
   const c = document.createElement('canvas');
@@ -30,89 +34,40 @@ export const br = (s: string, h: number) => { mess ??= lw(4, 4).getContext('2d')
 /** Höhe, bei der der Text höchstens w breit ist */
 export const pass = (s: string, h: number, w: number) => Math.min(h, (h * w) / Math.max(1, br(s, h)));
 
-export function txt(x: X, s: string, cx: number, cy: number, h: number, { f = '#ffffff', gl = 0, gf = f, al = 1 }: { f?: string; gl?: number; gf?: string; al?: number } = {}) {
+export function txt(x: X, s: string, cx: number, cy: number, h: number, { f = TINTE, al = 1 }: { f?: string; al?: number } = {}) {
   if (al <= 0) return;
   x.save();
   x.globalAlpha *= al;
   x.font = FO(h);
   x.textAlign = 'center';
-  if (gl) { x.shadowBlur = gl; x.shadowColor = gf; }
   x.fillStyle = f;
   x.fillText(s.toUpperCase(), cx, cy + h / 2);
   x.restore();
 }
 
-const cache = new Map<string, HTMLCanvasElement>();
-/** Buchstaben mit Tiefe, laufen auf den Fluchtpunkt zu. o/u = Verlauf vorne, se = Seite, ne = Schein */
-export function t3(x: X, text: string, cx: number, cy: number, h: number, { o = '#ffffff', u = '#9670ff', se = fm(u, '#000000', 0.45), ne = u, tief = 0.075, vx = 960, vy = 600, k = 1, al = 1 }: { o?: string; u?: string; se?: string; ne?: string; tief?: number; vx?: number; vy?: number; k?: number; al?: number } = {}) {
-  if (k <= 0 || al <= 0 || !text) return;
-  const s = text.toUpperCase();
-  const key = [s, cx | 0, cy | 0, h | 0, o, u, se, ne, tief, vx, vy].join();
-  let c = cache.get(key);
-  if (!c) {
-    const P = 70 + h * 0.12, W = Math.ceil(br(s, h) + 2 * P), H = Math.ceil(h + 2 * P);
-    c = lw(W, H, (y) => {
-      y.translate(W / 2 - cx, H / 2 - cy);
-      y.font = FO(h);
-      y.textAlign = 'center';
-      const n = Math.max(10, Math.round(h * tief * 0.9));
-      const z = (k: number, f: () => void) => { const q = 1 - tief * k; y.save(); y.translate(vx, vy); y.scale(q, q); y.translate(-vx, -vy); f(); y.restore(); };
-      z(1, () => { y.shadowColor = ne; y.shadowBlur = h * 0.2; y.fillStyle = ne; for (let i = 0; i < 2; i++) y.fillText(s, cx, cy + h / 2); });
-      for (let i = n * 2; i > 0; i--) z(i / n / 2, () => { y.fillStyle = fm(se, '#000000', 0.05 + (0.6 * i) / n / 2); y.fillText(s, cx, cy + h / 2); });
-      const g = y.createLinearGradient(0, cy - h / 2, 0, cy + h / 2);
-      g.addColorStop(0, o); g.addColorStop(0.45, fm(o, u, 0.12)); g.addColorStop(1, u);
-      y.fillStyle = g;
-      y.fillText(s, cx, cy + h / 2);
-      y.strokeStyle = '#ffffffb0';
-      y.lineWidth = Math.max(1.2, h * 0.008);
-      y.strokeText(s, cx, cy + h / 2);
-    });
-    cache.set(key, c);
-    if (cache.size > 80) cache.delete(cache.keys().next().value!);
-  }
+/** Plakatschrift: Die zweite Farbe ist beim Drucken ein Stück verrutscht */
+export function druck(x: X, s: string, cx: number, cy: number, h: number, { f = TINTE, u = ORANGE, k = 1, al = 1 }: { f?: string; u?: string; k?: number; al?: number } = {}) {
+  if (k <= 0 || al <= 0 || !s) return;
+  const v = Math.max(2.5, h * 0.05);
   x.save();
-  x.globalAlpha *= al;
   x.translate(cx, cy);
   x.scale(k, k);
-  x.drawImage(c, -c.width / 2, -c.height / 2);
+  txt(x, s, v, v, h, { f: u, al });
+  txt(x, s, 0, 0, h, { f, al });
   x.restore();
 }
 
-const fleckT: Record<string, HTMLCanvasElement> = {};
-export function fleck(x: X, cx: number, cy: number, r: number, f: string, al = 1, ry = r) {
-  if (al <= 0) return;
-  const c = (fleckT[f] ??= lw(128, 128, (y) => {
-    const g = y.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, fa(f, 1)); g.addColorStop(0.25, fa(f, 0.5)); g.addColorStop(0.6, fa(f, 0.12)); g.addColorStop(1, fa(f, 0));
-    y.fillStyle = g;
-    y.fillRect(0, 0, 128, 128);
-  }));
-  x.save();
-  x.globalCompositeOperation = 'lighter';
-  x.globalAlpha = Math.min(1, al);
-  x.drawImage(c, cx - r, cy - ry, 2 * r, 2 * ry);
-  x.restore();
-}
-
-const kegelT: Record<string, HTMLCanvasElement> = {};
-export function kegel(x: X, px: number, py: number, w: number, l: number, b: number, f: string, al: number) {
-  const c = (kegelT[f] ??= lw(256, 512, (y) => {
-    const d = y.createImageData(256, 512), [r, g, bl] = hx(f);
-    for (let j = 0; j < 512; j++)
-      for (let i = 0; i < 256; i++) {
-        const q = Math.abs(i - 127.5) / (5 + (j / 512) * 122), o = (j * 256 + i) * 4;
-        d.data[o] = r; d.data[o + 1] = g; d.data[o + 2] = bl;
-        d.data[o + 3] = q < 1 ? 255 * Math.pow(1 - q * q, 1.6) * Math.pow(1 - j / 512, 1.15) : 0;
-      }
-    y.putImageData(d, 0, 0);
-  }));
-  x.save();
-  x.globalCompositeOperation = 'lighter';
-  x.globalAlpha = al;
-  x.translate(px, py);
-  x.rotate(w);
-  x.drawImage(c, -b, 0, 2 * b, l);
-  x.restore();
+/** Papierkorn als Kachel: helle Sprenkel sieht man auf Farbe, dunkle auf Papier */
+export function korn() {
+  const c = lw(420, 420, (y) => {
+    for (let i = 0; i < 2600; i++) {
+      const d = i % 3 === 0;
+      y.fillStyle = d ? `rgba(92,58,30,${0.05 + rnd(i) * 0.12})` : `rgba(246,232,196,${0.1 + rnd(i) * 0.42})`;
+      const g = rnd(i + 0.5) > 0.965 ? 2.2 : 0.6 + rnd(i + 11) * 0.7;
+      y.fillRect(rnd(i + 3) * 420, rnd(i * 1.7 + 9) * 420, g, g * (0.6 + rnd(i + 5)));
+    }
+  });
+  document.documentElement.style.setProperty('--korn', `url(${c.toDataURL()})`);
 }
 
 export function konfetti(x: X, t: number, fs: string[], n = 120, dx = 0) {
@@ -129,7 +84,9 @@ export function konfetti(x: X, t: number, fs: string[], n = 120, dx = 0) {
     x.rotate(i + u * (2 + rnd(i) * 4));
     x.scale(1, Math.cos(u * (4 + rnd(i + 1) * 6) + i));
     x.fillStyle = fs[i % fs.length]!;
-    x.fillRect(-8, -12, 16, 24);
+    // Papierschnipsel und kleine Platten
+    if (i % 4) x.fillRect(-9, -13, 18, 26);
+    else { x.beginPath(); x.arc(0, 0, 15, 0, 2 * PI); x.arc(0, 0, 4, 0, 2 * PI, true); x.fill(); }
     x.restore();
   }
 }

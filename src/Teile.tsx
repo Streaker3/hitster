@@ -1,40 +1,38 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Karte, SpielerSicht, Stand } from '../shared/typen';
 import { REGELN } from '../shared/typen';
-import { hell, pass } from './malen';
+import { ORANGE, SENF, LILA, auf, pass } from './malen';
 import { BRILLE } from './wand';
 import { OHNE_SERVER } from './weg';
 
-/** Spielerfarbe als CSS-Variablen. Helle Farben werden als Fläche dunkler, damit weiße Schrift lesbar bleibt. */
-export const farbig = (f: string) => ({ '--f': f, '--satt': hell(f) > 0.5 ? '62%' : '84%' }) as CSSProperties;
+/** Spielerfarbe als CSS-Variablen: --f ist die Fläche, --auf die Schrift darauf */
+export const farbig = (f: string) => ({ '--f': f, '--auf': auf(f) }) as CSSProperties;
+
+/** Jedes Jahrzehnt hat seine Hülle */
+const HUELLEN = [SENF, ORANGE, LILA, '#2c5f9e', '#dd7f9b', '#7b4a32', '#4b5570'];
+export const huelle = (jahr: number) => {
+  const f = HUELLEN[Math.min(HUELLEN.length - 1, Math.max(0, Math.floor((jahr - 1960) / 10)))]!;
+  return { '--d': f, '--da': auf(f) } as CSSProperties;
+};
+
+/** Eine Schallplatte. Die Rillen haben Lücken, sonst sähe man nicht, dass sie sich dreht. */
+export const Platte = ({ r }: { r: number }) => (
+  <g className="platte">
+    <circle r={r} className="vinyl" />
+    {[0.84, 0.71, 0.58].map((k, i) => <circle key={k} r={r * k} className="rille" pathLength={100} strokeDasharray={['38 6 50 6', '20 5 69 6', '55 7 30 8'][i]} strokeWidth={r * 0.026} />)}
+    <circle r={r * 0.4} className="etikett" />
+    <path d={`M${-r * 0.2} ${-r * 0.17} H${r * 0.2} M${-r * 0.12} ${r * 0.2} H${r * 0.12}`} className="etikettstrich" strokeWidth={r * 0.055} />
+    <circle r={r * 0.07} className="loch" />
+  </g>
+);
 
 /** Das Markenzeichen: eine Hornbrille, deren Gläser zwei Schallplatten sind */
-export function Brille({ dreht = false, klasse = '' }: { dreht?: boolean; klasse?: string }) {
-  const id = useId();
-  return (
-    <svg viewBox="-450 -210 900 400" className={`brille ${dreht ? 'dreht' : ''} ${klasse}`} aria-hidden="true">
-      {[-205, 205].map((cx) => (
-        <g key={cx} transform={`translate(${cx} 0)`}>
-          <g className="platte">
-            <circle r={152} className="vinyl" />
-            {[132, 114, 96, 78].map((r) => <circle key={r} r={r} className="rille" />)}
-            <circle r={56} className="etikett" />
-            <path d="M-30 -14 H30 M-18 14 H18" className="etikettstrich" />
-            <circle r={9} className="loch" />
-          </g>
-          <path d="M-92 -92 A130 130 0 0 1 -20 -128 M92 92 A130 130 0 0 1 20 128" className="glanz" />
-        </g>
-      ))}
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" className="oben" /><stop offset=".2" stopColor="#1c1833" /><stop offset=".65" stopColor="#0a0913" /><stop offset="1" className="unten" />
-        </linearGradient>
-      </defs>
-      <path d={BRILLE} fillRule="evenodd" className="rahmen" fill={`url(#${id})`} />
-      <path d="M-385 -172 Q-250 -186 -110 -166 M385 -172 Q250 -186 110 -166" className="lichtkante" />
-    </svg>
-  );
-}
+export const Brille = ({ dreht = false, klasse = '' }: { dreht?: boolean; klasse?: string }) => (
+  <svg viewBox="-450 -210 900 400" className={`brille ${dreht ? 'dreht' : ''} ${klasse}`} aria-hidden="true">
+    <path d={BRILLE} fillRule="evenodd" className="rahmen" />
+    {[-205, 205].map((cx) => <g key={cx} transform={`translate(${cx} 0)`}><circle r={153} className="ring" /><Platte r={139} /></g>)}
+  </svg>
+);
 
 /** Text, der garantiert in seine Breite passt. h und w in der Einheit des Elternelements (em oder px) */
 export function Passt({ text, h, w, einheit = 'px', klasse = '' }: { text: string; h: number; w: number; einheit?: string; klasse?: string }) {

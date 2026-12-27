@@ -24,7 +24,8 @@ export const REGELN = {
   zielMax: 15,
 } as const;
 
-export const FARBEN = ['#ff3b2a', '#2f86ff', '#b4e81e', '#ff7cc2', '#1fdba0', '#ff8a1f', '#35d6ff', '#dfe4ff'] as const;
+/** Druckfarben. Alle liegen gut auf Papier und sind auch klein auseinanderzuhalten. */
+export const FARBEN = ['#e8582c', '#2c5f9e', '#7c9a35', '#dd7f9b', '#6a4696', '#dfa127', '#2f8579', '#8c5a3a'] as const;
 
 /** Jahrzehnte zur Auswahl. 1960 nimmt alles Ältere mit. */
 export const JAHRE = { 1960: 'Bis 60er', 1970: '70er', 1980: '80er', 1990: '90er', 2000: '2000er', 2010: '2010er', 2020: '2020er' } as const;

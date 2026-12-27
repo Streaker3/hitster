@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import { JAHRE, REGELN, RICHTUNGEN, SPRACHEN, type Auswahl, type Karte, type PauseGrund, type Richtung, type SpielerSicht, type Sprache, type Stand } from '../shared/typen';
 import { hartnaeckig, merke, useNetz } from './netz';
 import { aufgedeckt, leistenMasse, phasenZeit, vorDerAufloesung } from './bilanz';
-import { Brille, Chips, DauertLange, Klang, Passt, TippErgebnis, ausgang, farbig, nameVon, rangfolge } from './Teile';
+import { Brille, Chips, DauertLange, Klang, Passt, TippErgebnis, ausgang, farbig, huelle, nameVon, rangfolge } from './Teile';
 import { br } from './malen';
 import { lobbyPegel, useLobbymusik } from './lobbymusik';
 import { useTon } from './ton';
@@ -79,7 +79,6 @@ export function Host() {
     const m = () => {
       const s = Math.min(innerWidth / 1920, innerHeight / 1080);
       document.documentElement.style.setProperty('--s', String(s));
-      document.documentElement.style.setProperty('--r', `${Math.max(3, Math.round(6 * s))}px`);
       setMass(s);
     };
     m();
@@ -115,7 +114,6 @@ export function Host() {
   return (
     <div className="host">
       <canvas ref={leinwand} aria-hidden="true" />
-      <div className="raster" />
       <main className="buehne" style={{ transform: `translate(-50%,-50%) scale(${mass})` }}>
         {phase === 'LOBBY' && <Lobby stand={stand} tu={tu} start={() => { ton.freischalten(); return tu('host:start'); }} />}
         {laeuft && <Runde key="runde" stand={stand} empfangen={empfangen} tu={tu} laut={ton.laut} setLaut={ton.setLaut} />}
@@ -189,7 +187,7 @@ function useAdresse(): string | null | undefined {
 
 function QR({ adresse }: { adresse: string }) {
   const [qr, setQr] = useState('');
-  useEffect(() => void QRCode.toString(adresse, { type: 'svg', margin: 2, errorCorrectionLevel: 'M', color: { dark: '#0a0618', light: '#cdbcff' } }).then(setQr), [adresse]);
+  useEffect(() => void QRCode.toString(adresse, { type: 'svg', margin: 2, errorCorrectionLevel: 'M', color: { dark: '#211a26', light: '#f6e8c4' } }).then(setQr), [adresse]);
   return <div className="qr" role="img" aria-label={`QR-Code für ${adresse}`} dangerouslySetInnerHTML={{ __html: qr }} />;
 }
 const ohneHttp = (s: string) => s.replace(/^https?:\/\//, '');
@@ -373,7 +371,7 @@ function titelSchrift(titel: string, breite: number) {
 function Kartenplatte({ k, w, x, h = 184, art = '' }: { k: Karte; w: number; x: number; h?: number; art?: string }) {
   const hoch = (h - TITEL_HOCH) / 1.05;
   return (
-    <div className={`platte-karte ${art}`} style={{ width: w, left: x, height: h }}>
+    <div className={`platte-karte ${art}`} style={{ ...huelle(k.jahr), width: w, left: x, height: h }}>
       {w < 150 ? <b className="zwei" style={{ fontSize: Math.min(104, w * 0.95, (h - 8) / 1.78) }}>{String(k.jahr).slice(0, 2)}<br />{String(k.jahr).slice(2)}</b> : <b style={{ fontSize: Math.min(w > 250 ? 122 : 104, w * 0.52, w >= 200 ? hoch : 999) }}>{k.jahr}</b>}
       {w >= 200 && <span style={{ height: TITEL_HOCH, fontSize: titelSchrift(k.titel, w - 24) }}><em>{k.titel}</em></span>}
     </div>
@@ -409,7 +407,7 @@ function Leiste({ stand, karten, luecke, karte, urteil, fahnen }: { stand: Stand
         : <div className="platte-karte gelegt zu" style={{ width: m.w, left: m.gelegt }}><Brille /></div>)}
       {!!f.length && <svg className="masten" viewBox="0 0 1920 1080" aria-hidden="true">{f.map((e) => <path key={e.spieler} d={`M${e.x + e.b / 2} 786 L${e.ziel} 800 V984`} stroke={stand.spieler.find((s) => s.id === e.spieler)?.farbe} />)}</svg>}
       {f.map((e) => (
-        <span key={e.spieler} className={`fahne ${!e.zeichen ? '' : e.zeichen === '✓' ? 'gut' : 'schlecht'}`} style={{ ...farbig(stand.spieler.find((s) => s.id === e.spieler)?.farbe ?? '#9670ff'), left: e.x, width: e.b }}>
+        <span key={e.spieler} className={`fahne ${!e.zeichen ? '' : e.zeichen === '✓' ? 'gut' : 'schlecht'}`} style={{ ...farbig(stand.spieler.find((s) => s.id === e.spieler)?.farbe ?? '#e8582c'), left: e.x, width: e.b }}>
           {e.text}{e.zeichen && ` ${e.zeichen}`}
         </span>
       ))}
@@ -429,7 +427,7 @@ function Ende({ stand, tu }: { stand: Stand; tu: Tu }) {
     <div className="ende">
       <Schilder stand={stand} spieler={rangfolge(stand)} />
       <h1 className="nurlaut">{text}</h1>
-      <section className="leiste" aria-label="Gewinnerkarten">{karten.map((k, i) => <Kartenplatte key={k.id} k={k} w={m.w} x={m.karte(i)} h={166} art="golden" />)}</section>
+      <section className="leiste" aria-label="Gewinnerkarten">{karten.map((k, i) => <Kartenplatte key={k.id} k={k} w={m.w} x={m.karte(i)} h={166} />)}</section>
       <button className="taste nochmal" disabled={sendet} onClick={async () => { setSendet(true); await tu('host:nochmal'); setSendet(false); }}>Noch eine Runde</button>
     </div>
   );
