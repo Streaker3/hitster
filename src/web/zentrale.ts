@@ -3,6 +3,7 @@ import { GUELTIG, starteRaeume, wuerfleCode, type Gesichert, type Leitung as Sei
 import { Regelfehler } from '../../server/spiel';
 import type { Song } from '../../shared/typen';
 import { merke } from '../netz';
+import { Direkt, KANN_DIREKT } from './direkt';
 import { RELAIS, STILL, type Leitung, type Post } from './leitung';
 import { halteBereit } from './musik';
 
@@ -71,11 +72,19 @@ export async function starteZentrale(bildschirm: Leitung) {
   /* ---------- Handys ---------- */
 
   let ws = erster, offen = true;
-  const handys = new Map<string, { gehoert: number; rufe: ReturnType<typeof seite>['rufe']; weg: () => void }>();
+  type Handy = { gehoert: number; rufe: ReturnType<typeof seite>['rufe']; weg: () => void; direkt: Direkt | null; erledigt: Set<number>; schicke: (p: Post) => void };
+  const handys = new Map<string, Handy>();
+  // Steigt immer, auch über ein Neuladen hinweg: Daran erkennt das Handy den neuesten Stand
+  let zaehler = 0;
+  const nummer = () => (zaehler = Math.max(Date.now(), zaehler + 1));
   function handy(nr: string) {
-    const schicke = (p: Post) => { if (offen) ws.send(`${nr}|${JSON.stringify(p)}`); };
-    const { s, rufe } = seite((name, d) => schicke({ n: name, d }));
-    const h = { gehoert: Date.now(), rufe, weg: () => { if (handys.delete(nr)) rufe('disconnect'); } };
+    const schicke = (p: Post) => {
+      const roh = JSON.stringify(p);
+      h.direkt?.schicke(roh);
+      if (offen) ws.send(`${nr}|${roh}`);
+    };
+    const { s, rufe } = seite((name, d) => schicke({ n: name, d, z: nummer() }));
+    const h: Handy = { gehoert: Date.now(), rufe, schicke, direkt: null, erledigt: new Set(), weg: () => { h.direkt?.schliesse(); if (handys.delete(nr)) rufe('disconnect'); } };
     handys.set(nr, h);
     verbinde(s);
     return h;
@@ -90,18 +99,36 @@ export async function starteZentrale(bildschirm: Leitung) {
     const i = roh.indexOf('|');
     if (i < 1) return;
     const nr = roh.slice(0, i), post = roh.slice(i + 1);
-    let h = handys.get(nr);
+    const h = handys.get(nr);
     if (h) h.gehoert = jetzt;
     if (!post) return h?.weg();
     // Es galt schon als weg oder kommt von vor dem Neuladen: soll sich neu anmelden
     if (post === 'q') { if (!h) ws.send(`${nr}|{"neu":1}`); return; }
+    lies(nr, post);
+  }
+  /** Eine Nachricht vom Handy, über den Server oder direkt */
+  function lies(nr: string, post: string) {
+    let h = handys.get(nr);
     if (post.length > MAX_POST) return;
     let p: Post;
     try { p = JSON.parse(post) as Post; } catch { return; }
+    if (p?.w) {
+      if (!h || !KANN_DIREKT || typeof p.w.sdp !== 'string') return;
+      const dieses = h;
+      h.direkt?.schliesse();
+      try {
+        h.direkt = Direkt.nimmAn(p.w, (w) => dieses.schicke({ w }), (roh) => { if (handys.get(nr) === dieses) lies(nr, roh); });
+      } catch { h.direkt = null; }
+      return;
+    }
     // Den Raum steuert nur dieser Bildschirm, und „weg“ meldet die Leitung, nicht das Handy
     if (typeof p?.n !== 'string' || !/^(raum|spieler|zug):/.test(p.n)) return;
     h ??= handy(nr);
-    h.rufe(p.n, p.d, (a: unknown) => { if (offen) ws.send(`${nr}|${JSON.stringify({ i: p.i, a } satisfies Post)}`); });
+    // Schon auf dem anderen Weg angekommen
+    if (typeof p.i !== 'number' || h.erledigt.has(p.i)) return;
+    h.erledigt.add(p.i);
+    const { schicke } = h, { i } = p;
+    h.rufe(p.n, p.d, (a: unknown) => schicke({ i, a }));
   }
 
   let zuEnde = false;

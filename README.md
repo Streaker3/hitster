@@ -12,7 +12,7 @@ Leertaste am großen Bildschirm: Pause, bei der Auflösung Weiter. Schließt jem
 
 ## Im Browser
 
-https://streaker3.github.io/hipster/ braucht zu Hause nichts Installiertes. Der große Bildschirm führt das Spiel und spielt die Musik, ein kleiner Server (Projekt `Spiele-Server`, Cloudflare) reicht die Nachrichten zwischen ihm und den Handys weiter. WLAN und Mobilfunk lassen sich mischen.
+https://streaker3.github.io/hipster/ braucht zu Hause nichts Installiertes. Der große Bildschirm führt das Spiel und spielt die Musik, ein kleiner Server (Projekt `Spiele-Server`, Cloudflare) reicht die Nachrichten zwischen ihm und den Handys weiter. WLAN und Mobilfunk lassen sich mischen. Im selben WLAN verbinden sich Handys und Bildschirm zusätzlich direkt (`src/web/direkt.ts`): Alles läuft dann über beide Wege, das Schnellere zählt. Klappt das nicht, bleibt es beim Server.
 
 - Der Spielstand liegt im Browser des großen Bildschirms. Neu laden oder ein zweites Fenster öffnen macht nichts kaputt.
 - Bauen mit `npm run build:web`, das Ergebnis liegt in `dist-web/`. Ein Push auf `main` veröffentlicht es. Lokal geöffnet benutzt die Seite `npm run dev` aus dem Spiele-Server (Port 8787).
