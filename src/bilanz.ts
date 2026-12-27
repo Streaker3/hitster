@@ -29,6 +29,8 @@ export function leistenMasse(n: number, luecke: number | null) {
   const karte = (i: number) => platz(luecke !== null && i >= luecke ? i + 1 : i);
   return {
     w,
+    /** freie Breite links und rechts neben den Karten */
+    rand: x0 - 40,
     karte,
     /** linke Kante der gelegten Karte */
     gelegt: luecke === null ? 0 : platz(luecke),

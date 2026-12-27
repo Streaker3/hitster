@@ -370,7 +370,9 @@ function Leiste({ stand, karten, luecke, karte, urteil, fahnen }: { stand: Stand
   const lang = stelle(false);
   const f = (lang.weit > 90 ? stelle(true) : lang).f;
   return (
-    <section className="leiste" aria-label="Zeitleiste">
+    <section className={`leiste ${m.rand < 240 ? 'voll' : ''}`} aria-label="Zeitleiste">
+      <span className="frueher">Früher</span>
+      <span className="spaeter">Später</span>
       {karten.map((k, i) => <Kartenplatte key={k.id} k={k} w={m.w} x={m.karte(i)} />)}
       {luecke !== null && (karte
         ? <Kartenplatte k={karte} w={m.w} x={m.gelegt} art={`gelegt ${urteil === null ? 'golden' : urteil ? 'gut' : 'schlecht'}`} />
