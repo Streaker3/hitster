@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Stand } from '../shared/typen';
 import type { Sende } from './netz';
+import { OHNE_SERVER } from './weg';
 
 /** Spielt die Hörprobe auf dem Host und meldet dem Server erst dann „läuft“, wenn wirklich etwas zu hören ist. */
 export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean) {
@@ -32,8 +33,16 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean) {
   }, []);
 
   const audio = stand?.audio ?? null;
-  const url = stand && audio ? `/audio/${stand.code}/${audio}` : null;
   const steht = !!stand?.pause;
+  // Ohne Server holt der Browser die Hörprobe selbst, nach einer Tonpause noch einmal
+  const [geholt, setGeholt] = useState<{ audio: string; url: string } | null>(null);
+  useEffect(() => {
+    if (!OHNE_SERVER || !audio || steht) return;
+    let alt = false;
+    void import('./web/musik').then((m) => m.holeTon(audio)).then((u) => { if (u && !alt) setGeholt({ audio, url: u }); });
+    return () => { alt = true; };
+  }, [audio, steht]);
+  const url = !stand || !audio ? null : !OHNE_SERVER ? `/audio/${stand.code}/${audio}` : geholt?.audio === audio ? geholt.url : null;
   const wartet = stand?.phase === 'HOEREN';
 
   useEffect(() => {

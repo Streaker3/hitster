@@ -3,7 +3,8 @@ import { DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, use
 import { FARBEN, REGELN, type Karte, type Stand } from '../shared/typen';
 import { alsUhr, hartnaeckig, merke, useNetz, useRest, type Sende } from './netz';
 import { aufgedeckt, phasenZeit, vorDerAufloesung } from './bilanz';
-import { Brille, Chips, Passt, TippErgebnis, ausgang, farbig, lueckenName, rangfolge } from './Teile';
+import { Brille, Chips, DauertLange, Passt, TippErgebnis, ausgang, farbig, lueckenName, rangfolge } from './Teile';
+import { START } from './weg';
 
 type Platz = { code: string; id: string; token: string };
 type Tu = (name: string, daten?: object, gilt?: () => boolean) => Promise<boolean>;
@@ -67,9 +68,9 @@ export function Handy({ code }: { code: string }) {
         <button className="taste" onClick={() => { merke.setze('hipster-holen', true); location.reload(); }}>{raus === 'entfernt' ? 'Neu beitreten' : 'Hier weiterspielen'}</button>
       </main>
     );
-  else if (lage === 'kein-raum') inhalt = <main className="mitte"><h1>Raum {code} gibt es nicht</h1><p>Prüf den Code auf dem großen Bildschirm.</p><a className="taste" href="/">Code neu eingeben</a></main>;
+  else if (lage === 'kein-raum') inhalt = <main className="mitte"><h1>Raum {code} gibt es nicht</h1><p>Prüf den Code auf dem großen Bildschirm.</p><a className="taste" href={START}>Code neu eingeben</a></main>;
   else if (lage === 'beitritt') inhalt = <Beitritt vergeben={vergeben} beitreten={beitreten} code={code} zeige={setWahl} />;
-  else if (!drin) inhalt = <main className="mitte"><Brille dreht /><p>Verbinde …</p></main>;
+  else if (!drin) inhalt = <main className="mitte"><Brille dreht /><p>Verbinde …</p><DauertLange handy /></main>;
   else inhalt = <Spielen stand={stand} empfangen={empfangen} verbunden={verbunden} tu={tu} sende={sende} />;
 
   return (

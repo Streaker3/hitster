@@ -1,7 +1,19 @@
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
-export default defineConfig({
-  plugins: [react()],
-  build: { target: 'es2020' },
-});
+/** Anonyme Besucherzahlen, nur auf der Webseite */
+const zaehler: Plugin = {
+  name: 'zaehler',
+  transformIndexHtml: () => [{ tag: 'script', attrs: { 'data-goatcounter': 'https://streaker3.goatcounter.com/count', async: true, src: '//gc.zgo.at/count.js' }, injectTo: 'body' }],
+};
+
+// `--mode web` baut die Fassung ohne Server: Die Handys verbinden sich direkt mit dem großen Bildschirm
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), ...(mode === 'web' ? [zaehler] : [])],
+  ...(mode === 'web' && {
+    base: './',
+    resolve: { alias: { 'socket.io-client': fileURLToPath(new URL('src/web/leitung.ts', import.meta.url)) } },
+  }),
+  build: { target: 'es2020', ...(mode === 'web' && { outDir: 'dist-web' }) },
+}));

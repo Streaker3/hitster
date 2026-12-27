@@ -3,10 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { Start } from './Start';
 import { Host } from './Host';
 import { Handy } from './Handy';
+import { OHNE_SERVER, istHost, raum } from './weg';
 
-const pfad = location.pathname;
-const raum = /^\/r\/([a-z]*)\/?$/i.exec(pfad)?.[1]?.toUpperCase();
-const seite = raum?.length === 4 ? <Handy code={raum} /> : /^\/host\/?$/.test(pfad) ? <Host /> : <Start falsch={raum} />;
+const seite = istHost ? <Host /> : raum?.length === 4 ? <Handy code={raum} /> : <Start falsch={raum} />;
+// Auf der Webseite wechselt nur der Teil hinter dem #, das allein lädt keine neue Seite
+if (OHNE_SERVER) addEventListener('hashchange', () => location.reload());
 
 // Die Leinwand misst Schrift aus, dafür muss sie geladen sein
 void Promise.race([document.fonts.load('700 40px "Barlow Condensed"', 'AÖß'), new Promise((ok) => setTimeout(ok, 1500))])

@@ -1,8 +1,9 @@
-import { useId, type CSSProperties } from 'react';
+import { useEffect, useId, useState, type CSSProperties } from 'react';
 import type { Karte, SpielerSicht, Stand } from '../shared/typen';
 import { REGELN } from '../shared/typen';
 import { hell, pass } from './malen';
 import { BRILLE } from './wand';
+import { OHNE_SERVER } from './weg';
 
 /** Spielerfarbe als CSS-Variablen. Helle Farben werden als Fläche dunkler, damit weiße Schrift lesbar bleibt. */
 export const farbig = (f: string) => ({ '--f': f, '--satt': hell(f) > 0.5 ? '62%' : '84%' }) as CSSProperties;
@@ -38,6 +39,18 @@ export function Brille({ dreht = false, klasse = '' }: { dreht?: boolean; klasse
 /** Text, der garantiert in seine Breite passt. h und w in der Einheit des Elternelements (em oder px) */
 export function Passt({ text, h, w, einheit = 'px', klasse = '' }: { text: string; h: number; w: number; einheit?: string; klasse?: string }) {
   return <span className={`passt ${klasse}`} style={{ fontSize: `${(pass(text, h * 0.712, w) / 0.712).toFixed(2)}${einheit}` }}>{text}</span>;
+}
+
+/** Ohne Server hängt die Verbindung vom Netz der Geräte ab. Nach einer Weile kommt ein Tipp. */
+export function DauertLange({ handy = false }: { handy?: boolean }) {
+  const [lange, setLange] = useState(false);
+  useEffect(() => {
+    if (!OHNE_SERVER) return;
+    const t = setTimeout(() => setLange(true), 12_000);
+    return () => clearTimeout(t);
+  }, []);
+  if (!lange) return null;
+  return <p role="status">{handy ? 'Es dauert länger als sonst. Geh mit dem Handy ins selbe WLAN wie der große Bildschirm und schalte ein VPN aus.' : 'Es dauert länger als sonst. Prüf die Internetverbindung.'}</p>;
 }
 
 export function Chips({ n }: { n: number }) {

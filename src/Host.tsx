@@ -3,9 +3,10 @@ import QRCode from 'qrcode';
 import { JAHRE, REGELN, RICHTUNGEN, SPRACHEN, type Auswahl, type Karte, type PauseGrund, type Richtung, type SpielerSicht, type Sprache, type Stand } from '../shared/typen';
 import { hartnaeckig, merke, useNetz } from './netz';
 import { aufgedeckt, leistenMasse, phasenZeit, vorDerAufloesung } from './bilanz';
-import { Brille, Chips, Passt, TippErgebnis, ausgang, farbig, nameVon, rangfolge } from './Teile';
+import { Brille, Chips, DauertLange, Passt, TippErgebnis, ausgang, farbig, nameVon, rangfolge } from './Teile';
 import { br } from './malen';
 import { useTon } from './ton';
+import { BASIS, OHNE_SERVER, raumPfad } from './weg';
 import { starteWand, type Bild } from './wand';
 
 type Tu = (name: string, daten?: object) => Promise<boolean>;
@@ -105,7 +106,7 @@ export function Host() {
         <button className="taste" onClick={() => location.reload()}>Hier weiterspielen</button>
       </main>
     );
-  if (!stand) return <main className="mitte"><Brille dreht /><p>{verbunden ? 'Raum wird geöffnet …' : 'Verbinde …'}</p></main>;
+  if (!stand) return <main className="mitte"><Brille dreht /><p>{verbunden ? 'Raum wird geöffnet …' : 'Verbinde …'}</p><DauertLange /></main>;
 
   return (
     <div className="host">
@@ -169,8 +170,8 @@ function Schilder({ stand, spieler, gewinner, extra }: { stand: Stand; spieler: 
 const NUR_HIER = /^(localhost|127\.|\[::1\])/;
 /** Adresse, unter der die Handys den Raum finden. null = kein WLAN */
 function useAdresse(): string | null | undefined {
-  const lokal = NUR_HIER.test(location.hostname);
-  const [basis, setBasis] = useState<string | null | undefined>(lokal ? undefined : location.origin);
+  const lokal = !OHNE_SERVER && NUR_HIER.test(location.hostname);
+  const [basis, setBasis] = useState<string | null | undefined>(lokal ? undefined : BASIS);
   useEffect(() => {
     if (!lokal) return;
     const frag = () => fetch('/api/info').then((r) => r.json()).then((d: { wlan: string | null }) => setBasis(d.wlan)).catch(() => {});
@@ -192,7 +193,7 @@ const ohneHttp = (s: string) => s.replace(/^https?:\/\//, '');
 function Zugang({ code }: { code: string }) {
   const basis = useAdresse();
   if (!basis) return basis === null ? <p>Kein WLAN gefunden</p> : null;
-  const adresse = `${basis}/r/${code}`;
+  const adresse = `${basis}${raumPfad(code)}`;
   return <div className="zugang"><QR adresse={adresse} /><span>Neues Handy?<b>{ohneHttp(adresse)}</b></span></div>;
 }
 
@@ -212,7 +213,7 @@ function Mehrfach<T extends string | number>({ was, namen, an, setze }: { was: s
 
 function Lobby({ stand, tu, start }: { stand: Stand; tu: Tu; start: () => Promise<boolean> }) {
   const basis = useAdresse();
-  const adresse = basis && `${basis}/r/${stand.code}`;
+  const adresse = basis && `${basis}${raumPfad(stand.code)}`;
   const [startet, setStartet] = useState(false);
   const [sicher, setSicher] = useState<string | null>(null);
   const fehlen = REGELN.minSpieler - stand.spieler.length;
@@ -226,7 +227,7 @@ function Lobby({ stand, tu, start }: { stand: Stand; tu: Tu; start: () => Promis
         <h2>Handy raus!</h2>
         {adresse ? <QR adresse={adresse} /> : <p className="qr leer">{basis === null ? 'Kein WLAN gefunden. Verbinde diesen Computer mit dem WLAN der Handys.' : ''}</p>}
         <p className="adresse"><Passt text={kurz} h={46} w={410} /></p>
-        {adresse && <p>Im selben WLAN</p>}
+        {adresse && <p>{OHNE_SERVER ? 'Mit der Handykamera scannen' : 'Im selben WLAN'}</p>}
       </section>
       <section className="einstellungen">
         <fieldset>

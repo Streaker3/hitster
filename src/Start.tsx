@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Brille } from './Teile';
 import { FERTIG, SCHLAG, starteSchau, type Regie } from './schau';
+import { HOST, raumPfad } from './weg';
 
 const gesehen = () => { try { return !!sessionStorage.getItem('hipster-vorspann'); } catch { return false; } };
 
@@ -63,7 +64,7 @@ export function Start({ falsch }: { falsch?: string }) {
       onPointerEnter={blick(seite)} onPointerLeave={blick(0)} onFocus={blick(seite)} onBlur={blick(0)}
       onSubmit={(e) => {
         e.preventDefault();
-        if (code.length === 4) geh(`/r/${code}`, seite);
+        if (code.length === 4) geh(raumPfad(code), seite);
       }}
     >
       <label htmlFor="code">{falsch ? 'Der Code hat vier Buchstaben' : 'Code vom großen Bildschirm'}</label>
@@ -84,11 +85,11 @@ export function Start({ falsch }: { falsch?: string }) {
     <div className="glas" key="auf" onPointerEnter={blick(-seite as -1 | 1)} onPointerLeave={blick(0)} onFocus={blick(-seite as -1 | 1)} onBlur={blick(0)}>
       <p>Für Laptop oder TV, dort läuft die Musik</p>
       <a
-        className="taste" href="/host"
+        className="taste" href={HOST}
         onClick={(e: MouseEvent) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
           e.preventDefault();
-          geh('/host', -seite as -1 | 1);
+          geh(HOST, -seite as -1 | 1);
         }}
       >
         Raum öffnen

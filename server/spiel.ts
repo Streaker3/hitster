@@ -1,6 +1,8 @@
-import { randomBytes, randomUUID } from 'node:crypto';
 import { FARBEN, JAHRE, REGELN, RICHTUNGEN, SPRACHEN, type Aufloesung, type Auswahl, type Karte, type PauseGrund, type Phase, type Richtung, type Song, type Sprache, type Stand } from '../shared/typen';
 import { normalisiere, passt, passtInterpret, varianten } from '../shared/text';
+
+/** Läuft auf dem Server und im Browser */
+const zufallsHex = (bytes: number) => [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 export class Regelfehler extends Error {}
 const nein = (text: string): never => {
@@ -70,7 +72,7 @@ export class Spiel {
   audio: string | null = null;
   stapel: Song[] = [];
   pause: PauseGrund | null = null;
-  hostToken: string = randomUUID();
+  hostToken: string = crypto.randomUUID();
 
   private aktiv: string | null = null;
   private luecke: number | null = null;
@@ -164,7 +166,7 @@ export class Spiel {
     return [...sichtbar].slice(0, REGELN.maxName).join('').trim();
   }
 
-  tritBei(nameRoh: string, farbe?: string, kennung: string = randomUUID()): Spieler {
+  tritBei(nameRoh: string, farbe?: string, kennung: string = crypto.randomUUID()): Spieler {
     const name = Spiel.name(nameRoh);
     if (!name) nein('Gib einen Namen ein.');
     const alt = this.spieler.find((s) => s.name.toLowerCase() === name.toLowerCase());
@@ -182,7 +184,7 @@ export class Spiel {
     if (this.spieler.length >= REGELN.maxSpieler) nein(`Der Raum ist voll (${REGELN.maxSpieler} Plätze).`);
     const frei = FARBEN.filter((f) => !this.spieler.some((s) => s.farbe === f));
     const s: Spieler = {
-      id: randomBytes(4).toString('hex'),
+      id: zufallsHex(4),
       tokens: [kennung],
       name,
       farbe: frei.find((f) => f === farbe) ?? frei[0]!,
@@ -298,7 +300,7 @@ export class Spiel {
     if (!song) return this.beende();
     this.song = song;
     this.gespielt.add(song.id);
-    this.audio = randomBytes(12).toString('hex');
+    this.audio = zufallsHex(12);
     this.nr++;
     this.phase = 'HOEREN';
     // Meldet sich der Host nicht, darf das Spiel nicht stumm hängen bleiben
