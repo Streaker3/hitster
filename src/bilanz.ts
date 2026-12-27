@@ -5,6 +5,9 @@ import { REGELN } from '../shared/typen';
 export const phasenZeit = (stand: Stand, empfangen: number) =>
   stand.restMs === null || stand.dauerMs === null ? Infinity : stand.dauerMs - stand.restMs + (stand.pause ? 0 : performance.now() - empfangen);
 
+/** Sekunden der Auflösung, in denen die beiden Hälften der Jahreszahl einschlagen */
+export const EINSCHLAG = [1.42, 1.82] as const;
+
 /** Ist das Ergebnis der Auflösung schon gezeigt? Vorher darf nirgends ein neuer Stand zu sehen sein. */
 export const aufgedeckt = (stand: Stand, empfangen: number) => stand.phase !== 'AUFLOESUNG' || phasenZeit(stand, empfangen) >= REGELN.spannungMs;
 

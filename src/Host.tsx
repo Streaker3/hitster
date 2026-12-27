@@ -5,6 +5,7 @@ import { hartnaeckig, merke, useNetz } from './netz';
 import { aufgedeckt, leistenMasse, phasenZeit, vorDerAufloesung } from './bilanz';
 import { Brille, Chips, DauertLange, Klang, Passt, TippErgebnis, ausgang, farbig, huelle, nameVon, rangfolge } from './Teile';
 import { br } from './malen';
+import { SIEG_MS, useEffekte } from './effekte';
 import { lobbyPegel, useLobbymusik } from './lobbymusik';
 import { useTon } from './ton';
 import { BASIS, OHNE_SERVER, raumPfad } from './weg';
@@ -35,7 +36,20 @@ export function Host() {
   const phase = stand?.phase;
   const pause = stand?.pause;
   const laeuft = !!phase && phase !== 'LOBBY' && phase !== 'ENDE';
-  const musik = useLobbymusik(!!phase && !laeuft && !raus, ton.laut);
+  useEffekte(raus ? null : stand, empfangen, ton);
+  // Nach dem letzten Zug gehört der Raum erst der Fanfare, dann kommt die Lobbymusik
+  const [fanfare, setFanfare] = useState(false);
+  const vorigePhase = useRef(phase);
+  const siegtGerade = phase === 'ENDE' && vorigePhase.current === 'AUFLOESUNG';
+  useEffect(() => {
+    const alt = vorigePhase.current;
+    vorigePhase.current = phase;
+    if (phase !== 'ENDE' || alt !== 'AUFLOESUNG') return setFanfare(false);
+    setFanfare(true);
+    const t = setTimeout(() => setFanfare(false), SIEG_MS);
+    return () => clearTimeout(t);
+  }, [phase]);
+  const musik = useLobbymusik(!!phase && !laeuft && !raus && !fanfare && !siegtGerade, ton.laut);
 
   const tu: Tu = async (name, daten) => {
     const a = await sende(name, daten);

@@ -8,6 +8,7 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean) {
   const el = useRef<HTMLAudioElement | null>(null);
   const analyse = useRef<AnalyserNode | null>(null);
   const ctx = useRef<AudioContext | null>(null);
+  const daempfer = useRef<GainNode | null>(null);
   const [frei, setFrei] = useState(false); // Browser erlaubt Ton erst nach einem Klick
   const [laut, setLaut] = useState(0.9);
 
@@ -24,12 +25,20 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean) {
       const a = c.createAnalyser();
       a.fftSize = 128;
       a.smoothingTimeConstant = 0.75;
-      c.createMediaElementSource(el.current!).connect(a).connect(c.destination);
+      c.createMediaElementSource(el.current!).connect(a).connect((daempfer.current = c.createGain())).connect(c.destination);
       ctx.current = c;
       analyse.current = a;
     }
     void ctx.current.resume();
     setFrei(true);
+  }, []);
+
+  /** Nimmt den Song zurück, damit Effekte durchkommen */
+  const istLeiser = useRef(false);
+  const leiser = useCallback((an: boolean) => {
+    if (an === istLeiser.current || !daempfer.current) return;
+    istLeiser.current = an;
+    daempfer.current.gain.setTargetAtTime(an ? 0.3 : 1, ctx.current!.currentTime, an ? 0.08 : 0.5);
   }, []);
 
   const audio = stand?.audio ?? null;
@@ -94,5 +103,5 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean) {
   }, [laut]);
   useEffect(() => () => el.current?.pause(), []);
 
-  return { frei, freischalten, laut, setLaut, analyse };
+  return { frei, freischalten, laut, setLaut, analyse, ctx, leiser };
 }

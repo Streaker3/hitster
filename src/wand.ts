@@ -1,6 +1,6 @@
 import type { Stand } from '../shared/typen';
 import { REGELN } from '../shared/typen';
-import { aufgedeckt, leistenMasse, phasenZeit } from './bilanz';
+import { EINSCHLAG, aufgedeckt, leistenMasse, phasenZeit } from './bilanz';
 import { GUT, LILA, ORANGE, PAPIER, PI, SCHLECHT, SENF, TINTE, aus, br, druck, fa, feder, fm, hell, kl, konfetti, mi, pass, rnd, st, txt } from './malen';
 
 type X = CanvasRenderingContext2D;
@@ -140,7 +140,7 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
 
     const schlag = still ? 0 : Math.max(
       letzter && sE < 0.8 ? Math.exp(-sE * 7) : 0,
-      ...(auf ? [1.42, 1.82, 2.6].map((z) => (u > z && u < z + 0.8 ? Math.exp(-(u - z) * 8) : 0)) : []),
+      ...(auf ? [...EINSCHLAG, 2.6].map((z) => (u > z && u < z + 0.8 ? Math.exp(-(u - z) * 8) : 0)) : []),
     );
 
     x.setTransform(q, 0, 0, q, 0, 0);
