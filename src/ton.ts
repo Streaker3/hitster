@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Stand } from '../shared/typen';
 import type { Sende } from './netz';
+import { SCRATCH, VORLAUF, scratchTon } from './scratch';
 import { type Beat, findeBeat } from './takt';
 import { OHNE_SERVER } from './weg';
 
@@ -97,6 +98,10 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, st
   const url = !stand || !audio ? null : !OHNE_SERVER ? `/audio/${stand.code}/${audio}` : geholt?.audio === audio ? geholt.url : null;
   const wartet = stand?.phase === 'HOEREN';
 
+  /** Der vorbereitete Scratch zum Song und seit wann er läuft (Zeit des AudioContext) */
+  const scratch = useRef<{ audio: string; b: AudioBuffer } | null>(null);
+  const scratchAb = useRef(-9);
+
   /** Bleibt über den Songwechsel hinweg gleich, damit das Umstellen den laufenden Song nicht neu anstößt */
   const blendet = useRef(uebergang);
   blendet.current = uebergang;
@@ -164,12 +169,39 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, st
       await sende('host:ton', { audio, laeuft: !a.error });
       unterwegs = false;
     }, 200);
+    /* Kurz bevor der Song von vorn beginnt: Der Scratch liegt über der Naht, der Song selbst läuft stumm weiter. Klappt das nicht, wiederholt er sich einfach. */
+    let q: AudioBufferSourceNode | null = null;
+    const naht = ende ? undefined : setInterval(() => {
+      const c = ctx.current!, rest = a.duration - a.currentTime, b = scratch.current;
+      if (q || !(rest < VORLAUF + 0.12) || a.paused || c.state !== 'running' || b?.audio !== audio || !s.blende || istLeiser.current) return;
+      const ab = c.currentTime + Math.max(0, rest - VORLAUF), g = s.blende.gain, laut = c.createGain();
+      laut.gain.value = lautJetzt.current;
+      q = c.createBufferSource();
+      q.buffer = b.b;
+      q.connect(laut).connect(analyse.current!);
+      q.onended = () => { q = null; };
+      q.start(ab);
+      scratchAb.current = ab;
+      g.cancelScheduledValues(ab);
+      g.setValueAtTime(1, ab);
+      g.linearRampToValueAtTime(0, ab + 0.012);
+      g.setValueAtTime(0, ab + SCRATCH - 0.03);
+      g.linearRampToValueAtTime(1, ab + SCRATCH);
+    }, 30);
     return () => {
       weg = true;
       clearInterval(t);
+      clearInterval(naht);
+      if (!q) return;
+      q.stop();
+      scratchAb.current = -9;
+      s.blende!.gain.cancelScheduledValues(0);
+      s.blende!.gain.value = 1;
     };
   }, [url, frei, steht, audio, wartet, verbunden, sende, ende]);
 
+  const lautJetzt = useRef(laut);
+  lautJetzt.current = laut;
   useEffect(() => {
     for (const { a } of spieler.current) {
       // Safari auf dem iPad kennt keine Lautstärke, nur stumm
@@ -179,14 +211,19 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, st
   }, [laut, ende]);
   useEffect(() => () => { for (const { a } of spieler.current) a.pause(); }, []);
 
-  /* Beat für die Lichter am Ende: einmal je Song gesucht, dann fest */
+  /* Den ganzen Song ansehen: im Spiel für den Scratch, am Ende für den Beat der Lichter, der dann fest bleibt */
   const beat = useRef<{ audio: string; b: Beat | null } | null>(null);
   useEffect(() => {
-    if (!ende || !audio || !url || !frei) return;
+    if (!audio || !url || !frei) return;
     let alt = false;
     void (async () => {
       const c = ctx.current!, d = await c.decodeAudioData(await (await fetch(url)).arrayBuffer());
-      if (!alt) beat.current = { audio, b: findeBeat(d.getChannelData(0), d.sampleRate) };
+      if (alt) return;
+      if (ende) { beat.current = { audio, b: findeBeat(d.getChannelData(0), d.sampleRate) }; return; }
+      const spuren = scratchTon(Array.from({ length: d.numberOfChannels }, (_, i) => d.getChannelData(i)), d.sampleRate);
+      const b = c.createBuffer(spuren.length, spuren[0]!.length, d.sampleRate);
+      spuren.forEach((sp, i) => b.copyToChannel(sp, i));
+      scratch.current = { audio, b };
     })().catch(() => {});
     return () => { alt = true; };
   }, [ende, audio, url, frei]);
@@ -200,5 +237,11 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, st
     return b ? (t - b.start) / b.laenge : t / 0.5;
   }, []);
 
-  return { frei, freischalten, versuche, pannen, laut, setLaut, analyse, schlag, ctx, leiser };
+  /** Sekunden seit Beginn des Scratchs, null: Es läuft keiner */
+  const scratcht = useCallback(() => {
+    const u = ctx.current ? ctx.current.currentTime - (ctx.current.outputLatency || 0) - scratchAb.current : -1;
+    return u >= 0 && u < SCRATCH ? u : null;
+  }, []);
+
+  return { frei, freischalten, versuche, pannen, laut, setLaut, analyse, schlag, scratcht, ctx, leiser };
 }

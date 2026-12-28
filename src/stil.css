@@ -432,13 +432,10 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-event
 /* Lobby am Handy: Name ändern, Spiel starten */
 /* Der Bleistift liegt auf der oberen rechten Ecke der Begrüßung */
 .begruessung { position: relative; width: 100%; flex: none; }
-.begruessung button { position: absolute; right: calc(-8 * var(--e)); top: calc(-27 * var(--e)); width: calc(50 * var(--e)); height: calc(50 * var(--e)); padding: calc(6 * var(--e)); }
-.begruessung svg { display: block; width: 100%; height: 100%; overflow: visible; stroke: var(--tinte); stroke-width: 1.8; stroke-linejoin: round; }
-.begruessung .rand { fill: none; stroke: var(--papier); stroke-width: 6; }
-.begruessung .holz { fill: var(--papier); }
-.begruessung .lack { fill: var(--senf); }
-.begruessung .gummi { fill: var(--orange); }
-.begruessung .mine { fill: var(--tinte); }
+.begruessung button { position: absolute; right: calc(-22 * var(--e)); top: calc(-23 * var(--e)); width: calc(44 * var(--e)); height: calc(44 * var(--e)); display: grid; place-items: center; }
+/* Platz für den Bleistift, der über die Ecke ragt */
+.handy > .wartet { margin-inline: calc(-12 * var(--e)); padding-inline: calc(12 * var(--e)); }
+.begruessung svg { width: calc(22 * var(--e)); height: calc(22 * var(--e)); overflow: visible; fill: var(--tinte); stroke: var(--papier); stroke-width: 4.5; stroke-linejoin: round; paint-order: stroke; }
 .umbenennen { width: 100%; display: flex; gap: calc(8 * var(--e)); }
 .umbenennen input { flex: 1; min-width: 0; outline-offset: -.2em; text-align: center; font-size: calc(36 * var(--e)); }
 .sicher { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: calc(8 * var(--e)); }

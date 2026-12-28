@@ -1,4 +1,5 @@
 import type { Stand } from '../shared/typen';
+import { scratchTempo } from './scratch';
 import { REGELN } from '../shared/typen';
 import { type Grund, EINSCHLAG, aufgedeckt, grundton, istDunkel, leistenMasse, pastell, phasenZeit } from './bilanz';
 import { LILA, ORANGE, PAPIER, PI, SCHLECHT, SENF, TINTE, aus, br, druck, fa, feder, fm, hell, kl, konfetti, mi, pass, rnd, st, txt } from './malen';
@@ -12,6 +13,8 @@ export interface Bild {
   analyse: AnalyserNode | null;
   /** Schläge des laufenden Songs bis jetzt */
   schlag: () => number | null;
+  /** Sekunden seit Beginn des Scratchs */
+  scratcht: () => number | null;
   /** Musik lädt länger als üblich */
   laedt: boolean;
 }
@@ -140,8 +143,10 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
     }
     const zielTempo = still ? 0 : steht ? 0 : auf && u < 2.6 ? 15 : 3.5;
     tempo += (zielTempo - tempo) * kl(dt * (auf ? 3 : 1.6));
-    winkel += tempo * dt;
-    drehung += tempo * dt * 0.008;
+    // Beginnt der Song von vorn, dreht jemand die Platten zurück
+    const zurueck = still ? null : b.scratcht(), dreht = zurueck === null ? tempo : 3.5 * scratchTempo(zurueck);
+    winkel += dreht * dt;
+    drehung += dreht * dt * 0.008;
 
     const schlag = still ? 0 : Math.max(
       letzter && sE < 0.8 ? Math.exp(-sE * 7) : 0,

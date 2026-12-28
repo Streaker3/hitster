@@ -178,13 +178,7 @@ function Spielen({ stand, empfangen, verbunden, tu, sende }: { stand: Stand; emp
 
 /** Überschrift in der Lobby. Der Name lässt sich hier noch ändern. */
 const Bleistift = () => (
-  <svg viewBox="0 0 34 34" aria-hidden="true">
-    <path className="rand" d="M4 30L7 19L22 4L30 12L15 27Z" />
-    <path className="holz" d="M4 30L7 19L15 27Z" />
-    <path className="lack" d="M7 19L18 8L26 16L15 27Z" />
-    <path className="gummi" d="M18 8L22 4L30 12L26 16Z" />
-    <path className="mine" d="M4 30L5 26L8 29Z" />
-  </svg>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 22.5L3 17L18 2L22 6L7 21Z" /></svg>
 );
 
 function Begruessung({ name, tu }: { name: string; tu: Tu }) {

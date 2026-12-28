@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REGELN, type Richtung, type Song, type Sprache } from '../shared/typen';
 import { Spiel, lueckePasst, waehleSongs } from '../server/spiel';
 import { ausgang } from '../src/Teile';
+import { SCRATCH, VORLAUF, scratchTempo, scratchTon } from '../src/scratch';
 import { findeBeat } from '../src/takt';
 
 const song = (jahr: number, id = `s${jahr}`): Song => ({ id, titel: `Titel ${id}`, interpret: `Band ${id}`, jahr, titelAuch: [], interpretAuch: [], deutsch: false, richtung: 'pop', audioUrl: '' });
@@ -614,5 +615,27 @@ describe('Songs nachhören, Name, Takt', () => {
       expect(Math.min(daneben, T - daneben)).toBeLessThan(0.05);
     }
     expect(findeBeat(new Float32Array(rate * 10), rate)).toBeNull();
+  });
+});
+
+describe('Scratch, wenn der Song von vorn beginnt', () => {
+  const rate = 8000, song = Float32Array.from({ length: 30 * rate }, (_, i) => 0.3 * Math.sin((i / rate) * 2 * Math.PI * (200 + 10 * (i / rate))));
+  const [ton] = scratchTon([song], rate);
+
+  it('schließt vorn und hinten ohne Sprung an den Song an', () => {
+    expect(ton).toHaveLength(Math.round(SCRATCH * rate));
+    expect(Math.abs(ton![0]! - song[(30 - VORLAUF) * rate]!)).toBeLessThan(0.02);
+    const e = ton!.length - 1;
+    for (const zurueck of [0, 1, 2, 3]) expect(Math.abs(ton![e - zurueck]! - song[Math.round((SCRATCH - VORLAUF) * rate) - zurueck]!)).toBeLessThan(0.08);
+  });
+  it('dreht deutlich zurück und bleibt im erlaubten Pegel', () => {
+    let weg = 0;
+    for (let u = 0; u < SCRATCH; u += 0.001) weg += scratchTempo(u) * 0.001;
+    expect(weg).toBeLessThan(-2);
+    expect(Math.max(...ton!.map(Math.abs))).toBeLessThanOrEqual(1);
+    expect(ton!.every(Number.isFinite)).toBe(true);
+  });
+  it('verträgt sehr kurze und stille Songs', () => {
+    expect(scratchTon([new Float32Array(100)], rate)[0]!.every((w) => w === 0)).toBe(true);
   });
 });

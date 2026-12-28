@@ -60,6 +60,8 @@ Der Hintergrund bleibt im Spiel Pastell und nimmt nur einen Hauch von der Farbe 
 - „Alle Songs“, am großen Bildschirm und auf jedem Handy: alles, was zu hören war, von Anfang bis Ende. Abgespielt wird immer am großen Bildschirm.
 - Von selbst geht es mit dem nächsten Song weiter, drei Sekunden lang wird einer leiser und der andere lauter. Im Spiel gibt es diesen Übergang nicht.
 
+Beginnt die Hörprobe im Spiel von vorn, wird sie kurz zurückgedreht wie eine Schallplatte (`src/scratch.ts`): Der Ton entsteht aus dem Song selbst, die Platten in der Brille drehen mit.
+
 ## Musik in der Lobby
 
 „Groovy Funky Disco“ von Shane Ivers, https://www.silvermansound.com, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), hier gekürzt und als Schleife geschnitten. Läuft auf dem großen Bildschirm auf der Startseite und in der Lobby, am Spielende nur ersatzweise (`src/lobbymusik.ts`). Im Spiel selbst steht auf Wunsch des Künstlers keine Nennung.

@@ -121,7 +121,7 @@ export function Host() {
     return () => clearTimeout(t);
   }, [phase, stand?.nr, stand?.restMs, pause]);
   const bild = useRef<Bild | null>(null);
-  bild.current = stand && { stand, empfangen, analyse: ton.analyse.current, schlag: ton.schlag, laedt };
+  bild.current = stand && { stand, empfangen, analyse: ton.analyse.current, schlag: ton.schlag, scratcht: ton.scratcht, laedt };
   const analyse = ton.analyse as RefObject<AnalyserNode | null>;
   const bereit = !!stand && !raus;
   useEffect(() => (bereit ? starteWand(leinwand.current!, () => bild.current && { ...bild.current, analyse: lobbyPegel() ?? analyse.current }) : undefined), [bereit, analyse]);
