@@ -8,6 +8,8 @@ Doppelklick auf `Hitster starten.command`. Der Browser öffnet http://localhost:
 
 Im Terminal geht es auch mit `npm install`, `npm run build`, `npm start`. Anderer Port: `PORT=5000 npm start`.
 
+Starten geht am großen Bildschirm oder von jedem Handy aus, dort mit Rückfrage. Den eigenen Namen kann man bis dahin auf dem Handy ändern.
+
 Leertaste am großen Bildschirm: Pause, bei der Auflösung Weiter. Pause und Ton aus gibt es auch auf jedem Handy, oben rechts. Schließt jemand das Fenster oder startet der Server neu, geht das Spiel an derselben Stelle weiter (`.raeume.json`, 12 Stunden gültig).
 
 ## Im Browser
@@ -50,7 +52,13 @@ Die alte Adresse mit „hipster“ leitet weiter (Datei in der Startseite `strea
 
 ## Farben und Klänge
 
-Der Hintergrund hat im Spiel die Farbe dessen, der dran ist, nach dem Aufdecken Grün oder Rot (`grundfarbe` in `src/bilanz.ts`). Die Effekte in `src/klang/` sind eigene kleine Sätze, eingespielt mit den Instrumentenaufnahmen aus GarageBand: `node songs/klaenge.mjs` spielt sie neu ein (`src/effekte.ts` spielt sie ab). Am Ende laufen die Songs, die der Sieger geholt hat.
+Der Hintergrund bleibt im Spiel Pastell und nimmt nur einen Hauch von der Farbe dessen, der dran ist. Kräftig Grün oder Rot wird er erst nach dem Aufdecken (`grundton` in `src/bilanz.ts`). Die Effekte in `src/klang/` sind eigene kleine Sätze, eingespielt mit den Instrumentenaufnahmen aus GarageBand: `node songs/klaenge.mjs` spielt sie neu ein (`src/effekte.ts` spielt sie ab). Am Ende laufen die Songs, die der Sieger geholt hat. Rechts steht dann ein schiefes Haus, dessen Fenster im Takt des Songs in wechselnden Formen an- und ausgehen, links eine Lautsprecherbox (`src/lichter.ts`). Das Tempo sucht `src/takt.ts` aus der laufenden Musik heraus.
+
+## Am Ende nachhören
+
+- Karten des Siegers am großen Bildschirm anklicken: Der Song läuft, noch einmal klicken hält ihn an.
+- „Alle Songs“, am großen Bildschirm und auf jedem Handy: alles, was zu hören war, von Anfang bis Ende. Abgespielt wird immer am großen Bildschirm.
+- „Übergang“ unten rechts, in der Lobby und am Ende: 3 oder 6 Sekunden lang wird ein Song leiser, während der nächste lauter wird. Zum Ausprobieren, anfangs aus.
 
 ## Musik in der Lobby
 

@@ -113,6 +113,40 @@ export function TippErgebnis({ stand }: { stand: Stand }) {
 export const rangfolge = (stand: Stand): SpielerSicht[] =>
   [...stand.spieler].sort((a, b) => Number(stand.sieger.includes(b.id)) - Number(stand.sieger.includes(a.id)) || b.karten.length - a.karten.length || b.chips - a.chips);
 
+/** Play oder Pause */
+export const Spielzeichen = ({ laeuft }: { laeuft: boolean }) => (
+  <svg viewBox="0 0 24 24" className="spielzeichen" aria-hidden="true"><path d={laeuft ? 'M6 4h4.500v16H6zM13.500 4H18v16h-4.500z' : 'M7 3.500v17L20.500 12z'} /></svg>
+);
+
+/** Song am Ende abspielen. Läuft er schon, hält derselbe Druck ihn an. `alle`: Danach geht es mit der Liste aller Songs weiter. */
+export const spieleLied = (stand: Stand, tu: (name: string, daten: object) => unknown, wer: 'host' | 'spieler', id: string, alle: boolean) =>
+  void (id === stand.siegerlied ? tu(`${wer}:ruhe`, { an: !stand.liedAus }) : tu(`${wer}:lied`, { id, alle }));
+
+/** Alle Songs der Runde zum Nachhören. Die Brille zeigt, wer die Karte bekommen hat. */
+export function Songliste({ stand, tu, wer }: { stand: Stand; tu: (name: string, daten: object) => unknown; wer: 'host' | 'spieler' }) {
+  const el = useRef<HTMLOListElement>(null);
+  // In Klammern: Neuere Browser geben hier ein Promise zurück, das React für das Aufräumen hielte
+  useEffect(() => { void el.current?.querySelector('.laeuft')?.scrollIntoView({ block: 'center' }); }, []);
+  return (
+    <ol className="songliste" ref={el}>
+      {stand.verlauf.map((k, i) => {
+        const hat = stand.spieler.find((s) => s.karten.some((x) => x.id === k.id)), da = k.id === stand.siegerlied, laeuft = da && !stand.liedAus;
+        return (
+          <li key={k.id} className={da ? 'laeuft' : ''}>
+            <button aria-label={`${k.titel} von ${k.interpret} ${laeuft ? 'anhalten' : 'abspielen'}`} onClick={() => spieleLied(stand, tu, wer, k.id, true)}>
+              <span className="nr">{i + 1}</span>
+              <b style={huelle(k.jahr)}>{k.jahr}</b>
+              <span className="text"><i>{k.titel}</i><small>{k.interpret}</small></span>
+              {hat ? <span className="hat" style={farbig(hat.farbe)} title={hat.name}><Brille /></span> : <span />}
+              <span className="rund"><Spielzeichen laeuft={laeuft} /></span>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** Schalter für die Lobbymusik, auf Wunsch mit Regler */
 export function Klang({ musik, laut, setLaut }: { musik: { ein: boolean; gesperrt: boolean; stelleUm: () => void }; laut?: number; setLaut?: (n: number) => void }) {
   // Der Klick, der den Ton erst freigibt, soll ihn nicht gleich wieder ausschalten

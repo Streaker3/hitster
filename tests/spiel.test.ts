@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REGELN, type Richtung, type Song, type Sprache } from '../shared/typen';
 import { Spiel, lueckePasst, waehleSongs } from '../server/spiel';
 import { ausgang } from '../src/Teile';
+import { Takt } from '../src/takt';
 
 const song = (jahr: number, id = `s${jahr}`): Song => ({ id, titel: `Titel ${id}`, interpret: `Band ${id}`, jahr, titelAuch: [], interpretAuch: [], deutsch: false, richtung: 'pop', audioUrl: '' });
 const viele = Array.from({ length: 60 }, (_, i) => song(1960 + i));
@@ -510,5 +511,104 @@ describe('Pause und Ton vom Handy, Siegerlieder', () => {
     delete d.stumm;
     for (const s of d.spieler) delete s.geholt;
     expect(st(Spiel.lade(d, viele, () => {}))).toMatchObject({ phase: 'ENDE', stumm: false, siegerlied: null });
+  });
+});
+
+describe('Songs nachhören, Name, Takt', () => {
+  /** Drei Züge zu Ende gespielt: A legt richtig, B überspringt, C verpasst */
+  function runde() {
+    const { sp, a, b } = aufbau({ a: [1961, 1999] });
+    const ids: string[] = [];
+    // Der Song aus aufbau() ist nicht aus der Liste: neu ziehen
+    sp.gibWeiter(sp.nr);
+    for (let i = 0; i < 3; i++) {
+      sp.tonLaeuft(sp.audio!);
+      ids.push(sp.song!.id);
+      vi.advanceTimersByTime(REGELN.hoerenMs);
+      sp.bestaetige(st(sp).aktiv!, sp.nr, { luecke: 0 });
+      vi.advanceTimersByTime(REGELN.einspruchMs);
+      expect(st(sp).verlauf).toEqual([]);
+      sp.weiter(sp.nr);
+    }
+    // Dieser ist gezogen, war aber nie zu hören
+    sp.stapel = [];
+    sp.gibWeiter(sp.nr);
+    expect(sp.phase).toBe('ENDE');
+    return { sp, a, b, ids: ['neu', ...ids] };
+  }
+  it('die Liste zeigt am Ende alle gehörten Songs in ihrer Reihenfolge, auch auf dem Handy und nach einem Neustart', () => {
+    const { sp, b, ids } = runde();
+    expect(st(sp).verlauf.map((k) => k.id)).toEqual(ids);
+    expect(sp.sicht({ spieler: b.id }).verlauf.map((k) => k.id)).toEqual(ids);
+    const d = JSON.parse(JSON.stringify(sp.sichern()));
+    expect(st(Spiel.lade(d, viele, () => {})).verlauf.map((k) => k.id)).toEqual(ids.slice(1));
+    delete d.verlauf;
+    expect(st(Spiel.lade(d, viele, () => {})).verlauf).toEqual([]);
+    sp.nochmal();
+    sp.starte();
+    sp.stapel = [];
+    sp.gibWeiter(sp.nr);
+    expect(st(sp).verlauf).toEqual([]);
+  });
+  it('ein ausgesuchter Song läuft, danach geht es in der Liste weiter, und Anhalten bleibt angehalten', () => {
+    const { sp, ids } = runde();
+    sp.setzeStumm(true);
+    sp.spieleLied(ids[2]!, true);
+    expect(st(sp)).toMatchObject({ siegerlied: ids[2], stumm: false, liedAus: false });
+    sp.naechstesSiegerlied(sp.audio!);
+    expect(st(sp).siegerlied).toBe(ids[3]);
+    sp.naechstesSiegerlied(sp.audio!);
+    expect(st(sp).siegerlied).toBe(ids[0]);
+    sp.setzeLiedAus(true);
+    expect(st(sp).liedAus).toBe(true);
+    sp.setzeLiedAus(false);
+    expect(st(sp).liedAus).toBe(false);
+    const vorher = sp.audio;
+    expect(() => sp.spieleLied('gibt es nicht', true)).toThrow(/gibt es hier nicht/);
+    expect(sp.audio).toBe(vorher);
+  });
+  it('auch die Startkarte des Siegers lässt sich anhören, die Karten der anderen nicht über diesen Weg', () => {
+    const { sp, a, b } = aufbau({ ziel: 4 });
+    a.karten[0] = song(1965);
+    b.karten[0] = song(1966);
+    sp.stapel = [];
+    sp.gibWeiter(sp.nr);
+    expect(st(sp).sieger).toEqual([a.id]);
+    sp.spieleLied('s1965', false);
+    expect(st(sp).siegerlied).toBe('s1965');
+    expect(() => sp.spieleLied('s1966', false)).toThrow();
+    // Der Sieger hat nichts geholt: Danach kommt wieder die Lobbymusik
+    sp.naechstesSiegerlied(sp.audio!);
+    expect(st(sp)).toMatchObject({ siegerlied: null, audio: null });
+  });
+  it('aussuchen geht erst am Ende', () => {
+    const { sp } = aufbau();
+    expect(() => sp.spieleLied('neu', true)).toThrow(/erst am Ende/);
+    sp.setzeLiedAus(true);
+    expect(st(sp).liedAus).toBe(false);
+  });
+  it('der Name lässt sich in der Lobby ändern, aber nicht doppelt, leer oder im Spiel', () => {
+    const sp = new Spiel('TEST', viele);
+    const a = sp.tritBei('Anna'), b = sp.tritBei('Ben');
+    sp.benenne(b.id, '  Benni  ');
+    expect(b.name).toBe('Benni');
+    sp.benenne(b.id, 'BENNI');
+    expect(b.name).toBe('BENNI');
+    expect(() => sp.benenne(b.id, 'anna')).toThrow(/gibt es schon/);
+    expect(() => sp.benenne(b.id, ' ')).toThrow(/Namen ein/);
+    expect(b.name).toBe('BENNI');
+    sp.starte();
+    expect(() => sp.benenne(a.id, 'Neu')).toThrow(/vor dem Spiel/);
+  });
+  it('die Lichter finden das Tempo', () => {
+    const takt = new Takt(), schlaege: number[] = [];
+    for (let t = 0; t < 12; t += 1 / 60) {
+      const seit = t % (60 / 117);
+      if (takt.nimm(t, [Math.exp(-seit * 12), 0])) schlaege.push(seit);
+    }
+    expect(60 / takt.laenge).toBeCloseTo(117, -0.5);
+    expect(schlaege.length).toBeGreaterThan(16);
+    // Alle liegen nah am echten Schlag
+    for (const s of schlaege) expect(Math.min(s, 60 / 117 - s)).toBeLessThan(0.06);
   });
 });

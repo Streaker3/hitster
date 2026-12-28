@@ -163,6 +163,8 @@ export function starteRaeume(songs: Song[], { geaendert, naechsterCode = wuerfle
     auf('host:pause', (d) => alsHost().spiel.setzePause(d.an ? 'hand' : null));
     auf('host:stumm', (d) => alsHost().spiel.setzeStumm(!!d.an));
     auf('host:siegerlied', (d) => alsHost().spiel.naechstesSiegerlied(text(d.audio)));
+    auf('host:lied', (d) => alsHost().spiel.spieleLied(text(d.id), !!d.alle));
+    auf('host:ruhe', (d) => alsHost().spiel.setzeLiedAus(!!d.an));
     auf('host:nochmal', () => alsHost().spiel.nochmal());
     auf('host:abbrechen', () => alsHost().spiel.brichAb());
     auf('host:gibweiter', (d) => alsHost().spiel.gibWeiter(zahl(d.nr)));
@@ -207,6 +209,11 @@ export function starteRaeume(songs: Song[], { geaendert, naechsterCode = wuerfle
       return werdeSpieler(r, s.id, token);
     });
     auf('spieler:farbe', (d) => { const { spiel, id } = alsSpieler(); spiel.setzeFarbe(id, text(d.farbe)); });
+    // Drücken zwei gleichzeitig, läuft es beim zweiten eben schon
+    auf('spieler:start', () => { const { spiel } = alsSpieler(); if (spiel.phase === 'LOBBY') spiel.starte(); });
+    auf('spieler:name', (d) => { const { spiel, id } = alsSpieler(); spiel.benenne(id, text(d.name)); });
+    auf('spieler:lied', (d) => alsSpieler().spiel.spieleLied(text(d.id), !!d.alle));
+    auf('spieler:ruhe', (d) => alsSpieler().spiel.setzeLiedAus(!!d.an));
     auf('spieler:pause', (d) => alsSpieler().spiel.pausiere(!!d.an));
     auf('spieler:stumm', (d) => alsSpieler().spiel.setzeStumm(!!d.an));
     auf('zug:entwurf', (d) => {

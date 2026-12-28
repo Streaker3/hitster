@@ -111,8 +111,12 @@ export interface Stand {
   uebersprungen: Karte | null;
   aufloesung: Aufloesung | null;
   sieger: string[];
-  /** Karte des Siegers, deren Song am Ende gerade läuft */
+  /** Song, der am Ende gerade läuft */
   siegerlied: string | null;
+  /** Die Musik am Ende ist angehalten */
+  liedAus: boolean;
+  /** Am Ende: alle Songs dieser Runde, in der Reihenfolge, in der sie liefen */
+  verlauf: Karte[];
   uebrig: number;
   /** Nur im Host-Stand: Schlüssel für /audio/<code>/<schluessel> */
   audio?: string | null;

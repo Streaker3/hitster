@@ -6,11 +6,27 @@ import { OHNE_SERVER } from './weg';
 /** Am Ende im Hintergrund, da wird geredet */
 const AM_ENDE = 0.7;
 
+type Spieler = { a: HTMLAudioElement; /** eigener Regler für den Übergang */ blende: GainNode | null; aus: ReturnType<typeof setTimeout> | undefined };
+
+/** Regelt einen Spieler in so vielen Sekunden auf oder ab. Beide Kurven zusammen bleiben gleich laut. */
+function blende(c: AudioContext, s: Spieler, auf: 0 | 1, sek: number) {
+  const g = s.blende!.gain, von = g.value, t = c.currentTime;
+  clearTimeout(s.aus);
+  g.cancelScheduledValues(t);
+  if (!sek) return void g.setValueAtTime(auf, t);
+  g.setValueCurveAtTime(Float32Array.from({ length: 33 }, (_, i) => (auf ? Math.sin((i / 32) * (Math.PI / 2)) : von * Math.cos((i / 32) * (Math.PI / 2)))), t, sek);
+  if (!auf) s.aus = setTimeout(() => s.a.pause(), sek * 1000 + 50);
+}
+
 /** Spielt die Hörprobe auf dem Host und meldet dem Server erst dann „läuft“, wenn wirklich etwas zu hören ist.
- *  Am Spielende laufen so auch die Songs der Sieger, einer nach dem anderen. `still` hält alles an. */
-export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, still: boolean) {
-  const el = useRef<HTMLAudioElement | null>(null);
+ *  Am Spielende laufen so auch die Songs der Sieger, einer nach dem anderen. `still` hält alles an, `uebergang` sind die Sekunden, in denen ein Song in den nächsten übergeht. */
+export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, still: boolean, uebergang: number) {
+  // Zwei Spieler, damit beim Übergang der alte Song noch ausklingen kann. Ohne Übergang spielt immer derselbe.
+  const spieler = useRef<Spieler[]>([]);
+  const vorn = useRef(0);
   const analyse = useRef<AnalyserNode | null>(null);
+  /** Rohe Welle für die Taktsuche */
+  const lauscher = useRef<AnalyserNode | null>(null);
   const ctx = useRef<AudioContext | null>(null);
   const daempfer = useRef<GainNode | null>(null);
   const [frei, setFrei] = useState(false); // Browser erlaubt Ton erst nach einem Klick
@@ -18,25 +34,37 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, st
   /** So viele Siegerlieder ließen sich hintereinander nicht laden */
   const [pannen, setPannen] = useState(0);
 
-  if (!el.current) {
-    el.current = new Audio();
-    el.current.preload = 'auto';
-  }
+  if (!spieler.current.length)
+    spieler.current = [0, 1].map(() => {
+      const a = new Audio();
+      a.preload = 'auto';
+      return { a, blende: null, aus: undefined };
+    });
 
+  const baue = useCallback(() => {
+    if (ctx.current) return ctx.current;
+    const c = (ctx.current = new AudioContext());
+    const a = (analyse.current = c.createAnalyser());
+    a.fftSize = 128;
+    a.smoothingTimeConstant = 0.75;
+    a.connect((lauscher.current = c.createAnalyser()));
+    a.connect((daempfer.current = c.createGain())).connect(c.destination);
+    for (const s of spieler.current) c.createMediaElementSource(s.a).connect((s.blende = c.createGain())).connect(a);
+    return c;
+  }, []);
   /** Muss direkt in einem Klick laufen */
   const freischalten = useCallback(() => {
-    if (!ctx.current) {
-      const c = new AudioContext();
-      const a = c.createAnalyser();
-      a.fftSize = 128;
-      a.smoothingTimeConstant = 0.75;
-      c.createMediaElementSource(el.current!).connect(a).connect((daempfer.current = c.createGain())).connect(c.destination);
-      ctx.current = c;
-      analyse.current = a;
-    }
-    void ctx.current.resume();
+    void baue().resume();
+    // Safari gibt jeden Spieler einzeln frei, und nur während eines Klicks
+    for (const s of spieler.current) if (!s.a.dataset.key) s.a.load();
     setFrei(true);
-  }, []);
+  }, [baue]);
+  /** Ohne Klick: Manche Browser erlauben den Ton schon, weil auf der Startseite geklickt wurde */
+  const versuche = useCallback(async () => {
+    const c = baue();
+    await Promise.race([c.resume().catch(() => {}), new Promise((ok) => setTimeout(ok, 600))]);
+    if (c.state === 'running') setFrei(true);
+  }, [baue]);
 
   /** Nimmt den Song zurück, damit Effekte durchkommen */
   const istLeiser = useRef(false);
@@ -70,14 +98,30 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, st
   const url = !stand || !audio ? null : !OHNE_SERVER ? `/audio/${stand.code}/${audio}` : geholt?.audio === audio ? geholt.url : null;
   const wartet = stand?.phase === 'HOEREN';
 
+  /** Bleibt über den Songwechsel hinweg gleich, damit das Umstellen den laufenden Song nicht neu anstößt */
+  const blendet = useRef(uebergang);
+  blendet.current = uebergang;
   useEffect(() => {
-    const a = el.current!;
-    if (!url || !frei || steht) {
-      a.pause();
+    const alle = spieler.current;
+    // Der nächste Song lädt noch: Der alte darf so lange weiterlaufen
+    if (audio && !url && frei && !steht && blendet.current) return;
+    if (!audio || !url || !frei || steht) {
+      for (const s of alle) s.a.pause();
       return;
     }
+    let s = alle[vorn.current]!;
+    if (s.a.dataset.key !== audio && blendet.current && !s.a.paused && s.blende) {
+      blende(ctx.current!, s, 0, blendet.current);
+      s = alle[(vorn.current = 1 - vorn.current)]!;
+      blende(ctx.current!, s, 1, blendet.current);
+    } else if (s.a.dataset.key !== audio) {
+      alle[1 - vorn.current]!.a.pause();
+      if (s.blende) blende(ctx.current!, s, 1, 0);
+    }
+    const a = s.a;
     a.loop = !ende;
-    if (a.dataset.url !== url || a.error) {
+    if (a.dataset.key !== audio || a.dataset.url !== url || a.error) {
+      a.dataset.key = audio;
       a.dataset.url = url;
       a.src = url;
       a.load();
@@ -103,7 +147,10 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, st
       stumm = 0;
       const spielt = !a.paused && a.currentTime !== vorher;
       vorher = a.currentTime;
-      if (ende && (a.ended || a.error)) {
+      if (ende && spielt) setPannen(0);
+      // Mit Übergang kommt der nächste schon, bevor dieser zu Ende ist
+      const bald = blendet.current > 0 && a.duration > 2 * blendet.current && a.duration - a.currentTime <= blendet.current;
+      if (ende && (a.ended || a.error || bald)) {
         unterwegs = true;
         setPannen((n) => (a.error ? n + 1 : 0));
         await sende('host:siegerlied', { audio });
@@ -123,11 +170,13 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, st
   }, [url, frei, steht, audio, wartet, verbunden, sende, ende]);
 
   useEffect(() => {
-    // Safari auf dem iPad kennt keine Lautstärke, nur stumm
-    el.current!.volume = laut * (ende ? AM_ENDE : 1);
-    el.current!.muted = laut === 0;
+    for (const { a } of spieler.current) {
+      // Safari auf dem iPad kennt keine Lautstärke, nur stumm
+      a.volume = laut * (ende ? AM_ENDE : 1);
+      a.muted = laut === 0;
+    }
   }, [laut, ende]);
-  useEffect(() => () => el.current?.pause(), []);
+  useEffect(() => () => { for (const { a } of spieler.current) a.pause(); }, []);
 
-  return { frei, freischalten, pannen, laut, setLaut, analyse, ctx, leiser };
+  return { frei, freischalten, versuche, pannen, laut, setLaut, analyse, lauscher, ctx, leiser };
 }

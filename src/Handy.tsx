@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection } from '@dnd-kit/core';
 import { FARBEN, REGELN, type Karte, type Stand } from '../shared/typen';
 import { alsUhr, hartnaeckig, merke, useNetz, useRest, type Sende } from './netz';
-import { aufgedeckt, grundfarbe, phasenZeit, vorDerAufloesung } from './bilanz';
-import { Brille, Chips, DauertLange, Passt, TippErgebnis, ausgang, farbig, huelle, lueckenName, rangfolge } from './Teile';
-import { GUT, SCHLECHT, auf, kl, mi } from './malen';
+import { aufgedeckt, phasenZeit, vorDerAufloesung } from './bilanz';
+import { Brille, Chips, DauertLange, Passt, Songliste, TippErgebnis, ausgang, farbig, huelle, lueckenName, rangfolge } from './Teile';
+import { kl, mi } from './malen';
 import { START } from './weg';
 
 type Platz = { code: string; id: string; token: string };
@@ -122,7 +122,8 @@ function Spielen({ stand, empfangen, verbunden, tu, sende }: { stand: Stand; emp
     if (dran && stand.phase === 'HOEREN') navigator.vibrate?.(120);
     if (!dran && stand.phase === 'EINSPRUCH') navigator.vibrate?.([60, 60, 60]);
   }, [dran, stand.nr, stand.phase]);
-  const offen = useOffen(stand, empfangen);
+  const [songs, setSongs] = useState(false);
+  useEffect(() => { if (stand.phase !== 'ENDE') setSongs(false); }, [stand.phase]);
   const ton = <TonKnopf stand={stand} tu={tu} />;
 
   if (stand.phase === 'LOBBY')
@@ -130,14 +131,22 @@ function Spielen({ stand, empfangen, verbunden, tu, sende }: { stand: Stand; emp
       <main className="wartet">
         <div className="ecke">{ton}</div>
         <Brille dreht />
-        <h1 className="led">Du bist drin, {ich.name}!</h1>
+        <Begruessung name={ich.name} tu={tu} />
         <p>{stand.spieler.length === 1 ? 'Noch bist du allein.' : `Ihr seid zu ${['', '', 'zweit', 'dritt', 'viert', 'fünft', 'sechst', 'siebt', 'acht'][stand.spieler.length]}.`} Gleich geht es los.</p>
         <span className="beschriftung">Deine Brille</span>
         <FarbWahl farbe={ich.farbe} vergeben={stand.spieler.map((s) => s.farbe)} waehle={(farbe) => void tu('spieler:farbe', { farbe })} />
+        <Starten fehlen={REGELN.minSpieler - stand.spieler.length} tu={tu} />
       </main>
     );
   if (stand.phase === 'ENDE') {
     const gewonnen = stand.sieger.includes(ichId);
+    if (songs)
+      return (
+        <main className="songs">
+          <header><button className="taste grau" onClick={() => setSongs(false)}>Zurück</button><p>Läuft am großen Bildschirm</p>{ton}</header>
+          <Songliste stand={stand} tu={tu} wer="spieler" />
+        </main>
+      );
     return (
       <main className={`wartet ${gewonnen ? 'gewonnen' : ''}`}>
         <div className="ecke">{ton}</div>
@@ -148,15 +157,13 @@ function Spielen({ stand, empfangen, verbunden, tu, sende }: { stand: Stand; emp
             <li key={s.id} className={s.id === ichId ? 'ich' : ''} style={farbig(s.farbe)}><span>{s.name}</span><b>{s.karten.length}</b></li>
           ))}
         </ol>
+        {!!stand.verlauf.length && <button className="taste gross" onClick={() => setSongs(true)}>Alle Songs</button>}
         <p>Neue Runde am großen Bildschirm</p>
       </main>
     );
   }
-  // Nach dem Aufdecken zählt, was es für mich heißt: grün oder rot
-  const farbe = stand.phase === 'AUFLOESUNG' && offen ? (ausgang(stand, ichId).gut ? GUT : SCHLECHT) : grundfarbe(stand, offen) ?? '#f6e8c4';
   return (
-    <div className="spiel" style={{ '--g': farbe, '--ga': auf(farbe) } as CSSProperties}>
-      <div className={`grund ${stand.phase === 'AUFLOESUNG' ? 'strahlt' : ''}`} aria-hidden="true" />
+    <>
       <Kopf stand={stand} empfangen={empfangen} ichId={ichId}>
         <button className="knopf" disabled={!!stand.pause} aria-label="Pause" onClick={() => void tu('spieler:pause', { an: true })}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" /></svg></button>
         {ton}
@@ -164,7 +171,48 @@ function Spielen({ stand, empfangen, verbunden, tu, sende }: { stand: Stand; emp
       {stand.phase === 'AUFLOESUNG' ? <Aufgedeckt key={stand.nr} stand={stand} empfangen={empfangen} ichId={ichId} tu={tu} />
         : dran ? <AmZug key={stand.nr} stand={stand} karten={ich.karten} chips={ich.chips} tu={tu} sende={sende} verbunden={verbunden} />
         : <Zuschauen key={stand.nr} stand={stand} ichId={ichId} tu={tu} />}
-      {stand.pause && <div className="schleier" role="status"><div className="led"><b>Pause</b><small>{stand.pause === 'ton' ? 'Die Musik lädt nicht' : stand.pause === 'host' ? 'Der große Bildschirm ist weg' : stand.pause === 'leer' ? 'Gleich geht es weiter' : 'Die Zeit steht'}</small>{stand.pause === 'hand' && <button className="taste" onClick={() => void tu('spieler:pause', { an: false })}>Weiterspielen</button>}</div></div>}
+      {stand.pause && <div className="schleier" role="status"><div className="led"><b>Pause</b><small>{stand.pause === 'ton' ? 'Die Musik lädt nicht' : stand.pause === 'host' ? 'Weiter geht es am großen Bildschirm' : stand.pause === 'leer' ? 'Gleich geht es weiter' : 'Die Zeit steht'}</small>{stand.pause === 'hand' && <button className="taste" onClick={() => void tu('spieler:pause', { an: false })}>Weiterspielen</button>}</div></div>}
+    </>
+  );
+}
+
+/** Überschrift in der Lobby. Der Name lässt sich hier noch ändern. */
+function Begruessung({ name, tu }: { name: string; tu: Tu }) {
+  const [neu, setNeu] = useState<string | null>(null);
+  const [sendet, setSendet] = useState(false);
+  if (neu === null)
+    return (
+      <>
+        <h1 className="led">Du bist drin, {name}!</h1>
+        <button className="klein" onClick={() => setNeu(name)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.200-5.500L16 3.700a2 2 0 0 1 2.800 0l1.500 1.500a2 2 0 0 1 0 2.800L8.500 19.800z" /></svg>Name ändern</button>
+      </>
+    );
+  return (
+    <form className="umbenennen" onSubmit={async (e) => {
+      e.preventDefault();
+      setSendet(true);
+      const ok = neu.trim() === name || (await tu('spieler:name', { name: neu }));
+      setSendet(false);
+      if (!ok) return;
+      merke.setze('hipster-name', neu.trim());
+      setNeu(null);
+    }}>
+      <input aria-label="Neuer Name" autoFocus value={neu} maxLength={REGELN.maxName} onFocus={(e) => e.target.select()} onChange={(e) => setNeu(e.target.value)} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" />
+      <button className="taste grau" disabled={!neu.trim() || sendet}>Fertig</button>
+    </form>
+  );
+}
+
+/** Startet das Spiel für alle, deshalb mit Rückfrage */
+function Starten({ fehlen, tu }: { fehlen: number; tu: Tu }) {
+  const [sicher, setSicher] = useState(false);
+  const [sendet, setSendet] = useState(false);
+  if (fehlen > 0 || !sicher) return <button className="taste gross" disabled={fehlen > 0} onClick={() => setSicher(true)}>{fehlen > 0 ? 'Noch 1 Spieler nötig' : 'Spiel starten'}</button>;
+  return (
+    <div className="sicher" role="group" aria-label="Spiel starten?">
+      <p>Wirklich starten? Sind alle da?</p>
+      <button className="taste grau" onClick={() => setSicher(false)}>Noch nicht</button>
+      <button className="taste" disabled={sendet} onClick={async () => { setSendet(true); if (!(await tu('spieler:start'))) { setSendet(false); setSicher(false); } }}>Ja, los!</button>
     </div>
   );
 }

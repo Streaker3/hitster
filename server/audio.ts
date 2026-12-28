@@ -58,6 +58,11 @@ export function hoerprobe(song: Song): Promise<Buffer> {
     speicher.set(song.id, p);
     if (speicher.size > 12) speicher.delete(speicher.keys().next().value!);
   }
+  else {
+    // Wieder gefragt: kommt nach hinten, vorn fliegt raus
+    speicher.delete(song.id);
+    speicher.set(song.id, p);
+  }
   return p;
 }
 

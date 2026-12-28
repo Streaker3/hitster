@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import QRCode from 'qrcode';
 import { JAHRE, REGELN, RICHTUNGEN, SPRACHEN, type Auswahl, type Karte, type PauseGrund, type Richtung, type SpielerSicht, type Sprache, type Stand } from '../shared/typen';
 import { hartnaeckig, merke, useNetz } from './netz';
-import { KLAU, aufgedeckt, grundfarbe, leistenMasse, phasenZeit, vorDerAufloesung } from './bilanz';
-import { Brille, Chips, DauertLange, Klang, Passt, TippErgebnis, ausgang, farbig, huelle, nameVon, rangfolge } from './Teile';
-import { auf, br, mi, TINTE } from './malen';
+import { KLAU, aufgedeckt, grundton, istDunkel, leistenMasse, phasenZeit, vorDerAufloesung } from './bilanz';
+import { Brille, Chips, DauertLange, Klang, Passt, Songliste, Spielzeichen, TippErgebnis, ausgang, farbig, huelle, nameVon, rangfolge, spieleLied } from './Teile';
+import { PAPIER, TINTE, br, mi } from './malen';
 import { SIEG_MS, useEffekte } from './effekte';
 import { lobbyPegel, useLobbymusik } from './lobbymusik';
 import { useTon } from './ton';
@@ -13,6 +13,8 @@ import { starteWand, type Bild } from './wand';
 
 type Tu = (name: string, daten?: object) => Promise<boolean>;
 type Schluessel = { code: string; token: string };
+/** Wählbare Sekunden, in denen ein Song in den nächsten übergeht. 0: hart */
+const UEBERGAENGE = [0, 3, 6];
 /** Platz für zwei Zeilen Titel auf einer Karte */
 const TITEL_HOCH = 74;
 
@@ -47,15 +49,15 @@ export function Host() {
     const t = setTimeout(() => setFanfare(false), SIEG_MS);
     return () => clearTimeout(t);
   }, [phase]);
-  const [endeAus, setEndeAus] = useState(false);
-  useEffect(() => { if (phase !== 'ENDE') setEndeAus(false); }, [phase]);
+  const [uebergang, setUebergang] = useState(() => merke.lies<number>('hipster-uebergang') ?? 0);
+  const stelleUebergang = () => { const n = UEBERGAENGE[(UEBERGAENGE.indexOf(uebergang) + 1) % UEBERGAENGE.length]!; setUebergang(n); merke.setze('hipster-uebergang', n); };
   const jubelt = fanfare || siegtGerade;
-  const ton = useTon(raus ? null : stand, sende, verbunden, phase === 'ENDE' && (jubelt || endeAus));
+  const ton = useTon(raus ? null : stand, sende, verbunden, phase === 'ENDE' && (jubelt || !!stand?.liedAus), uebergang);
   useEffekte(raus ? null : stand, empfangen, ton);
   // Hat der Sieger nichts geholt oder lädt nichts, bleibt es bei der Lobbymusik
   const lieder = phase === 'ENDE' && !!stand?.audio && ton.pannen < 3;
   const lobbymusik = useLobbymusik(!!phase && !laeuft && !raus && !jubelt && !lieder, ton.laut);
-  const musik = lieder ? { ein: !endeAus, gesperrt: !ton.frei, stelleUm: () => setEndeAus(!endeAus) } : lobbymusik;
+  const musik = lieder ? { ein: !stand.liedAus, gesperrt: !ton.frei, stelleUm: () => void sende('host:ruhe', { an: !stand.liedAus }) } : lobbymusik;
 
   const tu: Tu = async (name, daten) => {
     const a = await sende(name, daten);
@@ -75,6 +77,10 @@ export function Host() {
     // Ohne erlaubten Ton darf die Uhr nicht weiterlaufen
     if (!pause && !ton.frei) void sende('host:pause', { an: true });
   }, [laeuft, pause, ton.frei, verbunden, raus, sende]);
+
+  // Vom Handy gestartet wird ohne Klick an diesem Bildschirm. Deshalb schon hier versuchen, ob der Browser Ton erlaubt.
+  const { versuche } = ton;
+  useEffect(() => { if (phase === 'LOBBY') void versuche(); }, [phase, versuche]);
 
   /* Leertaste: Pause oder Weiter, solange kein Knopf den Fokus hat */
   const taste = useRef<() => void>(() => {});
@@ -116,7 +122,7 @@ export function Host() {
     return () => clearTimeout(t);
   }, [phase, stand?.nr, stand?.restMs, pause]);
   const bild = useRef<Bild | null>(null);
-  bild.current = stand && { stand, empfangen, analyse: ton.analyse.current, laedt };
+  bild.current = stand && { stand, empfangen, analyse: ton.analyse.current, lauscher: ton.lauscher.current, laedt };
   const analyse = ton.analyse as RefObject<AnalyserNode | null>;
   const bereit = !!stand && !raus;
   useEffect(() => (bereit ? starteWand(leinwand.current!, () => bild.current && { ...bild.current, analyse: lobbyPegel() ?? analyse.current }) : undefined), [bereit, analyse]);
@@ -132,13 +138,14 @@ export function Host() {
   if (!stand) return <main className="mitte"><Brille dreht /><p>{verbunden ? 'Raum wird geöffnet …' : 'Verbinde …'}</p><DauertLange /></main>;
 
   return (
-    <div className="host" onPointerDownCapture={() => { if (phase === 'ENDE' && !ton.frei) ton.freischalten(); }}>
+    <div className="host" onPointerDownCapture={() => { if (!laeuft && !ton.frei) ton.freischalten(); }}>
       <canvas ref={leinwand} aria-hidden="true" />
       <main className="buehne" style={{ transform: `translate(-50%,-50%) scale(${mass})` }}>
         {phase === 'LOBBY' && <Lobby stand={stand} tu={tu} start={() => { ton.freischalten(); return tu('host:start'); }} />}
         {laeuft && <Runde key="runde" stand={stand} empfangen={empfangen} tu={tu} laut={ton.laut} setLaut={ton.setLaut} stumm={stand.stumm} />}
         {phase === 'ENDE' && <Ende stand={stand} tu={tu} />}
         {!laeuft && <Klang musik={musik} laut={ton.laut} setLaut={ton.setLaut} />}
+        {!laeuft && <button className="uebergang" onClick={stelleUebergang}>Übergang {uebergang ? `${uebergang} Sek.` : 'aus'}</button>}
         {(hinweis || !verbunden) && <p className="meldung" role="alert">{verbunden ? hinweis : 'Verbindung weg. Ich versuche es weiter …'}</p>}
       </main>
       {laeuft && (pause || !ton.frei) && <Pause code={stand.code} grund={pause ?? 'host'} weiter={() => { ton.freischalten(); void tu('host:pause', { an: false }); }} />}
@@ -322,7 +329,6 @@ function Runde({ stand, empfangen, tu, laut, setLaut, stumm }: { stand: Stand; e
   // Die Karte zählt erst, wenn sie beim Namen angekommen ist
   const unterwegs = geklaut && offen && schritt < 4;
   const spieler = a && !offen ? vorDerAufloesung(stand) : unterwegs ? stand.spieler.map((s) => (s.id === a.gewinner ? { ...s, karten: s.karten.filter((k) => k.id !== a.karte.id) } : s)) : stand.spieler;
-  const grund = grundfarbe(stand, offen) ?? '#f6e8c4';
   const ansage = a ? (offen ? `${a.karte.jahr}: ${a.karte.titel} von ${a.karte.interpret}. ${ausgang(stand).kopf} ${ausgang(stand).satz}` : '')
     : stand.phase === 'HOEREN' ? `${stand.uebersprungen ? `Das war ${stand.uebersprungen.titel} von ${stand.uebersprungen.interpret}, ${stand.uebersprungen.jahr}. ` : ''}${aktiv?.name ?? ''} ist dran. Hört hin!`
     : stand.phase === 'EINSPRUCH' ? `Einspruch gegen ${aktiv?.name ?? ''}?`
@@ -330,7 +336,7 @@ function Runde({ stand, empfangen, tu, laut, setLaut, stumm }: { stand: Stand; e
   const weg = !!aktiv && !aktiv.verbunden && (stand.phase === 'HOEREN' || stand.phase === 'PLATZIEREN');
 
   return (
-    <div className={`runde ${stand.phase.toLowerCase()} ${a && !offen ? 'spannung' : ''}`} style={{ '--vorn': auf(grund) } as CSSProperties}>
+    <div className={`runde ${stand.phase.toLowerCase()} ${a && !offen ? 'spannung' : ''}`} style={{ '--vorn': istDunkel(grundton(stand, offen)) ? PAPIER : TINTE } as CSSProperties}>
       <p className="nurlaut" role="status">{ansage}</p>
       <Schilder stand={stand} spieler={spieler} gewinner={offen ? a.gewinner : undefined} schluckt={geklaut && schritt === 4} />
 
@@ -407,13 +413,15 @@ function titelSchrift(titel: string, breite: number) {
 }
 
 /** h: Höhe der Platte. Jahr und Titel müssen zusammen hineinpassen. */
-function Kartenplatte({ k, w, x, h = 184, art = '' }: { k: Karte; w: number; x: number; h?: number; art?: string }) {
+function Kartenplatte({ k, w, x, h = 184, art = '', laeuft = false, spiele }: { k: Karte; w: number; x: number; h?: number; art?: string; laeuft?: boolean; /** Macht die Platte zum Knopf */ spiele?: () => void }) {
+  const El = spiele ? 'button' : 'div';
   const hoch = (h - TITEL_HOCH) / 1.05;
   return (
-    <div className={`platte-karte ${art}`} style={{ ...huelle(k.jahr), width: w, left: x, height: h }}>
+    <El className={`platte-karte ${art}`} style={{ ...huelle(k.jahr), width: w, left: x, height: h }} onClick={spiele} aria-label={spiele && `${k.titel} von ${k.interpret}, ${k.jahr}, ${laeuft ? 'anhalten' : 'abspielen'}`}>
+      {spiele && w >= 150 && <i className="rund"><Spielzeichen laeuft={laeuft} /></i>}
       {w < 150 ? <b className="zwei" style={{ fontSize: Math.min(104, w * 0.95, (h - 8) / 1.78) }}>{String(k.jahr).slice(0, 2)}<br />{String(k.jahr).slice(2)}</b> : <b style={{ fontSize: Math.min(w > 250 ? 122 : 104, w * 0.52, w >= 200 ? hoch : 999) }}>{k.jahr}</b>}
       {w >= 200 && <span style={{ height: TITEL_HOCH, fontSize: titelSchrift(k.titel, w - 24) }}><em>{k.titel}</em></span>}
-    </div>
+    </El>
   );
 }
 
@@ -482,14 +490,20 @@ function Ende({ stand, tu }: { stand: Stand; tu: Tu }) {
   const sieger = stand.spieler.filter((s) => stand.sieger.includes(s.id));
   const [sendet, setSendet] = useState(false);
   const text = `${sieger.map((s) => s.name).join(' & ')} ${sieger.length > 1 ? 'gewinnen' : 'gewinnt'}!`;
+  const songs = useRef<HTMLDialogElement>(null);
   const karten = [...(sieger[0]?.karten ?? [])];
   const m = leistenMasse(Math.max(1, karten.length), null);
   return (
     <div className="ende">
       <Schilder stand={stand} spieler={rangfolge(stand)} />
       <h1 className="nurlaut">{text}</h1>
-      <section className="leiste" aria-label="Gewinnerkarten">{karten.map((k, i) => <Kartenplatte key={k.id} k={k} w={m.w} x={m.karte(i)} h={166} art={k.id === stand.siegerlied ? 'laeuft' : ''} />)}</section>
+      <section className="leiste" aria-label="Gewinnerkarten">{karten.map((k, i) => <Kartenplatte key={k.id} k={k} w={m.w} x={m.karte(i)} h={166} art={k.id === stand.siegerlied ? 'laeuft' : ''} laeuft={k.id === stand.siegerlied && !stand.liedAus} spiele={() => spieleLied(stand, tu, 'host', k.id, false)} />)}</section>
       <button className="taste nochmal" disabled={sendet} onClick={async () => { setSendet(true); await tu('host:nochmal'); setSendet(false); }}>Noch eine Runde</button>
+      {!!stand.verlauf.length && <button className="alle" onClick={() => songs.current!.showModal()}>Alle Songs</button>}
+      <dialog ref={songs} className="glas songs" aria-label="Alle Songs" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
+        <header><h2>Alle Songs</h2><button className="taste grau" onClick={() => songs.current!.close()}>Schließen</button></header>
+        <Songliste stand={stand} tu={tu} wer="host" />
+      </dialog>
     </div>
   );
 }

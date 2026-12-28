@@ -1,6 +1,6 @@
 import type { SpielerSicht, Stand } from '../shared/typen';
 import { REGELN } from '../shared/typen';
-import { GUT, SCHLECHT, TINTE } from './malen';
+import { GUT, LILA, PAPIER, SCHLECHT, SENF, TINTE, fm, hell } from './malen';
 
 /** Millisekunden seit Beginn der laufenden Phase, auch nach dem Neuladen richtig */
 export const phasenZeit = (stand: Stand, empfangen: number) =>
@@ -12,13 +12,22 @@ export const EINSCHLAG = [1.42, 1.82] as const;
 /** Geschnappte Karte: Sekunden nach dem Urteil, zu denen sie losfliegt und beim Namen ankommt */
 export const KLAU = { ab: 1.1, an: 2 } as const;
 
-/** Farbe des Hintergrunds: wer dran ist, danach Grün, Rot oder die Farbe dessen, der sich die Karte schnappt. null: Papier */
-export function grundfarbe(stand: Stand, offen: boolean): string | null {
-  const von = (id: string | null) => stand.spieler.find((s) => s.id === id)?.farbe ?? null;
+/** Hintergrund des großen Bildschirms: Grund und Strahlen */
+type Grund = [string, string];
+/** Eine Spielerfarbe, blass aufs Papier gedruckt */
+export const pastell = (f: string): Grund => [fm(f, PAPIER, 0.42), fm(f, PAPIER, 0.6)];
+/** Papier mit einem Hauch der Farbe dessen, der dran ist. Nur das Urteil ist kräftig: Grün oder Rot. */
+export function grundton(stand: Stand, offen: boolean): Grund {
+  const von = (id: string | null) => stand.spieler.find((s) => s.id === id)?.farbe ?? SENF;
+  if (stand.phase === 'ENDE') return [SENF, fm(SENF, PAPIER, 0.4)];
   const a = stand.phase === 'AUFLOESUNG' ? stand.aufloesung : null;
-  if (!a) return stand.phase === 'LOBBY' || stand.phase === 'ENDE' ? null : von(stand.aktiv);
-  return !offen ? TINTE : a.richtig ? GUT : a.gewinner ? von(a.gewinner) : SCHLECHT;
+  if (!a) return [PAPIER, fm(PAPIER, von(stand.aktiv), 0.24)];
+  if (!offen) return [TINTE, fm(TINTE, LILA, 0.22)];
+  if (!a.richtig && a.gewinner) return pastell(von(a.gewinner));
+  const f = a.richtig ? GUT : SCHLECHT;
+  return [fm(f, TINTE, 0.12), f];
 }
+export const istDunkel = (g: Grund) => hell(g[0]) < 0.45;
 
 /** Ist das Ergebnis der Auflösung schon gezeigt? Vorher darf nirgends ein neuer Stand zu sehen sein. */
 export const aufgedeckt = (stand: Stand, empfangen: number) => stand.phase !== 'AUFLOESUNG' || phasenZeit(stand, empfangen) >= REGELN.spannungMs;

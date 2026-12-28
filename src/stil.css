@@ -1,4 +1,4 @@
-/* Bildsprache der Gameshow: LED-Wand, plastische Schrift, dunkles Glas, Neon. Handys: schwarzer Klavierlack. */
+/* Bildsprache: Siebdruck-Plakat der 70er, flache Druckfarben auf Papier */
 /* Ersatz, wo „DIN Condensed“ fehlt (Android, Windows): auf dessen Maße gebracht */
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2") format("woff2"); size-adjust: 92%; ascent-override: 78%; descent-override: 31%; line-gap-override: 0%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-700-normal.woff2") format("woff2"); size-adjust: 92%; ascent-override: 78%; descent-override: 31%; line-gap-override: 0%; unicode-range: U+0100-024F, U+1E00-1EFF; }
@@ -101,10 +101,10 @@ i { font-style: normal; }
 .platte-karte.golden { background: var(--papier); color: var(--tinte); }
 .platte-karte.gut { background: var(--papier); color: var(--gut); }
 .platte-karte.schlecht { background: var(--papier); color: var(--schlecht); rotate: -4deg; }
-/* Auf bunten Hintergründen heben sich Hüllen, Schilder und Fahnen so ab */
+/* Auf Grün und Rot heben sich Hüllen, Schilder und Fahnen so ab */
 .runde :is(.platte-karte, .schild, .fahne) { box-shadow: 0 0 0 4px var(--papier); }
 .runde .platte-karte.gelegt { box-shadow: none; }
-.runde .taste:not(:disabled) { background: var(--papier); color: var(--tinte); }
+.runde.aufloesung .taste:not(:disabled) { background: var(--papier); color: var(--tinte); }
 .platte-karte.fort { background: none; color: transparent; box-shadow: none; outline: 5px dashed var(--vorn, var(--tinte)); opacity: .55; animation: none; }
 .flugkarte { height: 184px; z-index: 5; pointer-events: none; }
 .flugkarte .platte-karte { top: 0; left: 0 !important; position: absolute; outline: 7px solid var(--tinte); }
@@ -272,7 +272,8 @@ input::placeholder { opacity: 1; color: #857458; }
 .beitreten form { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: calc(12 * var(--e)); text-align: center; }
 .beitreten input { font-size: calc(46 * var(--e)); text-align: center; }
 .beschriftung { text-align: center; }
-.farben { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(9 * var(--e)); width: 100%; }
+/* Der Rand gibt der Umrandung Platz, die rollende Seite schnitte sie sonst ab */
+.farben { padding: 5px; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(9 * var(--e)); width: 100%; }
 .farben button { padding: calc(12 * var(--e)) calc(6 * var(--e)); border-radius: 3px; background: var(--papier2); }
 .farben .brille { width: 100%; }
 .farben button.an { outline: 4px solid var(--tinte); background: #fffaf0; }
@@ -362,28 +363,8 @@ input::placeholder { opacity: 1; color: #857458; }
 .ende :is(.schild, .platte-karte) { box-shadow: 0 0 0 4px var(--tinte); }
 .rechts .tippergebnis .ok b { color: #8fcf7a; } .rechts .tippergebnis .nix b { color: #ff8a63; }
 .spannung .leiste > :is(.frueher, .spaeter) { opacity: 0; }
-/* Im Spiel hat der Hintergrund die Farbe dessen, der dran ist (--g), nach dem Aufdecken Grün oder Rot. --h ist die Schrift darauf. */
-.spiel { display: contents; --h: var(--ga); }
-.grund { position: absolute; inset: 0; z-index: -1; background-color: var(--g); transition: background-color .5s; }
-.spiel .hinsehen { --gestell: #f6e8c4; }
-.grund.strahlt { background-image: repeating-conic-gradient(from 5deg at 50% 30%, #211a261f 0 11.25deg, #0000 0 22.5deg); }
-.spiel > .kopfzeile { box-shadow: 0 calc(3 * var(--e)) 0 var(--tinte); }
-.spiel > main { color: var(--h); }
-.spiel .taste:not(.grau) { background: var(--papier); color: var(--tinte); }
-.spiel .taste:disabled { background: color-mix(in srgb, var(--papier) 45%, var(--g)); color: color-mix(in srgb, var(--tinte) 72%, var(--g)); }
-.spiel .streifen { box-shadow: 0 0 0 calc(1.5 * var(--e)) var(--papier); }
-.spiel .luecke button::before, .spiel .luecke button::after { background: var(--h); opacity: .45; }
-.spiel .luecke button:active, .spiel .zieht .luecke.drueber button { color: var(--tinte); }
-.spiel .zieht .luecke.drueber { background: var(--papier); }
-.spiel .luecke .fahne { outline: calc(2 * var(--e)) solid var(--papier); }
-.spiel .sockel { box-shadow: 0 0 0 calc(3 * var(--e)) var(--papier); }
-.spiel .ergebnis h1.led { background: var(--tinte); }
-.spiel .led.jahr { box-shadow: 0 0 0 calc(4 * var(--e)) var(--papier); }
-.spiel .ergebnis .tippergebnis { background: var(--tinte); color: var(--papier); border-radius: 3px; padding: .5em .8em .3em; }
-.spiel .ergebnis .tippergebnis strong { color: var(--senf); }
-.spiel .ergebnis .tippergebnis .ok b { color: #8fcf7a; } .spiel .ergebnis .tippergebnis .nix b { color: #ff8a63; }
 /* Seiten ohne Spielfeld bekommen die Strahlen vom Plakat */
-.handy:has(.beitreten, .wartet, .mitte), .mitte { background: repeating-conic-gradient(from 5deg at 50% 30%, var(--papier) 0 11.25deg, color-mix(in srgb, var(--f) 24%, var(--papier)) 0 22.5deg); }
+.handy:has(.beitreten, .wartet, .hinsehen, .ergebnis, .songs, .mitte), .mitte { background: repeating-conic-gradient(from 5deg at 50% 30%, var(--papier) 0 11.25deg, color-mix(in srgb, var(--f) 24%, var(--papier)) 0 22.5deg); }
 .handy .mitte { background: none; }
 .farben button:disabled { opacity: .3; }
 .platte-karte.zu { background: var(--tinte); }
@@ -449,3 +430,41 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-event
 @media (min-width: 560px) and (max-height: 450px) { .led.kopfzeile { --rand: max(22px, env(safe-area-inset-left)); margin-inline: calc(-1 * var(--rand)); padding-inline: var(--rand); } }
 /* Niedriger Schirm: .handy hat dort 10px Rand statt des üblichen */
 @media (max-height: 450px) { .led.kopfzeile { margin-top: -10px; padding-top: calc(var(--kopf) + 3 * var(--e)); } }
+
+/* Lobby am Handy: Name ändern, Spiel starten */
+.klein { display: inline-flex; align-items: center; gap: .4em; line-height: 1; padding: .45em .8em .3em; font-size: calc(21 * var(--e)); border-radius: 3px; background: var(--papier2); }
+.klein svg { width: .9em; height: .9em; margin-top: -.2em; fill: currentColor; }
+.umbenennen { width: 100%; display: flex; gap: calc(8 * var(--e)); }
+.umbenennen input { flex: 1; min-width: 0; outline-offset: -.2em; text-align: center; font-size: calc(36 * var(--e)); }
+.sicher { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: calc(8 * var(--e)); }
+.sicher p { grid-column: 1 / 3; }
+/* Songs zum Nachhören */
+.spielzeichen { display: block; width: 58%; height: 58%; fill: currentColor; }
+.rund { display: grid; place-items: center; border-radius: 50%; background: var(--tinte); color: var(--papier); }
+.platte-karte .rund { position: absolute; top: 7px; right: 7px; width: 38px; height: 38px; }
+.ende button.platte-karte { padding: 0; line-height: 1; }
+.ende button.platte-karte:hover { transform: translateY(-10px); }
+.ende .platte-karte.laeuft, .ende button.platte-karte.laeuft:hover { transform: translateY(-22px); }
+.songliste { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: .2em; }
+.songliste button { width: 100%; display: grid; grid-template-columns: 1.5em 2.7em 1fr 2.1em 1.9em; align-items: center; gap: .5em; min-height: 2.5em; outline-offset: -.2em; padding: 0 .4em 0 0; text-align: left; line-height: 1; border-radius: 3px; background: var(--papier2); }
+.songliste .nr { text-align: right; padding-top: .15em; opacity: .7; }
+.songliste b { align-self: stretch; display: grid; place-items: center; font-size: 1.35em; margin-right: -.6em; padding-top: .12em; background: var(--d); color: var(--da); }
+.songliste .text { min-width: 0; padding: .1em 0 .1em .5em; }
+.songliste :is(i, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.1; padding-top: .15em; }
+.songliste button .text i { white-space: normal; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.songliste small { font-size: .8em; opacity: .8; }
+.handy .songliste button { grid-template-columns: 1.1em 2.4em 1fr 1.6em 1.8em; gap: .35em; }
+.handy .songliste b { font-size: 1.2em; margin-right: -.3em; }
+.handy .songliste .text i { font-size: .9em; }
+.songliste .rund { width: 1.8em; height: 1.8em; }
+.songliste .laeuft button { background: var(--tinte); color: var(--papier); --gestell: #f6e8c4; }
+.songliste .laeuft .rund { background: var(--papier); color: var(--tinte); }
+.ende > dialog.songs { position: fixed; inset: 0; width: calc(var(--s) * 1240px); height: fit-content; max-height: calc(var(--s) * 960px); font-size: calc(var(--s) * 40px); padding: .7em .8em; }
+dialog.songs[open] { display: flex; flex-direction: column; gap: .5em; }
+.songs header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .5em; }
+.songs h2 { font-size: 2em; line-height: 1; padding-top: .1em; text-shadow: var(--fehldruck); }
+.handy .songs header .taste { font-size: calc(26 * var(--e)); }
+.handy .songs header p { flex: 1; text-align: center; font-size: calc(19 * var(--e)); line-height: 1.05; }
+.alle, .uebergang { right: 40px; bottom: 24px; line-height: 1.1; border-radius: 3px; color: var(--papier); background: var(--tinte); border: 3px solid #f6e8c470; padding: 6px 21px 0; font-size: 42px; }
+:is(.alle, .uebergang):hover { background: var(--lila); }
+.ende ~ .uebergang { right: 270px; }

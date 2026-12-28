@@ -88,8 +88,12 @@ export class Spiel {
   private aufloesung: Aufloesung | null = null;
   private sieger: string[] = [];
   private gespielt = new Set<string>();
-  /** Am Ende laufen die Songs, die der Sieger geholt hat */
-  private siegerlieder: Song[] = [];
+  /** Alle Songs dieser Runde, die wirklich zu hören waren */
+  private verlauf: Song[] = [];
+  /** Was am Ende nacheinander läuft: erst die Songs, die der Sieger geholt hat, auf Wunsch der ganze Verlauf */
+  private reihe: Song[] = [];
+  /** Am Ende die Musik angehalten */
+  private liedAus = false;
   private tonFehler = 0;
   /** Fehlversuche je Song. Nach dem zweiten kommt er in dieser Runde nicht mehr. */
   private readonly kaputt = new Map<string, number>();
@@ -232,6 +236,15 @@ export class Spiel {
     this.geaendert();
   }
 
+  benenne(id: string, roh: string) {
+    if (this.phase !== 'LOBBY') nein('Der Name geht nur vor dem Spiel zu ändern.');
+    const s = this.finde(id), name = Spiel.name(roh);
+    if (!name) nein('Gib einen Namen ein.');
+    if (this.spieler.some((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) nein('Den Namen gibt es schon. Nimm einen anderen.');
+    s.name = name;
+    this.geaendert();
+  }
+
   setzeFarbe(id: string, farbe: string) {
     if (this.phase !== 'LOBBY') nein('Die Farbe geht nur vor dem Spiel zu ändern.');
     const s = this.finde(id);
@@ -294,6 +307,7 @@ export class Spiel {
     this.sieger = [];
     this.pause = null;
     this.kaputt.clear();
+    this.verlauf = [];
     for (const s of this.spieler) {
       const start = this.stapel.pop()!;
       this.gespielt.add(start.id);
@@ -335,6 +349,7 @@ export class Spiel {
   tonLaeuft(audio: string) {
     if (audio !== this.audio || this.phase !== 'HOEREN' || this.hoert) return;
     this.hoert = true;
+    if (!this.verlauf.includes(this.song!)) this.verlauf.push(this.song!);
     this.tonFehler = 0;
     this.stelle(REGELN.hoerenMs, () => {
       this.phase = 'PLATZIEREN';
@@ -348,6 +363,7 @@ export class Spiel {
     if (audio !== this.audio || this.phase !== 'HOEREN' || this.pause) return;
     // Ohne Netz soll kein Song verbraucht werden: Er wandert nur nach unten im Stapel
     this.gespielt.delete(this.song!.id);
+    this.verlauf = this.verlauf.filter((s) => s !== this.song);
     const mal = (this.kaputt.get(this.song!.id) ?? 0) + 1;
     this.kaputt.set(this.song!.id, mal);
     if (mal < 2) this.stapel.unshift(this.song!);
@@ -522,24 +538,52 @@ export class Spiel {
 
   /** Legt die Songs der Sieger auf, von vorn. Hat niemand etwas geholt, bleibt es bei der Lobbymusik. */
   private legeSiegerlieder() {
+    this.reihe = this.siegerlieder();
+    this.liedAus = false;
+    this.legeAuf(this.reihe[0]);
+  }
+  private siegerlieder(): Song[] {
     const ids = this.spieler.filter((s) => this.sieger.includes(s.id)).flatMap((s) => s.geholt);
-    this.siegerlieder = ids.flatMap((id) => this.songs.find((s) => s.id === id) ?? []);
-    this.song = this.siegerlieder[0] ?? null;
+    return ids.flatMap((id) => this.songs.find((s) => s.id === id) ?? []);
+  }
+  private legeAuf(song: Song | undefined) {
+    this.song = song ?? null;
     this.audio = this.song && zufallsHex(12);
+  }
+
+  /** Jemand sucht sich am Ende einen Song aus: aus der Liste aller Songs oder von den Karten der Sieger. Danach geht es dort weiter. */
+  spieleLied(id: string, ausVerlauf: boolean) {
+    if (this.phase !== 'ENDE') nein('Songs aussuchen geht erst am Ende.');
+    const reihe = ausVerlauf ? this.verlauf : this.siegerlieder();
+    // Die Startkarte hat niemand geholt, anhören darf man sie trotzdem
+    const karte = !ausVerlauf && this.spieler.some((s) => this.sieger.includes(s.id) && s.karten.some((k) => k.id === id));
+    const song = reihe.find((s) => s.id === id) ?? (karte ? this.songs.find((s) => s.id === id) : undefined) ?? nein('Diesen Song gibt es hier nicht.');
+    this.reihe = reihe;
+    this.liedAus = this.stumm = false;
+    this.legeAuf(song);
+    this.geaendert();
+  }
+
+  /** Musik am Ende anhalten und weiterlaufen lassen */
+  setzeLiedAus(an: boolean) {
+    if (this.phase !== 'ENDE' || !this.song || an === this.liedAus) return;
+    this.liedAus = an;
+    // Wer auf Play drückt, will etwas hören
+    if (!an) this.stumm = false;
+    this.geaendert();
   }
 
   /** Das Lied zu diesem Schlüssel ist zu Ende */
   naechstesSiegerlied(audio: string) {
     if (this.phase !== 'ENDE' || !this.audio || audio !== this.audio) return;
-    this.song = this.naechster!;
-    this.audio = zufallsHex(12);
+    this.legeAuf(this.naechster);
     this.geaendert();
   }
 
   /** Was nach dem laufenden Song kommt, zum Vorladen */
   get naechster(): Song | undefined {
     if (this.phase !== 'ENDE') return this.stapel.at(-1);
-    const l = this.siegerlieder;
+    const l = this.reihe;
     return l[(l.indexOf(this.song!) + 1) % Math.max(1, l.length)];
   }
 
@@ -586,7 +630,7 @@ export class Spiel {
       stumm: this.stumm, pause: this.pause, luecke: this.luecke, text: this.text,
       code: this.code, hostToken: this.hostToken, phase: this.phase, nr: this.nr, auswahl: this.auswahl, chipLeicht: this.chipLeicht, einspruchSek: this.einspruchSek, ziel: this.ziel,
       spieler: this.spieler, aktiv: this.aktiv, song: this.song?.id ?? null, stapel: this.stapel.map((s) => s.id),
-      gespielt: [...this.gespielt], sieger: this.sieger, einsprueche: this.phase === 'EINSPRUCH' ? this.einsprueche.map((e) => e.spieler) : [],
+      gespielt: [...this.gespielt], verlauf: this.verlauf.map((s) => s.id), sieger: this.sieger, einsprueche: this.phase === 'EINSPRUCH' ? this.einsprueche.map((e) => e.spieler) : [],
     };
   }
 
@@ -594,7 +638,7 @@ export class Spiel {
     const sp = new Spiel(d.code, songs, geaendert);
     const nach = new Map(songs.map((s) => [s.id, s]));
     sp.hostToken = d.hostToken;
-    // Ältere Sicherungen kennen beides noch nicht
+    // Ältere Sicherungen kennen manches noch nicht
     sp.auswahl = d.auswahl ?? ALLES;
     sp.anzahl = waehleSongs(songs, sp.auswahl).length;
     sp.chipLeicht = d.chipLeicht ?? false;
@@ -605,6 +649,7 @@ export class Spiel {
     sp.spieler = d.spieler.map((s) => ({ ...s, geholt: s.geholt ?? [], verbunden: false }));
     sp.stapel = d.stapel.flatMap((id) => nach.get(id) ?? []);
     sp.gespielt = new Set(d.gespielt);
+    sp.verlauf = (d.verlauf ?? []).flatMap((id) => nach.get(id) ?? []);
     sp.sieger = d.sieger;
     sp.phase = d.phase;
     sp.aktiv = d.aktiv;
@@ -655,6 +700,8 @@ export class Spiel {
       aufloesung: this.aufloesung,
       sieger: this.phase === 'ENDE' ? this.sieger : [],
       siegerlied: this.phase === 'ENDE' ? (this.song?.id ?? null) : null,
+      liedAus: this.liedAus,
+      verlauf: this.phase === 'ENDE' ? this.verlauf.map(({ id, titel, interpret, jahr }) => ({ id, titel, interpret, jahr })) : [],
       uebrig: this.stapel.length,
     };
     if ('host' in fuer) stand.audio = this.audio;

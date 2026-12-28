@@ -64,6 +64,11 @@ function hoerprobe(song: Song): Promise<string> {
       alt.then((u) => URL.revokeObjectURL(u), () => {});
     }
   }
+  else {
+    // Wieder gefragt: kommt nach hinten, vorn fliegt raus
+    speicher.delete(song.id);
+    speicher.set(song.id, p);
+  }
   return p;
 }
 
