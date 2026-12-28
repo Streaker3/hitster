@@ -71,7 +71,7 @@ i { font-style: normal; }
 .stempel { pointer-events: none; position: absolute; left: 50%; top: 104px; transform: translateX(-50%) rotate(-7deg); white-space: nowrap; font-size: 40px; line-height: 1; padding: 8px 14px 3px; color: var(--papier); background: var(--schlecht); border: 3px solid var(--papier); border-radius: 3px; }
 .ansage { left: 0; right: 0; top: 634px; height: 80px; display: grid; place-items: center; font-size: 78px; line-height: 1; }
 @keyframes wucht { from { transform: scale(1.7); opacity: 0; } }
-.rechts { right: 40px; top: 178px; width: 432px; height: 400px; display: flex; flex-direction: column; justify-content: center; gap: 26px; animation: vonrechts .45s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.rechts { right: 40px; top: 208px; width: 432px; height: 400px; display: flex; flex-direction: column; justify-content: center; gap: 26px; animation: vonrechts .45s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 @keyframes vonrechts { from { transform: translateX(520px); } }
 .rechts .taste, .nochmal { font-size: 72px; }
 .tippergebnis em { font-style: normal; color: inherit; opacity: .75; }
@@ -141,7 +141,10 @@ dialog { border: 0; margin: auto; color: var(--tinte); }
 .pause .taste { margin: auto; font-size: 1.2em; }
 dialog::backdrop { background: #211a26c4; }
 /* Lobby */
-.beitritt { left: 50px; top: 100px; width: 430px; text-align: center; }
+.zurueck { left: 40px; top: 26px; width: 104px; height: 68px; color: var(--tinte); transition: transform .2s; }
+.zurueck svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.zurueck:hover { transform: translateX(-8px); }
+.beitritt { left: 50px; top: 124px; width: 430px; text-align: center; }
 .beitritt h2 { font-size: 84px; line-height: 1; margin-bottom: 14px; text-shadow: var(--fehldruck); }
 .qr { width: 350px; height: 350px; margin: 0 auto 18px; overflow: hidden; border-radius: 4px; background: var(--papier); outline: 8px solid var(--tinte); }
 .qr svg { display: block; width: 100%; height: 100%; }
@@ -404,13 +407,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-event
 .start .zwei .reihe .taste { font-size: max(19px, 3.9vh); padding-inline: 0; }
 .start .zwei input { font-size: max(22px, 4.6vh); padding: .18em 0 .04em; min-width: 0; }
 .start > .klang { position: absolute; right: 22px; top: 18px; font-size: 22px; }
-.plakat { transition: transform .75s cubic-bezier(.75, 0, .95, .45); }
-.start:not(.taste)::after { content: ""; position: absolute; inset: 0; background: var(--tinte); opacity: 0; pointer-events: none; }
-.start.weg::after { opacity: 1; transition: opacity .16s .58s; }
-.start.weg .platte { animation-duration: .7s; }
 .flug { position: fixed; inset: 0; z-index: 80; width: 100%; height: 100%; }
 .start > :is(header, .zwei, .klang) { transition: opacity .2s, transform .4s ease-in; }
-.start.weg .plakat { transform: scale(170); }
 .start.weg > :is(header, .zwei, .klang) { opacity: 0; transform: translateY(40px); pointer-events: none; }
 /* Handy quer: Tafeln nebeneinander unter dem Schriftzug */
 @media (max-height: 520px) and (min-aspect-ratio: 5/4) {
@@ -432,8 +430,15 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-event
 @media (max-height: 450px) { .led.kopfzeile { margin-top: -10px; padding-top: calc(var(--kopf) + 3 * var(--e)); } }
 
 /* Lobby am Handy: Name ändern, Spiel starten */
-.klein { display: inline-flex; align-items: center; gap: .4em; line-height: 1; padding: .45em .8em .3em; font-size: calc(21 * var(--e)); border-radius: 3px; background: var(--papier2); }
-.klein svg { width: .9em; height: .9em; margin-top: -.2em; fill: currentColor; }
+/* Der Bleistift liegt auf der oberen rechten Ecke der Begrüßung */
+.begruessung { position: relative; width: 100%; flex: none; }
+.begruessung button { position: absolute; right: calc(-8 * var(--e)); top: calc(-27 * var(--e)); width: calc(50 * var(--e)); height: calc(50 * var(--e)); padding: calc(6 * var(--e)); }
+.begruessung svg { display: block; width: 100%; height: 100%; overflow: visible; stroke: var(--tinte); stroke-width: 1.8; stroke-linejoin: round; }
+.begruessung .rand { fill: none; stroke: var(--papier); stroke-width: 6; }
+.begruessung .holz { fill: var(--papier); }
+.begruessung .lack { fill: var(--senf); }
+.begruessung .gummi { fill: var(--orange); }
+.begruessung .mine { fill: var(--tinte); }
 .umbenennen { width: 100%; display: flex; gap: calc(8 * var(--e)); }
 .umbenennen input { flex: 1; min-width: 0; outline-offset: -.2em; text-align: center; font-size: calc(36 * var(--e)); }
 .sicher { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: calc(8 * var(--e)); }

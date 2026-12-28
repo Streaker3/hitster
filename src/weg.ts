@@ -4,10 +4,24 @@ export const OHNE_SERVER = import.meta.env.MODE === 'web';
 
 // Die Tests laufen ohne Browser
 const hier = typeof location === 'undefined' ? new URL('http://localhost/') : location;
-const gewuenscht = OHNE_SERVER ? hier.hash.slice(1) : (/^\/r\/([a-z]*)\/?$/i.exec(hier.pathname)?.[1] ?? '');
-export const istHost = OHNE_SERVER ? gewuenscht === 'host' : /^\/host\/?$/.test(hier.pathname);
+const lies = () => {
+  const gewuenscht = OHNE_SERVER ? hier.hash.slice(1) : (/^\/r\/([a-z]*)\/?$/i.exec(hier.pathname)?.[1] ?? '');
+  istHost = OHNE_SERVER ? gewuenscht === 'host' : /^\/host\/?$/.test(hier.pathname);
+  raum = istHost ? undefined : gewuenscht.replace(/[^a-z]/gi, '').toUpperCase() || undefined;
+};
+export let istHost = false;
 /** Was als Raumcode in der Adresse steht, auch wenn es keiner ist */
-export const raum = istHost ? undefined : gewuenscht.replace(/[^a-z]/gi, '').toUpperCase() || undefined;
+export let raum: string | undefined;
+lies();
+
+let zeige = () => {};
+export const beiWechsel = (f: () => void) => { zeige = f; };
+/** Auf eine andere Seite, ohne neu zu laden */
+export function wechsle(ziel: string) {
+  history.pushState(null, '', ziel);
+  lies();
+  zeige();
+}
 
 export const START = OHNE_SERVER ? './' : '/';
 export const HOST = OHNE_SERVER ? '#host' : '/host';

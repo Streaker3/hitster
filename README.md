@@ -8,7 +8,7 @@ Doppelklick auf `Hitster starten.command`. Der Browser öffnet http://localhost:
 
 Im Terminal geht es auch mit `npm install`, `npm run build`, `npm start`. Anderer Port: `PORT=5000 npm start`.
 
-Starten geht am großen Bildschirm oder von jedem Handy aus, dort mit Rückfrage. Den eigenen Namen kann man bis dahin auf dem Handy ändern.
+Starten geht am großen Bildschirm oder von jedem Handy aus, dort mit Rückfrage. Den eigenen Namen kann man bis dahin auf dem Handy ändern (Bleistift an der Begrüßung). Der Pfeil oben links führt aus der Lobby zurück zum Start, der Raum bleibt dabei offen.
 
 Leertaste am großen Bildschirm: Pause, bei der Auflösung Weiter. Pause und Ton aus gibt es auch auf jedem Handy, oben rechts. Schließt jemand das Fenster oder startet der Server neu, geht das Spiel an derselben Stelle weiter (`.raeume.json`, 12 Stunden gültig).
 

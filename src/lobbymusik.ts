@@ -28,7 +28,7 @@ export const lobbyPegel = () => (soll && quelle ? analyse : null);
 const stelle = () => (begonnen && ctx ? ctx.currentTime - begonnen : 0);
 const imStueck = (t: number) => (t < BIS ? t : VON + ((t - VON) % (BIS - VON)));
 
-/* Von der Startseite in die Lobby lädt die Seite neu: An derselben Stelle weiterspielen */
+/* Lädt die Seite neu, etwa aus der Lobby zurück zum Start: An derselben Stelle weiterspielen */
 const MERKER = 'hipster-musikstelle';
 function mitgebracht() {
   try {
@@ -99,7 +99,8 @@ function setze(an: boolean, wieLaut: number) {
   hoerer.forEach((f) => f());
 }
 
-export function useLobbymusik(an: boolean, wieLaut = 0.9) {
+/** `an` undefined: Noch ist nicht klar, ob sie passt. Dann läuft weiter, was die Startseite angefangen hat. */
+export function useLobbymusik(an: boolean | undefined, wieLaut = 0.9) {
   const [ein, setEin] = useState(() => merke.lies<boolean>('hipster-musik') !== false);
   const [zu, setZu] = useState(false);
   useEffect(() => {
@@ -107,7 +108,6 @@ export function useLobbymusik(an: boolean, wieLaut = 0.9) {
     hoerer.add(f);
     return () => void hoerer.delete(f);
   }, []);
-  useEffect(() => setze(an && ein, wieLaut), [an, ein, wieLaut]);
-  useEffect(() => () => setze(false, 0), []);
+  useEffect(() => { if (an !== undefined) setze(an && ein, wieLaut); }, [an, ein, wieLaut]);
   return { ein, gesperrt: zu, stelleUm: () => { merke.setze('hipster-musik', !ein); setEin(!ein); } };
 }

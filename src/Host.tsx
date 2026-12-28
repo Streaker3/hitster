@@ -8,7 +8,7 @@ import { PAPIER, TINTE, br, mi } from './malen';
 import { SIEG_MS, useEffekte } from './effekte';
 import { lobbyPegel, useLobbymusik } from './lobbymusik';
 import { useTon } from './ton';
-import { BASIS, OHNE_SERVER, raumPfad } from './weg';
+import { BASIS, OHNE_SERVER, START, raumPfad } from './weg';
 import { starteWand, type Bild } from './wand';
 
 type Tu = (name: string, daten?: object) => Promise<boolean>;
@@ -55,7 +55,7 @@ export function Host() {
   useEffekte(raus ? null : stand, empfangen, ton);
   // Hat der Sieger nichts geholt oder lädt nichts, bleibt es bei der Lobbymusik
   const lieder = phase === 'ENDE' && !!stand?.audio && ton.pannen < 3;
-  const lobbymusik = useLobbymusik(!!phase && !laeuft && !raus && !jubelt && !lieder, ton.laut);
+  const lobbymusik = useLobbymusik(raus ? false : phase && !laeuft && !jubelt && !lieder, ton.laut);
   const musik = lieder ? { ein: !stand.liedAus, gesperrt: !ton.frei, stelleUm: () => void sende('host:ruhe', { an: !stand.liedAus }) } : lobbymusik;
 
   const tu: Tu = async (name, daten) => {
@@ -264,6 +264,7 @@ function Lobby({ stand, tu, start }: { stand: Stand; tu: Tu; start: () => Promis
   return (
     <>
       <h1 className="nurlaut">Hitster, Raum <span className="raumcode">{stand.code}</span></h1>
+      <a className="zurueck" href={START} aria-label="Zurück zum Start"><svg viewBox="0 0 104 68" aria-hidden="true"><path d="M2 35L43 2L46 22L101 19L103 47L47 45L45 66Z" /></svg></a>
       <section className="beitritt">
         <h2>Handy raus!</h2>
         {adresse ? <QR adresse={adresse} /> : <p className="qr leer">{basis === null ? 'Kein WLAN gefunden. Verbinde diesen Computer mit dem WLAN der Handys.' : ''}</p>}

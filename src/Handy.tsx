@@ -177,15 +177,25 @@ function Spielen({ stand, empfangen, verbunden, tu, sende }: { stand: Stand; emp
 }
 
 /** Überschrift in der Lobby. Der Name lässt sich hier noch ändern. */
+const Bleistift = () => (
+  <svg viewBox="0 0 34 34" aria-hidden="true">
+    <path className="rand" d="M4 30L7 19L22 4L30 12L15 27Z" />
+    <path className="holz" d="M4 30L7 19L15 27Z" />
+    <path className="lack" d="M7 19L18 8L26 16L15 27Z" />
+    <path className="gummi" d="M18 8L22 4L30 12L26 16Z" />
+    <path className="mine" d="M4 30L5 26L8 29Z" />
+  </svg>
+);
+
 function Begruessung({ name, tu }: { name: string; tu: Tu }) {
   const [neu, setNeu] = useState<string | null>(null);
   const [sendet, setSendet] = useState(false);
   if (neu === null)
     return (
-      <>
-        <h1 className="led">Du bist drin, {name}!</h1>
-        <button className="klein" onClick={() => setNeu(name)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.200-5.500L16 3.700a2 2 0 0 1 2.800 0l1.500 1.500a2 2 0 0 1 0 2.800L8.500 19.800z" /></svg>Name ändern</button>
-      </>
+      <div className="begruessung">
+        <h1 className="led" aria-label={`Du bist drin, ${name}!`}><Passt text={`Du bist drin, ${name}!`} h={0.8} w={6.1} einheit="em" /></h1>
+        <button aria-label="Name ändern" onClick={() => setNeu(name)}><Bleistift /></button>
+      </div>
     );
   return (
     <form className="umbenennen" onSubmit={async (e) => {

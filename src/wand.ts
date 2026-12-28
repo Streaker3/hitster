@@ -1,6 +1,6 @@
 import type { Stand } from '../shared/typen';
 import { REGELN } from '../shared/typen';
-import { EINSCHLAG, aufgedeckt, grundton, istDunkel, leistenMasse, pastell, phasenZeit } from './bilanz';
+import { type Grund, EINSCHLAG, aufgedeckt, grundton, istDunkel, leistenMasse, pastell, phasenZeit } from './bilanz';
 import { LILA, ORANGE, PAPIER, PI, SCHLECHT, SENF, TINTE, aus, br, druck, fa, feder, fm, hell, kl, konfetti, mi, pass, rnd, st, txt } from './malen';
 import { machLichter } from './lichter';
 
@@ -17,7 +17,9 @@ export interface Bild {
 }
 
 /* ---------- Die Plattenbrille ---------- */
-const MX = 960, MY = 372, AB = 205, R = 152;
+const MX = 960, MY = 412, AB = 205, R = 152;
+/** Mitte der Sonne: Der Nasensteg der Brille liegt genau darauf */
+const SY = MY - 70;
 /** Oberkante des Regals, auf dem die Zeitleiste steht */
 const REGAL = 990;
 
@@ -54,29 +56,29 @@ function platte(x: X, cx: number, cy: number, w: number, etikett: string, seite:
 }
 
 /** Plakatgrund: Strahlen, die von der Brille ausgehen */
-function sonne(x: X, grund: string, strahl: string, w: number) {
+function sonne(x: X, [grund, strahl]: Grund, w: number) {
   x.fillStyle = grund;
   x.fillRect(-2000, -2000, 6000, 5000);
   x.fillStyle = strahl;
   x.beginPath();
   for (let i = 0; i < 16; i++) {
     const a = w + (i / 16) * 2 * PI, b = a + PI / 16;
-    x.moveTo(MX, MY);
-    x.lineTo(MX + Math.cos(a) * 3000, MY + Math.sin(a) * 3000);
-    x.lineTo(MX + Math.cos(b) * 3000, MY + Math.sin(b) * 3000);
+    x.moveTo(MX, SY);
+    x.lineTo(MX + Math.cos(a) * 3000, SY + Math.sin(a) * 3000);
+    x.lineTo(MX + Math.cos(b) * 3000, SY + Math.sin(b) * 3000);
     x.closePath();
   }
   x.fill();
 }
 
 const DRUCK = [ORANGE, '#ead7a4', LILA, SENF, '#ead7a4'];
-/** Plattenrücken im Regal. Sie heben sich im Takt der Musik. */
-function ruecken(x: X, pegel: Float32Array, links: number, breit: number, farbe: string | null, hoch: number) {
+/** Plattenrücken im Regal. Sie heben sich im Takt der Musik. Im Spiel nur in einer Farbe, außen hell und zur Mitte dunkler. */
+function ruecken(x: X, pegel: Float32Array, links: number, breit: number, farbe: readonly [string, string] | null, hoch: number) {
   let px = links - 10;
   for (let i = 0; px < links + breit + 10; i++) {
     const w = 17 + rnd(i * 3 + 1) * 34, mitte = Math.abs((px + w / 2 - links) / breit - 0.5) * 2;
     const h = 26 + rnd(i + 40) * 34 + (pegel[Math.min(47, Math.round(mitte * 40))] ?? 0) * hoch * (0.7 + rnd(i + 80) * 0.6);
-    x.fillStyle = farbe ?? DRUCK[Math.floor(rnd(i + 7) * DRUCK.length)]!;
+    x.fillStyle = farbe ? fm(farbe[0], farbe[1], (1 - Math.min(1, mitte)) ** 1.2) : DRUCK[Math.floor(rnd(i + 7) * DRUCK.length)]!;
     x.fillRect(px, REGAL - h, w, h + 4);
     px += w + (farbe ? 9 : 7);
   }
@@ -89,7 +91,7 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
   const pegel = new Float32Array(48);
   let bild = 0, letzt = performance.now() / 1000, winkel = 0, tempo = 0, zuletzt = 0, drehung = 0.05;
   const lichter = machLichter();
-  let grund = { alt: [PAPIER, PAPIER] as [string, string], neu: [PAPIER, PAPIER] as [string, string], t: -99 };
+  let grund: { alt: Grund; neu: Grund; t: number } = { alt: [PAPIER, PAPIER, PAPIER, PAPIER], neu: [PAPIER, PAPIER, PAPIER, PAPIER], t: -99 };
 
   const male = () => {
     bild = requestAnimationFrame(male);
@@ -150,12 +152,12 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
     x.globalAlpha = 1;
     x.translate(dx + Math.sin(t * 91) * schlag * 9, dy + Math.sin(t * 113) * schlag * 9);
     if (um < 1) {
-      sonne(x, ...grund.alt, drehung);
+      sonne(x, grund.alt, drehung);
       x.save();
-      x.beginPath(); x.arc(MX, MY, um * (1250 + dx + dy), 0, 2 * PI); x.clip();
-      sonne(x, ...grund.neu, drehung);
+      x.beginPath(); x.arc(MX, SY, um * (1250 + dx + dy), 0, 2 * PI); x.clip();
+      sonne(x, grund.neu, drehung);
       x.restore();
-    } else sonne(x, ...grund.neu, drehung);
+    } else sonne(x, grund.neu, drehung);
 
     /* Zeigt von der Brille auf die gelegte Karte */
     const karten = auf ? auf.zeitleiste.length : (aktiv?.karten.length ?? 0);
@@ -163,13 +165,13 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
     if (!lobby && !ende && luecke !== null && karten) {
       const m = leistenMasse(karten, luecke), f = satt ? PAPIER : offen ? SCHLECHT : SENF;
       x.fillStyle = fa(f, satt ? 0.26 : dunkel ? 0.85 : 0.6);
-      x.beginPath(); x.moveTo(MX - 20, MY + 20); x.lineTo(MX + 20, MY + 20); x.lineTo(m.gelegt + m.w, 812); x.lineTo(m.gelegt, 812); x.fill();
+      x.beginPath(); x.moveTo(MX - 14, SY); x.lineTo(MX + 14, SY); x.lineTo(m.gelegt + m.w, 812); x.lineTo(m.gelegt, 812); x.fill();
     }
 
     if (ende) lichter(x, { t, schlag: b.schlag(), seit: sEnde, still, rand: dx });
 
     /* Regal mit Plattenrücken */
-    ruecken(x, pegel, -dx, vw, lobby || ende ? null : fm(grund.neu[0], dunkel ? LILA : TINTE, dunkel ? 0.35 : 0.13), lobby || ende ? 120 : 250);
+    ruecken(x, pegel, -dx, vw, lobby || ende ? null : [grund.neu[2], grund.neu[3]], lobby || ende ? 120 : 250);
     x.fillStyle = TINTE;
     x.beginPath();
     x.moveTo(-dx - 20, 1100 + dy);
@@ -238,15 +240,15 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
       txt(x, wer, MX, 710, pass(wer, 40, 1500), { f: vorn });
     }
     if (auf && u > 2.1) {
-      zeile(auf.karte.titel, 636, 66, 1500, st(2.1, 2.25, u), rein(2.1));
+      zeile(auf.karte.titel, 643, 60, 1500, st(2.1, 2.25, u), rein(2.1));
       txt(x, auf.karte.interpret, MX, 704, pass(auf.karte.interpret, 38, 1300), { f: vorn, al: st(2.2, 2.4, u) });
     }
     if (ende) {
       const s = stand.spieler.filter((p) => stand.sieger.includes(p.id)).map((p) => p.name);
       const wer = s.join(' & '), tut = s.length > 1 ? 'gewinnen!' : 'gewinnt!', k = still ? 1 : feder(0, 0.5, sEnde);
       // Zwischen Box und Haus ist Platz für 1020 Pixel, lange Namen bekommen zwei Zeilen
-      if (pass(`${wer} ${tut}`, 130, 1020) > 95) zeile(`${wer} ${tut}`, 668, 130, 1020, 1, k);
-      else { zeile(wer, 626, 84, 1020, 1, k); zeile(tut, 714, 58, 1020, 1, k); }
+      if (pass(`${wer} ${tut}`, 130, 1020) > 95) zeile(`${wer} ${tut}`, 674, 116, 1020, 1, k);
+      else { zeile(wer, 644, 72, 1020, 1, k); zeile(tut, 718, 48, 1020, 1, k); }
     }
 
     if (offen && auf.gewinner && !still) konfetti(x, v, [farbeVon(auf.gewinner)!, TINTE, PAPIER, ORANGE], 120, dx);
@@ -254,8 +256,8 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
 
     /* Links: wer ist dran, Einspruch, Urteil */
     const links = (kopf: string, unten: string, f: string, u0: number) => {
-      druck(x, kopf, 256, 318, pass(kopf, 118, 410), { f: vorn, u: f, k: still ? 1 : feder(0, 0.42, u0) });
-      txt(x, unten, 256, 432, pass(unten, 54, 420), { f: vorn, al: st(0.12, 0.35, u0) });
+      druck(x, kopf, 256, 346, pass(kopf, 118, 410), { f: vorn, u: f, k: still ? 1 : feder(0, 0.42, u0) });
+      txt(x, unten, 256, 460, pass(unten, 54, 420), { f: vorn, al: st(0.12, 0.35, u0) });
     };
     if (aktiv && (stand.phase === 'HOEREN' || stand.phase === 'PLATZIEREN')) links(aktiv.name, aktiv.karten.length === stand.ziel - 1 ? 'hat Matchball!' : 'ist dran', aktiv.farbe, seit(t, 'dran', stand.nr));
     if (stand.phase === 'EINSPRUCH') {
@@ -270,10 +272,10 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
     }
 
     /* Rechts: Uhr oder kurze Ansage */
-    if (stand.phase === 'HOEREN') druck(x, b.laedt ? 'Song lädt' : 'Hört hin!', 1664, 356, 92, { f: vorn, u: zweit, k: still ? 1 : 1 + bass * 0.12 });
+    if (stand.phase === 'HOEREN') druck(x, b.laedt ? 'Song lädt' : 'Hört hin!', 1664, 390, 92, { f: vorn, u: zweit, k: still ? 1 : 1 + bass * 0.12 });
     else if ((stand.phase === 'PLATZIEREN' || stand.phase === 'EINSPRUCH') && stand.restMs !== null && stand.dauerMs) {
       const rest = Math.max(0, stand.dauerMs - phasenZeit(stand, b.empfangen)), sek = Math.ceil(rest / 1000);
-      uhr(x, 1664, 368, rest / stand.dauerMs, sek, sek <= (stand.phase === 'EINSPRUCH' ? 3 : 5), still ? 1 : 1 - ((rest / 1000) % 1 || 1));
+      uhr(x, 1664, 402, rest / stand.dauerMs, sek, sek <= (stand.phase === 'EINSPRUCH' ? 3 : 5), still ? 1 : 1 - ((rest / 1000) % 1 || 1));
     }
   };
   male();
