@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import datei from './klang/groovy-funky-disco.mp3?url';
 import { merke } from './netz';
 
-/** Musik auf dem großen Bildschirm, solange kein Song zu raten ist: Startseite, Lobby und Spielende.
+/** Musik auf dem großen Bildschirm, solange kein Song zu raten ist: Startseite, Lobby und ersatzweise am Spielende.
  *  „Groovy Funky Disco“ von Shane Ivers (silvermansound.com, CC BY 4.0), gekürzt. Läuft einmal vom Anfang
  *  und wiederholt dann 56 Takte bei 130 Schlägen je Minute, die Naht ist in der Datei schon überblendet. */
 const VON = 24.476;

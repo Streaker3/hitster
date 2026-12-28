@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection } from '@dnd-kit/core';
 import { FARBEN, REGELN, type Karte, type Stand } from '../shared/typen';
 import { alsUhr, hartnaeckig, merke, useNetz, useRest, type Sende } from './netz';
-import { aufgedeckt, phasenZeit, vorDerAufloesung } from './bilanz';
+import { aufgedeckt, grundfarbe, phasenZeit, vorDerAufloesung } from './bilanz';
 import { Brille, Chips, DauertLange, Passt, TippErgebnis, ausgang, farbig, huelle, lueckenName, rangfolge } from './Teile';
+import { GUT, SCHLECHT, auf, kl, mi } from './malen';
 import { START } from './weg';
 
 type Platz = { code: string; id: string; token: string };
@@ -121,10 +122,13 @@ function Spielen({ stand, empfangen, verbunden, tu, sende }: { stand: Stand; emp
     if (dran && stand.phase === 'HOEREN') navigator.vibrate?.(120);
     if (!dran && stand.phase === 'EINSPRUCH') navigator.vibrate?.([60, 60, 60]);
   }, [dran, stand.nr, stand.phase]);
+  const offen = useOffen(stand, empfangen);
+  const ton = <TonKnopf stand={stand} tu={tu} />;
 
   if (stand.phase === 'LOBBY')
     return (
       <main className="wartet">
+        <div className="ecke">{ton}</div>
         <Brille dreht />
         <h1 className="led">Du bist drin, {ich.name}!</h1>
         <p>{stand.spieler.length === 1 ? 'Noch bist du allein.' : `Ihr seid zu ${['', '', 'zweit', 'dritt', 'viert', 'fünft', 'sechst', 'siebt', 'acht'][stand.spieler.length]}.`} Gleich geht es los.</p>
@@ -136,6 +140,7 @@ function Spielen({ stand, empfangen, verbunden, tu, sende }: { stand: Stand; emp
     const gewonnen = stand.sieger.includes(ichId);
     return (
       <main className={`wartet ${gewonnen ? 'gewonnen' : ''}`}>
+        <div className="ecke">{ton}</div>
         <Brille dreht={gewonnen} />
         <h1 className="led">{gewonnen ? 'Gewonnen!' : 'Vorbei!'}</h1>
         <ol className="rangliste">
@@ -147,16 +152,29 @@ function Spielen({ stand, empfangen, verbunden, tu, sende }: { stand: Stand; emp
       </main>
     );
   }
+  // Nach dem Aufdecken zählt, was es für mich heißt: grün oder rot
+  const farbe = stand.phase === 'AUFLOESUNG' && offen ? (ausgang(stand, ichId).gut ? GUT : SCHLECHT) : grundfarbe(stand, offen) ?? '#f6e8c4';
   return (
-    <>
-      <Kopf stand={stand} empfangen={empfangen} ichId={ichId} />
+    <div className="spiel" style={{ '--g': farbe, '--ga': auf(farbe) } as CSSProperties}>
+      <div className={`grund ${stand.phase === 'AUFLOESUNG' ? 'strahlt' : ''}`} aria-hidden="true" />
+      <Kopf stand={stand} empfangen={empfangen} ichId={ichId}>
+        <button className="knopf" disabled={!!stand.pause} aria-label="Pause" onClick={() => void tu('spieler:pause', { an: true })}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" /></svg></button>
+        {ton}
+      </Kopf>
       {stand.phase === 'AUFLOESUNG' ? <Aufgedeckt key={stand.nr} stand={stand} empfangen={empfangen} ichId={ichId} tu={tu} />
         : dran ? <AmZug key={stand.nr} stand={stand} karten={ich.karten} chips={ich.chips} tu={tu} sende={sende} verbunden={verbunden} />
         : <Zuschauen key={stand.nr} stand={stand} ichId={ichId} tu={tu} />}
-      {stand.pause && <div className="schleier" role="status"><div className="led"><b>Pause</b><small>{stand.pause === 'ton' ? 'Die Musik lädt nicht' : stand.pause === 'host' ? 'Der große Bildschirm ist weg' : 'Gleich geht es weiter'}</small></div></div>}
-    </>
+      {stand.pause && <div className="schleier" role="status"><div className="led"><b>Pause</b><small>{stand.pause === 'ton' ? 'Die Musik lädt nicht' : stand.pause === 'host' ? 'Der große Bildschirm ist weg' : stand.pause === 'leer' ? 'Gleich geht es weiter' : 'Die Zeit steht'}</small>{stand.pause === 'hand' && <button className="taste" onClick={() => void tu('spieler:pause', { an: false })}>Weiterspielen</button>}</div></div>}
+    </div>
   );
 }
+
+/** Schaltet den Ton am großen Bildschirm aus und an, für alle */
+const TonKnopf = ({ stand, tu }: { stand: Stand; tu: Tu }) => (
+  <button className="knopf" aria-pressed={stand.stumm} aria-label={stand.stumm ? 'Ton an' : 'Ton aus'} onClick={() => void tu('spieler:stumm', { an: !stand.stumm })}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.500h4.500L13 3v18l-6.500-5.500H2z" /><path className="strich" d={stand.stumm ? 'M16.500 9l5.500 6M22 9l-5.500 6' : 'M16.500 8.500q3 3.500 0 7M19.500 5.500q5.500 6.500 0 13'} /></svg>
+  </button>
+);
 
 /** Zählt mit, bis der große Bildschirm das Ergebnis gezeigt hat */
 function useOffen(stand: Stand, empfangen: number) {
@@ -170,7 +188,7 @@ function useOffen(stand: Stand, empfangen: number) {
   return offen;
 }
 
-function Kopf({ stand, empfangen, ichId }: { stand: Stand; empfangen: number; ichId: string }) {
+function Kopf({ stand, empfangen, ichId, children }: { stand: Stand; empfangen: number; ichId: string; children: ReactNode }) {
   const offen = useOffen(stand, empfangen);
   const ich = (offen ? stand.spieler : vorDerAufloesung(stand)).find((s) => s.id === ichId)!;
   const rest = useRest(stand, empfangen);
@@ -178,10 +196,12 @@ function Kopf({ stand, empfangen, ichId }: { stand: Stand; empfangen: number; ic
   const knapp = zeigt && rest <= (stand.phase === 'EINSPRUCH' ? 3000 : 5000);
   return (
     <header className="led kopfzeile">
-      <span className="name"><Passt text={ich.name} h={1} w={3.35} einheit="em" /></span>
-      <span className="punkte" aria-label={`${ich.karten.length} von ${stand.ziel} Karten`}><b>{ich.karten.length}</b>/{stand.ziel}</span>
-      <Chips n={ich.chips} />
+      <span className="wer">
+        <Passt text={ich.name} h={0.95} w={5.2} einheit="em" />
+        <span className="werte"><span className="punkte" aria-label={`${ich.karten.length} von ${stand.ziel} Karten`}><b>{ich.karten.length}</b>/{stand.ziel}</span><Chips n={ich.chips} /></span>
+      </span>
       {zeigt && <span className={`uhr ${knapp ? 'knapp' : ''}`}>{alsUhr(rest)}</span>}
+      {children}
     </header>
   );
 }
@@ -256,6 +276,9 @@ function AmZug({ stand, karten, chips, tu, sende, verbunden }: { stand: Stand; k
   const [zieht, setZieht] = useState(false);
   const [sendet, setSendet] = useState(false);
   const liste = useRef<HTMLDivElement>(null);
+  const schwebt = useRef<HTMLDivElement>(null);
+  /** Breite der Karte unten in der Ablage */
+  const schmal = useRef(180);
   const [kollision] = useState(() => trifft(() => liste.current));
   const sensoren = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   const frei = (stand.phase === 'PLATZIEREN' || stand.phase === 'HOEREN') && !stand.pause;
@@ -288,15 +311,25 @@ function AmZug({ stand, karten, chips, tu, sende, verbunden }: { stand: Stand; k
 
   useEffect(() => { if (entwurf.current.luecke !== null) zurGelegten(liste.current); }, []);
 
-  /* Eigenes, ruhiges Mitrollen: erst wenn der Finger kurz am Rand der Liste bleibt */
+  /* Eigenes, ruhiges Mitrollen: erst wenn der Finger kurz am Rand der Liste bleibt.
+     Und je näher die Karte der Liste kommt, desto breiter wird sie, bis sie genau hineinpasst. */
   useEffect(() => {
     if (!zieht) return;
+    let gross = entwurf.current.luecke === null ? 0 : 1;
     let y = -1, seit = 0, bild = 0, letzt = performance.now();
     const merk = (e: PointerEvent) => { y = e.clientY; };
     const roll = () => {
       bild = requestAnimationFrame(roll);
       const el = liste.current, jetzt = performance.now(), dt = jetzt - letzt;
       letzt = jetzt;
+      const karte = schwebt.current, griff = karte?.firstElementChild as HTMLElement | null, vorbild = el?.querySelector('.streifen')?.getBoundingClientRect();
+      if (el && karte && griff && vorbild) {
+        const k = karte.getBoundingClientRect(), unten = el.getBoundingClientRect().bottom, e = vorbild.height / 48;
+        const ziel = kl((unten + 50 * e - (k.top + k.bottom) / 2) / (110 * e));
+        gross += (ziel - gross) * Math.min(1, dt / 70);
+        griff.style.width = `${mi(schmal.current, vorbild.width, gross)}px`;
+        griff.style.left = `${mi((k.width - schmal.current) / 2, vorbild.left - k.left, gross)}px`;
+      }
       if (!el || y < 0) return;
       const r = el.getBoundingClientRect(), a = el.parentElement!.getBoundingClientRect();
       const richtung = y > a.top - 8 && y < r.top + 44 ? -1 : y < a.bottom + 4 && y > r.bottom - 44 ? 1 : 0;
@@ -327,7 +360,7 @@ function AmZug({ stand, karten, chips, tu, sende, verbunden }: { stand: Stand; k
       sensors={sensoren}
       collisionDetection={kollision}
       autoScroll={false}
-      onDragStart={() => setZieht(true)}
+      onDragStart={() => { schmal.current = document.querySelector('.ablage .griff')?.getBoundingClientRect().width ?? liste.current!.clientWidth / 2; setZieht(true); }}
       onDragCancel={() => setZieht(false)}
       onDragEnd={(e) => { setZieht(false); if (e.over) waehle(Number(e.over.id)); }}
     >
@@ -355,7 +388,7 @@ function AmZug({ stand, karten, chips, tu, sende, verbunden }: { stand: Stand; k
           </div>
         </div>
       </main>
-      <DragOverlay dropAnimation={null}>{zieht ? <Griff /> : null}</DragOverlay>
+      <DragOverlay dropAnimation={null}>{zieht ? <div ref={schwebt} className="schwebt"><Griff /></div> : null}</DragOverlay>
     </DndContext>
   );
 }

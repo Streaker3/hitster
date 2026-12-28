@@ -8,14 +8,16 @@ Doppelklick auf `Hitster starten.command`. Der Browser öffnet http://localhost:
 
 Im Terminal geht es auch mit `npm install`, `npm run build`, `npm start`. Anderer Port: `PORT=5000 npm start`.
 
-Leertaste am großen Bildschirm: Pause, bei der Auflösung Weiter. Schließt jemand das Fenster oder startet der Server neu, geht das Spiel an derselben Stelle weiter (`.raeume.json`, 12 Stunden gültig).
+Leertaste am großen Bildschirm: Pause, bei der Auflösung Weiter. Pause und Ton aus gibt es auch auf jedem Handy, oben rechts. Schließt jemand das Fenster oder startet der Server neu, geht das Spiel an derselben Stelle weiter (`.raeume.json`, 12 Stunden gültig).
 
 ## Im Browser
 
-https://streaker3.github.io/hipster/ braucht zu Hause nichts Installiertes. Der große Bildschirm führt das Spiel und spielt die Musik, ein kleiner Server (Projekt `Spiele-Server`, Cloudflare) reicht die Nachrichten zwischen ihm und den Handys weiter. WLAN und Mobilfunk lassen sich mischen. Im selben WLAN verbinden sich Handys und Bildschirm zusätzlich direkt (`src/web/direkt.ts`): Alles läuft dann über beide Wege, das Schnellere zählt. Klappt das nicht, bleibt es beim Server.
+https://streaker3.github.io/hitster/ braucht zu Hause nichts Installiertes. Der große Bildschirm führt das Spiel und spielt die Musik, ein kleiner Server (Projekt `Spiele-Server`, Cloudflare) reicht die Nachrichten zwischen ihm und den Handys weiter. WLAN und Mobilfunk lassen sich mischen. Im selben WLAN verbinden sich Handys und Bildschirm zusätzlich direkt (`src/web/direkt.ts`): Alles läuft dann über beide Wege, das Schnellere zählt. Klappt das nicht, bleibt es beim Server.
 
 - Der Spielstand liegt im Browser des großen Bildschirms. Neu laden oder ein zweites Fenster öffnen macht nichts kaputt.
 - Bauen mit `npm run build:web`, das Ergebnis liegt in `dist-web/`. Ein Push auf `main` veröffentlicht es. Lokal geöffnet benutzt die Seite `npm run dev` aus dem Spiele-Server (Port 8787).
+
+Die alte Adresse mit „hipster“ leitet weiter (Datei in der Startseite `streaker3.github.io`). Der Ordner hier und interne Kennungen heißen weiter so.
 
 ## Regeln
 
@@ -46,6 +48,10 @@ https://streaker3.github.io/hipster/ braucht zu Hause nichts Installiertes. Der 
 
 `shared/` Typen und Tippfehler-Erkennung, `server/` Räume (`raeume.ts`), Spielablauf und Ton, `src/web/` der Ersatz für den Server im Browser, `src/` Oberfläche (`wand.ts` malt die Plattenbrille, `Host.tsx` den großen Bildschirm, `Handy.tsx` die Handys), `tests/`. Prüfen mit `npm test` und `npm run check`.
 
+## Farben und Klänge
+
+Der Hintergrund hat im Spiel die Farbe dessen, der dran ist, nach dem Aufdecken Grün oder Rot (`grundfarbe` in `src/bilanz.ts`). Die Effekte in `src/klang/` sind eigene kleine Sätze, eingespielt mit den Instrumentenaufnahmen aus GarageBand: `node songs/klaenge.mjs` spielt sie neu ein (`src/effekte.ts` spielt sie ab). Am Ende laufen die Songs, die der Sieger geholt hat.
+
 ## Musik in der Lobby
 
-„Groovy Funky Disco“ von Shane Ivers, https://www.silvermansound.com, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), hier gekürzt und als Schleife geschnitten. Läuft auf dem großen Bildschirm auf der Startseite, in der Lobby und am Spielende (`src/lobbymusik.ts`). Im Spiel selbst steht auf Wunsch des Künstlers keine Nennung.
+„Groovy Funky Disco“ von Shane Ivers, https://www.silvermansound.com, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), hier gekürzt und als Schleife geschnitten. Läuft auf dem großen Bildschirm auf der Startseite und in der Lobby, am Spielende nur ersatzweise (`src/lobbymusik.ts`). Im Spiel selbst steht auf Wunsch des Künstlers keine Nennung.

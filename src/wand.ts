@@ -1,7 +1,7 @@
 import type { Stand } from '../shared/typen';
 import { REGELN } from '../shared/typen';
-import { EINSCHLAG, aufgedeckt, leistenMasse, phasenZeit } from './bilanz';
-import { GUT, LILA, ORANGE, PAPIER, PI, SCHLECHT, SENF, TINTE, aus, br, druck, fa, feder, fm, hell, kl, konfetti, mi, pass, rnd, st, txt } from './malen';
+import { EINSCHLAG, aufgedeckt, grundfarbe, leistenMasse, phasenZeit } from './bilanz';
+import { LILA, ORANGE, PAPIER, PI, SENF, TINTE, auf as schriftAuf, aus, br, druck, fa, feder, fm, hell, kl, konfetti, mi, pass, rnd, st, txt } from './malen';
 
 type X = CanvasRenderingContext2D;
 
@@ -114,15 +114,18 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
     const letzter = stand.phase === 'EINSPRUCH' ? stand.einsprueche.at(-1) : undefined;
     const sE = seit(t, 'einspruch', letzter ? stand.nr + letzter.spieler : '');
     const sEnde = seit(t, 'ende', ende);
-    const ton = (f: string): [string, string] => [fm(f, PAPIER, 0.42), fm(f, PAPIER, 0.6)];
+    const ton = (f: string): [string, string] => [fm(f, TINTE, 0.12), f];
+    const farbe = grundfarbe(stand, offen);
     const ziel: [string, string] = ende ? [SENF, fm(SENF, PAPIER, 0.4)]
+      : !farbe ? [PAPIER, fm(PAPIER, SENF, 0.24)]
       : letzter && sE < 1.6 ? ton(farbeVon(letzter.spieler)!)
       : auf && !offen ? [TINTE, fm(TINTE, LILA, 0.22)]
-      : offen ? (auf.gewinner ? ton(farbeVon(auf.gewinner)!) : [fm(SCHLECHT, TINTE, 0.12), SCHLECHT])
-      : [PAPIER, fm(PAPIER, lobby || !aktiv ? SENF : aktiv.farbe, 0.24)];
+      : ton(farbe);
     if (ziel.join() !== grund.neu.join()) grund = { alt: grund.neu, neu: ziel, t };
     const um = still ? 1 : aus(0, 0.7, t - grund.t);
-    const dunkel = hell(grund.neu[0]) < 0.45, vorn = dunkel ? PAPIER : TINTE;
+    const bunt = !lobby && !ende, vorn = bunt ? schriftAuf(grund.neu[1]) : TINTE, dunkel = vorn === PAPIER;
+    /** Der verrutschte Zweitdruck unter großer Schrift */
+    const zweit = !bunt ? ORANGE : auf && !offen ? ORANGE : dunkel ? TINTE : PAPIER;
 
     /* Musik */
     const steht = !!stand.pause;
@@ -158,8 +161,8 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
     const karten = auf ? auf.zeitleiste.length : (aktiv?.karten.length ?? 0);
     const luecke = auf ? auf.luecke : stand.luecke;
     if (!lobby && !ende && luecke !== null && karten) {
-      const m = leistenMasse(karten, luecke), f = offen && auf.richtig ? GUT : offen && !dunkel ? SCHLECHT : SENF;
-      x.fillStyle = fa(f, dunkel ? 0.9 : 0.6);
+      const m = leistenMasse(karten, luecke), f = auf && !offen ? SENF : PAPIER;
+      x.fillStyle = fa(f, auf && !offen ? 0.85 : 0.26);
       x.beginPath(); x.moveTo(MX - 20, MY + 20); x.lineTo(MX + 20, MY + 20); x.lineTo(m.gelegt + m.w, 812); x.lineTo(m.gelegt, 812); x.fill();
     }
 
@@ -188,7 +191,7 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
         // Nichts hinter Schildern, Einstellungen und Ansagen
         const y = Math.sin(a), mitText = stand.phase !== 'HOEREN' || !!stand.uebersprungen;
         if (w < 0.04 || y < (lobby ? 0.65 : -0.45) || (mitText && !lobby && y > 0.72)) continue;
-        x.strokeStyle = [ORANGE, LILA, SENF][i % 3]!;
+        x.strokeStyle = bunt && !(auf && !offen) ? [PAPIER, TINTE][i % 2]! : [ORANGE, LILA, SENF][i % 3]!;
         x.beginPath(); x.moveTo(Math.cos(a) * 232, Math.sin(a) * 232); x.lineTo(Math.cos(a) * (236 + w * 62), Math.sin(a) * (236 + w * 62)); x.stroke();
       }
       x.restore();
@@ -219,18 +222,18 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
       glas([jahr.slice(0, 2), jahr.slice(2)], 192, [wucht(1.3), wucht(1.7)], [da(1.3), da(1.7)]);
     }
     x.restore();
-    if (auf && u < 1.3) druck(x, 'Das Jahr ist …', MX, 660, 88, { f: vorn, al: st(0.15, 0.4, u) });
+    if (auf && u < 1.3) druck(x, 'Das Jahr ist …', MX, 660, 88, { f: vorn, u: zweit, al: st(0.15, 0.4, u) });
     if (lobby) druck(x, 'Hitster', MX, 84, 104);
 
     /* Mitte: Ansage, Titel, Sieger */
-    const zeile = (s: string, y: number, h: number, breit: number, al = 1, k = 1) => druck(x, s, MX, y, pass(s, h, breit), { f: vorn, u: dunkel && offen ? TINTE : ORANGE, al, k });
+    const zeile = (s: string, y: number, h: number, breit: number, al = 1, k = 1) => druck(x, s, MX, y, pass(s, h, breit), { f: vorn, u: zweit, al, k });
     const rein = (a: number) => (still ? 1 : mi(1.7, 1, aus(a, a + 0.35, u)));
     if (stand.phase === 'PLATZIEREN') zeile('Wohin gehört der Song?', 662, 62, 1300);
     if (stand.phase === 'EINSPRUCH') zeile(stand.luecke === null ? 'Nichts gelegt!' : 'Liegt das richtig?', 654, 62, 1300);
     if (stand.phase === 'HOEREN' && stand.uebersprungen) {
       const w = stand.uebersprungen, titel = `Das war: ${w.titel}`, wer = `${w.interpret}, ${w.jahr}`;
-      txt(x, titel, MX, 640, pass(titel, 46, 1700));
-      txt(x, wer, MX, 710, pass(wer, 40, 1500));
+      txt(x, titel, MX, 640, pass(titel, 46, 1700), { f: vorn });
+      txt(x, wer, MX, 710, pass(wer, 40, 1500), { f: vorn });
     }
     if (auf && u > 2.1) {
       zeile(auf.karte.titel, 636, 66, 1500, st(2.1, 2.25, u), rein(2.1));
@@ -245,24 +248,24 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
     if (ende && !still) konfetti(x, sEnde % 9, [farbeVon(stand.sieger[0]) ?? ORANGE, TINTE, PAPIER, LILA], 140, dx);
 
     /* Links: wer ist dran, Einspruch, Urteil */
-    const links = (kopf: string, unten: string, f: string, u0: number) => {
-      druck(x, kopf, 256, 318, pass(kopf, 118, 410), { f: vorn, u: f, k: still ? 1 : feder(0, 0.42, u0) });
+    const links = (kopf: string, unten: string, u0: number) => {
+      druck(x, kopf, 256, 318, pass(kopf, 118, 410), { f: vorn, u: zweit, k: still ? 1 : feder(0, 0.42, u0) });
       txt(x, unten, 256, 432, pass(unten, 54, 420), { f: vorn, al: st(0.12, 0.35, u0) });
     };
-    if (aktiv && (stand.phase === 'HOEREN' || stand.phase === 'PLATZIEREN')) links(aktiv.name, aktiv.karten.length === stand.ziel - 1 ? 'hat Matchball!' : 'ist dran', aktiv.farbe, seit(t, 'dran', stand.nr));
+    if (aktiv && (stand.phase === 'HOEREN' || stand.phase === 'PLATZIEREN')) links(aktiv.name, aktiv.karten.length === stand.ziel - 1 ? 'hat Matchball!' : 'ist dran', seit(t, 'dran', stand.nr));
     if (stand.phase === 'EINSPRUCH') {
       const wer = letzter && stand.spieler.find((p) => p.id === letzter.spieler);
-      if (wer) links(wer.name, 'erhebt Einspruch!', wer.farbe, sE);
-      else links('Einspruch?', aktiv ? `gegen ${aktiv.name}` : '', ORANGE, seit(t, 'frage', stand.nr));
+      if (wer) links(wer.name, 'erhebt Einspruch!', sE);
+      else links('Einspruch?', aktiv ? `gegen ${aktiv.name}` : '', seit(t, 'frage', stand.nr));
     }
     if (offen) {
       const gew = stand.spieler.find((p) => p.id === auf.gewinner);
       const kopf = auf.richtig ? 'Richtig!' : gew ? 'Geschnappt!' : auf.luecke === null ? 'Zeit um!' : 'Falsch!';
-      links(kopf, gew ? `Karte für ${gew.name}` : 'Karte fliegt raus', dunkel ? TINTE : PAPIER, v);
+      links(kopf, gew ? `Karte für ${gew.name}` : 'Karte fliegt raus', v);
     }
 
     /* Rechts: Uhr oder kurze Ansage */
-    if (stand.phase === 'HOEREN') druck(x, b.laedt ? 'Song lädt' : 'Hört hin!', 1664, 356, 92, { k: still ? 1 : 1 + bass * 0.12 });
+    if (stand.phase === 'HOEREN') druck(x, b.laedt ? 'Song lädt' : 'Hört hin!', 1664, 356, 92, { f: vorn, u: zweit, k: still ? 1 : 1 + bass * 0.12 });
     else if ((stand.phase === 'PLATZIEREN' || stand.phase === 'EINSPRUCH') && stand.restMs !== null && stand.dauerMs) {
       const rest = Math.max(0, stand.dauerMs - phasenZeit(stand, b.empfangen)), sek = Math.ceil(rest / 1000);
       uhr(x, 1664, 368, rest / stand.dauerMs, sek, sek <= (stand.phase === 'EINSPRUCH' ? 3 : 5), still ? 1 : 1 - ((rest / 1000) % 1 || 1));

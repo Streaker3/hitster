@@ -441,3 +441,74 @@ describe('Wünsche nach dem ersten Spieleabend', () => {
     expect(st(Spiel.lade({ ...d, paket: 'alles' }, viele, () => {}))).toMatchObject({ chipLeicht: false, einspruchSek: 10, anzahl: 60 });
   });
 });
+
+describe('Pause und Ton vom Handy, Siegerlieder', () => {
+  it('jedes Handy hält an und macht weiter, aber nicht bei anderen Gründen', () => {
+    const { sp } = aufbau();
+    sp.pausiere(true);
+    expect(st(sp).pause).toBe('hand');
+    sp.pausiere(true);
+    sp.pausiere(false);
+    expect(st(sp).pause).toBe(null);
+    for (const grund of ['host', 'ton', 'leer'] as const) {
+      sp.setzePause(grund);
+      expect(() => sp.pausiere(false)).toThrow(/Bildschirm/);
+      sp.pausiere(true);
+      expect(sp.pause).toBe(grund);
+      sp.setzePause(null);
+    }
+    expect(() => new Spiel('TEST', viele).pausiere(true)).toThrow(/kein Spiel/);
+  });
+  it('stumm gilt für alle und übersteht den Neustart', () => {
+    const { sp, b } = aufbau();
+    expect(st(sp).stumm).toBe(false);
+    sp.setzeStumm(true);
+    expect(sp.sicht({ spieler: b.id }).stumm).toBe(true);
+    expect(st(Spiel.lade(JSON.parse(JSON.stringify(sp.sichern())), viele, () => {})).stumm).toBe(true);
+  });
+  /** A holt der Reihe nach 1990 und 1991 selbst */
+  function sieg() {
+    const { sp, a, b } = aufbau({ a: [1961, 1999], ziel: 4 });
+    a.geholt = [];
+    for (const jahr of [1990, 1991]) {
+      sp.song = song(jahr);
+      if (sp.phase === 'HOEREN') { sp.tonLaeuft(sp.audio!); vi.advanceTimersByTime(REGELN.hoerenMs); }
+      sp.bestaetige(a.id, sp.nr, { luecke: a.karten.length - 1 });
+      vi.advanceTimersByTime(REGELN.einspruchMs);
+      sp.weiter(sp.nr);
+      while (sp.phase !== 'ENDE' && st(sp).aktiv !== a.id) sp.gibWeiter(sp.nr);
+    }
+    return { sp, a, b };
+  }
+  it('am Ende laufen die geholten Songs des Siegers im Kreis, ohne die Startkarten', () => {
+    const { sp, a, b } = sieg();
+    expect(st(sp)).toMatchObject({ phase: 'ENDE', sieger: [a.id], siegerlied: 's1990' });
+    const erstes = sp.audio!;
+    expect(sp.naechster!.id).toBe('s1991');
+    sp.naechstesSiegerlied('falscher Schlüssel');
+    expect(st(sp).siegerlied).toBe('s1990');
+    sp.naechstesSiegerlied(erstes);
+    expect(st(sp).siegerlied).toBe('s1991');
+    sp.naechstesSiegerlied(erstes);
+    expect(st(sp).siegerlied).toBe('s1991');
+    sp.naechstesSiegerlied(sp.audio!);
+    expect(st(sp).siegerlied).toBe('s1990');
+    // Das Handy erfährt weder den Schlüssel noch die interne Liste
+    const handy = sp.sicht({ spieler: b.id });
+    expect(handy.audio).toBeUndefined();
+    expect(handy.spieler[0]).not.toHaveProperty('geholt');
+    expect(st(Spiel.lade(JSON.parse(JSON.stringify(sp.sichern())), viele, () => {}))).toMatchObject({ phase: 'ENDE', siegerlied: 's1990' });
+    sp.nochmal();
+    expect(st(sp)).toMatchObject({ phase: 'LOBBY', siegerlied: null, audio: null });
+  });
+  it('hat der Sieger nichts geholt, gibt es kein Siegerlied, und alte Sicherungen laden weiter', () => {
+    const { sp } = aufbau();
+    sp.stapel = [];
+    sp.gibWeiter(sp.nr);
+    expect(st(sp)).toMatchObject({ phase: 'ENDE', siegerlied: null, audio: null });
+    const d = JSON.parse(JSON.stringify(sp.sichern()));
+    delete d.stumm;
+    for (const s of d.spieler) delete s.geholt;
+    expect(st(Spiel.lade(d, viele, () => {}))).toMatchObject({ phase: 'ENDE', stumm: false, siegerlied: null });
+  });
+});

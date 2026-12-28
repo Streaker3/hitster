@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { Start } from './Start';
 import { Host } from './Host';
 import { Handy } from './Handy';
+import { fliege } from './flug';
 import { korn } from './malen';
 import { OHNE_SERVER, istHost, raum } from './weg';
 
 korn();
+fliege();
 
 const seite = istHost ? <Host /> : raum?.length === 4 ? <Handy code={raum} /> : <Start falsch={raum} />;
 // Auf der Webseite wechselt nur der Teil hinter dem #, das allein lädt keine neue Seite

@@ -1,7 +1,7 @@
 /** Werkzeug zum Malen auf die Leinwand. Bildsprache: Siebdruck-Plakat, flache Druckfarben auf Papier. */
 type X = CanvasRenderingContext2D;
 export const PI = Math.PI;
-export const PAPIER = '#f6e8c4', TINTE = '#211a26', ORANGE = '#e8582c', LILA = '#6a4696', SENF = '#dfa127', GUT = '#3f8a4f', SCHLECHT = '#c4321f';
+export const PAPIER = '#f6e8c4', TINTE = '#211a26', ORANGE = '#e8582c', LILA = '#6a4696', SENF = '#dfa127', GUT = '#29813b', SCHLECHT = '#c4321f';
 export const kl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mi = (a: number, b: number, k: number) => a + (b - a) * k;
 export const st = (a: number, b: number, x: number) => { x = kl((x - a) / (b - a)); return x * x * (3 - 2 * x); };

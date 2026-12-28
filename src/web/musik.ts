@@ -70,8 +70,8 @@ function hoerprobe(song: Song): Promise<string> {
 /** Erst den laufenden Song laden, dann den nächsten, damit nach „Weiter“ keine Pause entsteht */
 export function halteBereit(s: Spiel) {
   spiel = s;
-  const naechster = s.stapel.at(-1);
-  if (s.laeuft && s.song) hoerprobe(s.song).then(() => naechster && hoerprobe(naechster)).catch(() => {});
+  const { naechster } = s;
+  if (s.song) hoerprobe(s.song).then(() => naechster && hoerprobe(naechster)).catch(() => {});
 }
 
 /** Adresse der Hörprobe zum Schlüssel aus dem Stand. Klappt es nicht, weiß das Spiel gleich Bescheid. */

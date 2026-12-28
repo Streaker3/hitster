@@ -17,9 +17,9 @@ const { raeume, verbinde, sichern, lade, raeumeAuf } = starteRaeume(songs, {
   geaendert({ spiel }) {
     sicherTimer ??= setTimeout(sichere, 400);
     // Den nächsten Song schon laden, damit nach „Weiter“ keine Pause entsteht
-    const naechster = spiel.stapel.at(-1);
+    const { naechster } = spiel;
     // Erst der laufende, dann der nächste: Bei langsamem Netz würden sie sich sonst gegenseitig ausbremsen
-    if (spiel.laeuft && spiel.song) hoerprobe(spiel.song).then(() => naechster && hoerprobe(naechster)).catch(() => {});
+    if (spiel.song) hoerprobe(spiel.song).then(() => naechster && hoerprobe(naechster)).catch(() => {});
   },
 });
 

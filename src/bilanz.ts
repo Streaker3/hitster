@@ -1,5 +1,6 @@
 import type { SpielerSicht, Stand } from '../shared/typen';
 import { REGELN } from '../shared/typen';
+import { GUT, SCHLECHT, TINTE } from './malen';
 
 /** Millisekunden seit Beginn der laufenden Phase, auch nach dem Neuladen richtig */
 export const phasenZeit = (stand: Stand, empfangen: number) =>
@@ -7,6 +8,17 @@ export const phasenZeit = (stand: Stand, empfangen: number) =>
 
 /** Sekunden der Auflösung, in denen die beiden Hälften der Jahreszahl einschlagen */
 export const EINSCHLAG = [1.42, 1.82] as const;
+
+/** Geschnappte Karte: Sekunden nach dem Urteil, zu denen sie losfliegt und beim Namen ankommt */
+export const KLAU = { ab: 1.1, an: 2 } as const;
+
+/** Farbe des Hintergrunds: wer dran ist, danach Grün, Rot oder die Farbe dessen, der sich die Karte schnappt. null: Papier */
+export function grundfarbe(stand: Stand, offen: boolean): string | null {
+  const von = (id: string | null) => stand.spieler.find((s) => s.id === id)?.farbe ?? null;
+  const a = stand.phase === 'AUFLOESUNG' ? stand.aufloesung : null;
+  if (!a) return stand.phase === 'LOBBY' || stand.phase === 'ENDE' ? null : von(stand.aktiv);
+  return !offen ? TINTE : a.richtig ? GUT : a.gewinner ? von(a.gewinner) : SCHLECHT;
+}
 
 /** Ist das Ergebnis der Auflösung schon gezeigt? Vorher darf nirgends ein neuer Stand zu sehen sein. */
 export const aufgedeckt = (stand: Stand, empfangen: number) => stand.phase !== 'AUFLOESUNG' || phasenZeit(stand, empfangen) >= REGELN.spannungMs;

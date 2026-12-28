@@ -93,6 +93,8 @@ export interface Stand {
   restMs: number | null;
   dauerMs: number | null;
   pause: PauseGrund | null;
+  /** Ton am großen Bildschirm aus, von jedem Handy zu schalten */
+  stumm: boolean;
   auswahl: Auswahl;
   /** So viele Songs passen zur Auswahl */
   anzahl: number;
@@ -109,6 +111,8 @@ export interface Stand {
   uebersprungen: Karte | null;
   aufloesung: Aufloesung | null;
   sieger: string[];
+  /** Karte des Siegers, deren Song am Ende gerade läuft */
+  siegerlied: string | null;
   uebrig: number;
   /** Nur im Host-Stand: Schlüssel für /audio/<code>/<schluessel> */
   audio?: string | null;

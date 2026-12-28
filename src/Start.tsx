@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Klang, Platte } from './Teile';
+import { merkeFlug } from './flug';
 import { useLobbymusik } from './lobbymusik';
 import { HOST, raumPfad } from './weg';
 import hoch from './bild/platten_hoch.webp';
@@ -37,14 +38,14 @@ export function Start({ falsch }: { falsch?: string }) {
     return () => removeEventListener('pageshow', h);
   }, []);
 
-  /** Fährt in die Platte hinein, bis ihr Etikett das Bild füllt */
+  /** Fährt in die Platte hinein, durch das Loch in ihrer Mitte. Dahinter geht es in flug.ts weiter. */
   const geh = (ziel: string, seite: number) => {
     if (weg) return;
     const glas = plakat.current?.querySelectorAll('.glasplatte')[seite < 0 ? 0 : 1]?.getBoundingClientRect();
     if (ruhig || !glas) { location.href = ziel; return; }
-    plakat.current!.style.transformOrigin = `${glas.x + glas.width / 2}px ${glas.y + glas.height * 0.42}px`;
+    plakat.current!.style.transformOrigin = `${glas.x + glas.width / 2}px ${glas.y + glas.height / 2}px`;
     setWeg(seite);
-    setTimeout(() => { location.href = ziel; }, 620);
+    setTimeout(() => { merkeFlug(); location.href = ziel; }, 760);
   };
   const seite = klein ? -1 : 1; // Welches Glas zum Feld „Mitspielen“ gehört
   const blick = (s: number) => ({ onPointerEnter: () => setSchnell(s), onPointerLeave: () => setSchnell(0), onFocus: () => setSchnell(s), onBlur: () => setSchnell(0) });

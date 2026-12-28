@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import QRCode from 'qrcode';
 import { JAHRE, REGELN, RICHTUNGEN, SPRACHEN, type Auswahl, type Karte, type PauseGrund, type Richtung, type SpielerSicht, type Sprache, type Stand } from '../shared/typen';
 import { hartnaeckig, merke, useNetz } from './netz';
-import { aufgedeckt, leistenMasse, phasenZeit, vorDerAufloesung } from './bilanz';
+import { KLAU, aufgedeckt, grundfarbe, leistenMasse, phasenZeit, vorDerAufloesung } from './bilanz';
 import { Brille, Chips, DauertLange, Klang, Passt, TippErgebnis, ausgang, farbig, huelle, nameVon, rangfolge } from './Teile';
-import { br } from './malen';
+import { auf, br, mi, TINTE } from './malen';
 import { SIEG_MS, useEffekte } from './effekte';
 import { lobbyPegel, useLobbymusik } from './lobbymusik';
 import { useTon } from './ton';
@@ -32,12 +32,10 @@ export function Host() {
     const a = await hartnaeckig<Schluessel>(sende, 'host:neu', {}, gilt);
     if (a.ok && gilt()) merke.setze('hipster-host', { code: a.code, token: a.token });
   });
-  const ton = useTon(raus ? null : stand, sende, verbunden);
   const phase = stand?.phase;
   const pause = stand?.pause;
   const laeuft = !!phase && phase !== 'LOBBY' && phase !== 'ENDE';
-  useEffekte(raus ? null : stand, empfangen, ton);
-  // Nach dem letzten Zug gehört der Raum erst der Fanfare, dann kommt die Lobbymusik
+  // Nach dem letzten Zug gehört der Raum erst der Fanfare, dann kommen die Songs des Siegers
   const [fanfare, setFanfare] = useState(false);
   const vorigePhase = useRef(phase);
   const siegtGerade = phase === 'ENDE' && vorigePhase.current === 'AUFLOESUNG';
@@ -49,7 +47,15 @@ export function Host() {
     const t = setTimeout(() => setFanfare(false), SIEG_MS);
     return () => clearTimeout(t);
   }, [phase]);
-  const musik = useLobbymusik(!!phase && !laeuft && !raus && !fanfare && !siegtGerade, ton.laut);
+  const [endeAus, setEndeAus] = useState(false);
+  useEffect(() => { if (phase !== 'ENDE') setEndeAus(false); }, [phase]);
+  const jubelt = fanfare || siegtGerade;
+  const ton = useTon(raus ? null : stand, sende, verbunden, phase === 'ENDE' && (jubelt || endeAus));
+  useEffekte(raus ? null : stand, empfangen, ton);
+  // Hat der Sieger nichts geholt oder lädt nichts, bleibt es bei der Lobbymusik
+  const lieder = phase === 'ENDE' && !!stand?.audio && ton.pannen < 3;
+  const lobbymusik = useLobbymusik(!!phase && !laeuft && !raus && !jubelt && !lieder, ton.laut);
+  const musik = lieder ? { ein: !endeAus, gesperrt: !ton.frei, stelleUm: () => setEndeAus(!endeAus) } : lobbymusik;
 
   const tu: Tu = async (name, daten) => {
     const a = await sende(name, daten);
@@ -126,11 +132,11 @@ export function Host() {
   if (!stand) return <main className="mitte"><Brille dreht /><p>{verbunden ? 'Raum wird geöffnet …' : 'Verbinde …'}</p><DauertLange /></main>;
 
   return (
-    <div className="host">
+    <div className="host" onPointerDownCapture={() => { if (phase === 'ENDE' && !ton.frei) ton.freischalten(); }}>
       <canvas ref={leinwand} aria-hidden="true" />
       <main className="buehne" style={{ transform: `translate(-50%,-50%) scale(${mass})` }}>
         {phase === 'LOBBY' && <Lobby stand={stand} tu={tu} start={() => { ton.freischalten(); return tu('host:start'); }} />}
-        {laeuft && <Runde key="runde" stand={stand} empfangen={empfangen} tu={tu} laut={ton.laut} setLaut={ton.setLaut} />}
+        {laeuft && <Runde key="runde" stand={stand} empfangen={empfangen} tu={tu} laut={ton.laut} setLaut={ton.setLaut} stumm={stand.stumm} />}
         {phase === 'ENDE' && <Ende stand={stand} tu={tu} />}
         {!laeuft && <Klang musik={musik} laut={ton.laut} setLaut={ton.setLaut} />}
         {(hinweis || !verbunden) && <p className="meldung" role="alert">{verbunden ? hinweis : 'Verbindung weg. Ich versuche es weiter …'}</p>}
@@ -161,13 +167,15 @@ function Pause({ grund, code, weiter }: { grund: PauseGrund; code: string; weite
 
 /* ---------- Schilder ---------- */
 
-function Schilder({ stand, spieler, gewinner, extra }: { stand: Stand; spieler: SpielerSicht[]; /** gesetzt, sobald das Urteil steht */ gewinner?: string | null; extra?: (s: SpielerSicht) => React.ReactNode }) {
+const schildBreite = (n: number) => Math.min(300, (1872 - (n - 1) * 12) / n);
+
+function Schilder({ stand, spieler, gewinner, extra, schluckt }: { stand: Stand; /** Die geschnappte Karte ist gerade angekommen */ schluckt?: boolean; spieler: SpielerSicht[]; /** gesetzt, sobald das Urteil steht */ gewinner?: string | null; extra?: (s: SpielerSicht) => React.ReactNode }) {
   const n = Math.max(1, spieler.length);
-  const w = Math.min(300, (1872 - (n - 1) * 12) / n);
+  const w = schildBreite(n);
   return (
     <ul className="schilder">
       {spieler.map((s) => (
-        <li key={s.id} className={`schild ${w < 290 ? 'schmal' : ''} ${gewinner === undefined ? (s.id === stand.aktiv ? 'dran' : '') : s.id === gewinner ? 'gewinner' : ''} ${stand.phase !== 'LOBBY' && stand.phase !== 'ENDE' && s.karten.length >= stand.ziel - 1 ? 'matchball' : ''} ${stand.sieger.includes(s.id) ? 'sieger' : ''} ${s.verbunden ? '' : 'weg'}`} style={{ ...farbig(s.farbe), width: w }}>
+        <li key={s.id} className={`schild ${w < 290 ? 'schmal' : ''} ${gewinner === undefined ? (s.id === stand.aktiv ? 'dran' : '') : s.id === gewinner ? `gewinner ${schluckt ? 'schluckt' : ''}` : ''} ${stand.phase !== 'LOBBY' && stand.phase !== 'ENDE' && s.karten.length >= stand.ziel - 1 ? 'matchball' : ''} ${stand.sieger.includes(s.id) ? 'sieger' : ''} ${s.verbunden ? '' : 'weg'}`} style={{ ...farbig(s.farbe), width: w }}>
           <Passt text={s.name} h={54} w={w - 24} klasse="name" />
           {extra ? extra(s) : (
             <span className="werte">
@@ -218,12 +226,18 @@ function Zugang({ code }: { code: string }) {
 const zuege = (ziel: number, spieler: number) => ((ziel - 1) / 0.66) * Math.max(REGELN.minSpieler, spieler);
 const spieldauer = (ziel: number, spieler: number) => Math.max(5, Math.round((zuege(ziel, spieler) * 0.75) / 5) * 5);
 
-/** Knopfreihe zum An- und Ausschalten. „Alle“ leuchtet, solange nichts ausgewählt ist. */
-function Mehrfach<T extends string | number>({ was, namen, an, setze }: { was: string; namen: [T, string][]; an: T[]; setze: (an: T[]) => void }) {
+/** Knopfreihe zum An- und Ausschalten. Bei „Alle“ sind auch alle einzelnen an, dann genügt ein Druck, um eins wegzulassen.
+ *  „Alle“ noch einmal gedrückt schaltet alles aus, um einzelne auszusuchen. `an` leer heißt für das Spiel: alle. */
+function Mehrfach<T extends string | number>({ was, namen, an, setze, leer, setzeLeer }: { was: string; namen: [T, string][]; an: T[]; setze: (an: T[]) => void; leer: boolean; setzeLeer: (leer: boolean) => void }) {
+  const alle = namen.map(([w]) => w), aktiv = leer ? [] : an.length ? an : alle;
+  const nimm = (neu: T[]) => {
+    setzeLeer(!neu.length);
+    if (neu.length) setze(neu.length === alle.length ? [] : neu);
+  };
   return (
     <div className="wahl" role="group" aria-label={was}>
-      <button aria-pressed={!an.length} onClick={() => setze([])}>Alle</button>
-      {namen.map(([w, name]) => <button key={w} aria-pressed={an.includes(w)} onClick={() => setze(an.includes(w) ? an.filter((x) => x !== w) : [...an, w])}>{name}</button>)}
+      <button aria-pressed={aktiv.length === alle.length} onClick={() => nimm(aktiv.length === alle.length ? [] : alle)}>Alle</button>
+      {namen.map(([w, name]) => <button key={w} aria-pressed={aktiv.includes(w)} onClick={() => nimm(aktiv.includes(w) ? aktiv.filter((x) => x !== w) : [...aktiv, w])}>{name}</button>)}
     </div>
   );
 }
@@ -237,7 +251,11 @@ function Lobby({ stand, tu, start }: { stand: Stand; tu: Tu; start: () => Promis
   const kurz = adresse ? ohneHttp(adresse) : '';
   const wahl = (neu: Partial<Auswahl>) => void tu('host:einstellungen', { auswahl: { ...stand.auswahl, ...neu } });
   const zeiten: readonly number[] = REGELN.einspruchZeiten, zeit = zeiten.indexOf(stand.einspruchSek);
-  const knapp = stand.anzahl < zuege(stand.ziel, stand.spieler.length) + stand.spieler.length;
+  /** Reihen, in denen gerade gar nichts an ist. Das weiß nur dieser Bildschirm, gestartet werden kann so nicht. */
+  const [leer, setLeer] = useState<Record<string, boolean>>({});
+  const nichts = Object.values(leer).some(Boolean);
+  const reihe = (name: string) => ({ was: name, leer: !!leer[name], setzeLeer: (l: boolean) => setLeer((x) => ({ ...x, [name]: l })) });
+  const knapp = nichts || stand.anzahl < zuege(stand.ziel, stand.spieler.length) + stand.spieler.length;
   return (
     <>
       <h1 className="nurlaut">Hitster, Raum <span className="raumcode">{stand.code}</span></h1>
@@ -249,12 +267,10 @@ function Lobby({ stand, tu, start }: { stand: Stand; tu: Tu; start: () => Promis
       </section>
       <section className="einstellungen">
         <fieldset>
-          <legend>Songs <b className={knapp ? 'knapp' : ''}>{stand.anzahl}</b></legend>
-          <Mehrfach was="Jahrzehnte" namen={Object.entries(JAHRE).map(([w, n]) => [Number(w), n])} an={stand.auswahl.jahre} setze={(jahre) => wahl({ jahre })} />
-          <Mehrfach was="Musikrichtungen" namen={Object.entries(RICHTUNGEN) as [Richtung, string][]} an={stand.auswahl.richtungen} setze={(richtungen) => wahl({ richtungen })} />
-          <div className="wahl" role="group" aria-label="Sprache">
-            {(Object.entries(SPRACHEN) as [Sprache, string][]).map(([w, name]) => <button key={w} aria-pressed={stand.auswahl.sprache === w} onClick={() => wahl({ sprache: w })}>{name}</button>)}
-          </div>
+          <legend>Songs <b className={knapp ? 'knapp' : ''}>{nichts ? 0 : stand.anzahl}</b></legend>
+          <Mehrfach {...reihe('Jahrzehnte')} namen={Object.entries(JAHRE).map(([w, n]) => [Number(w), n])} an={stand.auswahl.jahre} setze={(jahre) => wahl({ jahre })} />
+          <Mehrfach {...reihe('Musikrichtungen')} namen={Object.entries(RICHTUNGEN) as [Richtung, string][]} an={stand.auswahl.richtungen} setze={(richtungen) => wahl({ richtungen })} />
+          <Mehrfach {...reihe('Sprache')} namen={(Object.entries(SPRACHEN) as [Sprache, string][]).filter(([w]) => w !== 'alle')} an={stand.auswahl.sprache === 'alle' ? [] : [stand.auswahl.sprache]} setze={([w]) => wahl({ sprache: w ?? 'alle' })} />
         </fieldset>
         <button className="schalter" role="switch" aria-checked={stand.chipLeicht} onClick={() => void tu('host:einstellungen', { chipLeicht: !stand.chipLeicht })}>
           <span>Leichter Chip<small>{stand.chipLeicht ? 'Titel oder Interpret reicht' : 'Titel und Interpret nötig'}</small></span><i />
@@ -277,10 +293,10 @@ function Lobby({ stand, tu, start }: { stand: Stand; tu: Tu; start: () => Promis
       </section>
       <button
         className="taste gross start"
-        disabled={fehlen > 0 || startet}
+        disabled={fehlen > 0 || startet || nichts}
         onClick={async () => { setStartet(true); if (!(await start())) setStartet(false); }}
       >
-        {fehlen > 0 ? (fehlen === 1 ? 'Noch 1 Spieler nötig' : `Noch ${fehlen} Spieler nötig`) : startet ? 'Geht los …' : 'Spiel starten'}
+        {fehlen > 0 ? (fehlen === 1 ? 'Noch 1 Spieler nötig' : `Noch ${fehlen} Spieler nötig`) : startet ? 'Geht los …' : nichts ? 'Erst Songs auswählen' : 'Spiel starten'}
       </button>
     </>
   );
@@ -288,19 +304,25 @@ function Lobby({ stand, tu, start }: { stand: Stand; tu: Tu; start: () => Promis
 
 /* ---------- Runde ---------- */
 
-function Runde({ stand, empfangen, tu, laut, setLaut }: { stand: Stand; empfangen: number; tu: Tu; laut: number; setLaut: (n: number) => void }) {
+function Runde({ stand, empfangen, tu, laut, setLaut, stumm }: { stand: Stand; empfangen: number; tu: Tu; stumm: boolean; laut: number; setLaut: (n: number) => void }) {
   const aktiv = stand.spieler.find((s) => s.id === stand.aktiv);
   const a = stand.phase === 'AUFLOESUNG' ? stand.aufloesung : null;
-  // Schritte der Auflösung: 0 dunkel, 1 Titel, 2 Urteil
+  // Schritte der Auflösung: 0 dunkel, 1 Titel, 2 Urteil. Schnappt sich jemand die Karte: 3 fliegt sie los, 4 ist sie da
   const [, neu] = useState(0);
   const zeit = a ? phasenZeit(stand, empfangen) : 0;
-  const schritt = !a ? 0 : zeit >= REGELN.spannungMs ? 2 : zeit >= 2100 ? 1 : 0;
+  const geklaut = !!a && !a.richtig && !!a.gewinner;
+  const zeiten = [2100, REGELN.spannungMs, ...(geklaut ? [REGELN.spannungMs + KLAU.ab * 1000, REGELN.spannungMs + KLAU.an * 1000] : [])];
+  const schritt = !a ? 0 : zeiten.filter((z) => zeit >= z).length;
   useEffect(() => {
-    if (!a || schritt === 2 || stand.pause) return;
-    const t = setTimeout(() => neu((x) => x + 1), (schritt ? REGELN.spannungMs : 2100) - zeit + 20);
+    if (!a || schritt === zeiten.length || stand.pause) return;
+    const t = setTimeout(() => neu((x) => x + 1), zeiten[schritt]! - zeit + 20);
     return () => clearTimeout(t);
   });
-  const offen = !!a && schritt === 2;
+  const offen = !!a && schritt >= 2;
+  // Die Karte zählt erst, wenn sie beim Namen angekommen ist
+  const unterwegs = geklaut && offen && schritt < 4;
+  const spieler = a && !offen ? vorDerAufloesung(stand) : unterwegs ? stand.spieler.map((s) => (s.id === a.gewinner ? { ...s, karten: s.karten.filter((k) => k.id !== a.karte.id) } : s)) : stand.spieler;
+  const grund = grundfarbe(stand, offen) ?? '#f6e8c4';
   const ansage = a ? (offen ? `${a.karte.jahr}: ${a.karte.titel} von ${a.karte.interpret}. ${ausgang(stand).kopf} ${ausgang(stand).satz}` : '')
     : stand.phase === 'HOEREN' ? `${stand.uebersprungen ? `Das war ${stand.uebersprungen.titel} von ${stand.uebersprungen.interpret}, ${stand.uebersprungen.jahr}. ` : ''}${aktiv?.name ?? ''} ist dran. Hört hin!`
     : stand.phase === 'EINSPRUCH' ? `Einspruch gegen ${aktiv?.name ?? ''}?`
@@ -308,9 +330,9 @@ function Runde({ stand, empfangen, tu, laut, setLaut }: { stand: Stand; empfange
   const weg = !!aktiv && !aktiv.verbunden && (stand.phase === 'HOEREN' || stand.phase === 'PLATZIEREN');
 
   return (
-    <div className={`runde ${stand.phase.toLowerCase()} ${a && !offen ? 'spannung' : ''}`}>
+    <div className={`runde ${stand.phase.toLowerCase()} ${a && !offen ? 'spannung' : ''}`} style={{ '--vorn': auf(grund) } as CSSProperties}>
       <p className="nurlaut" role="status">{ansage}</p>
-      <Schilder stand={stand} spieler={a && !offen ? vorDerAufloesung(stand) : stand.spieler} gewinner={offen ? a.gewinner : undefined} />
+      <Schilder stand={stand} spieler={spieler} gewinner={offen ? a.gewinner : undefined} schluckt={geklaut && schritt === 4} />
 
       {offen && (
         <div className="rechts">
@@ -324,15 +346,18 @@ function Runde({ stand, empfangen, tu, laut, setLaut }: { stand: Stand; empfange
         stand={stand}
         karten={a ? a.zeitleiste : (aktiv?.karten ?? [])}
         luecke={a ? a.luecke : stand.luecke}
+        weg={geklaut && schritt >= 3}
         karte={schritt > 0 && a ? a.karte : null}
         urteil={offen ? a.richtig : null}
         fahnen={a && offen ? a.einsprueche.map((e) => ({ ...e, zeichen: e.spieler === a.gewinner ? '✓' : e.richtig ? 'zu spät' : '✗' })) : (a ?? stand).einsprueche.map(({ spieler, luecke }) => ({ spieler, luecke }))}
       />
 
+      {geklaut && schritt === 3 && <Flugkarte stand={stand} />}
+
       <footer className="fuss">
         <span>Raum <b>{stand.code}</b></span>
         <span>{stand.uebrig} Karten übrig</span>
-        <label>Lautstärke <input type="range" min={0} max={1} step={0.05} value={laut} onChange={(e) => setLaut(Number(e.target.value))} onPointerUp={(e) => e.currentTarget.blur()} /></label>
+        <label>{stumm ? 'Stumm' : 'Lautstärke'} <input type="range" min={0} max={1} step={0.05} value={laut} onChange={(e) => setLaut(Number(e.target.value))} onPointerUp={(e) => e.currentTarget.blur()} /></label>
         <button title="Leertaste" onClick={() => void tu('host:pause', { an: true })}>Pause</button>
         <button popoverTarget="verwalten">Verwalten</button>
       </footer>
@@ -393,7 +418,7 @@ function Kartenplatte({ k, w, x, h = 184, art = '' }: { k: Karte; w: number; x: 
 }
 
 /** Zeitleiste des aktiven Spielers: Glasplatten, dazwischen die gelegte Karte, darüber die Einsprüche */
-function Leiste({ stand, karten, luecke, karte, urteil, fahnen }: { stand: Stand; karten: Karte[]; luecke: number | null; karte: Karte | null; urteil: boolean | null; fahnen: Fahne[] }) {
+function Leiste({ stand, karten, luecke, karte, urteil, fahnen, weg }: { stand: Stand; karten: Karte[]; /** Die gelegte Karte hat sich jemand geschnappt */ weg: boolean; luecke: number | null; karte: Karte | null; urteil: boolean | null; fahnen: Fahne[] }) {
   if (!karten.length) return null;
   const m = leistenMasse(karten.length, luecke);
   // Fahnen nebeneinander schieben, bis sich keine mehr überdeckt
@@ -417,8 +442,8 @@ function Leiste({ stand, karten, luecke, karte, urteil, fahnen }: { stand: Stand
       <span className="spaeter">Später</span>
       {karten.map((k, i) => <Kartenplatte key={k.id} k={k} w={m.w} x={m.karte(i)} />)}
       {luecke !== null && (karte
-        ? <Kartenplatte k={karte} w={m.w} x={m.gelegt} art={`gelegt ${urteil === null ? 'golden' : urteil ? 'gut' : 'schlecht'}`} />
-        : <div className="platte-karte gelegt zu" style={{ width: m.w, left: m.gelegt }}><Brille /></div>)}
+        ? <Kartenplatte k={karte} w={m.w} x={m.gelegt} art={`gelegt ${weg ? 'fort' : urteil === null ? 'golden' : urteil ? 'gut' : 'schlecht'}`} />
+        : <div className="platte-karte gelegt zu" style={{ ...farbig(stand.spieler.find((s) => s.id === stand.aktiv)?.farbe ?? '#e8582c'), width: m.w, left: m.gelegt }}><Brille /></div>)}
       {!!f.length && <svg className="masten" viewBox="0 0 1920 1080" aria-hidden="true">{f.map((e) => <path key={e.spieler} d={`M${e.x + e.b / 2} 786 L${e.ziel} 800 V984`} stroke={stand.spieler.find((s) => s.id === e.spieler)?.farbe} />)}</svg>}
       {f.map((e) => (
         <span key={e.spieler} className={`fahne ${!e.zeichen ? '' : e.zeichen === '✓' ? 'gut' : 'schlecht'}`} style={{ ...farbig(stand.spieler.find((s) => s.id === e.spieler)?.farbe ?? '#e8582c'), left: e.x, width: e.b }}>
@@ -427,6 +452,28 @@ function Leiste({ stand, karten, luecke, karte, urteil, fahnen }: { stand: Stand
       ))}
     </section>
   );
+}
+
+/** Die geschnappte Karte fliegt im Bogen aus der Zeitleiste hoch zum Namen und wird dabei klein */
+function Flugkarte({ stand }: { stand: Stand }) {
+  const el = useRef<HTMLDivElement>(null);
+  const a = stand.aufloesung!, n = stand.spieler.length, i = stand.spieler.findIndex((s) => s.id === a.gewinner);
+  const m = leistenMasse(a.zeitleiste.length, a.luecke), w = m.w;
+  // Nichts gelegt: Dann startet sie aus der Mitte
+  const x0 = a.luecke === null ? 960 : m.gelegt + w / 2, y0 = a.luecke === null ? 640 : 892;
+  const x1 = 960 + (i - (n - 1) / 2) * (schildBreite(n) + 12), y1 = 116;
+  useEffect(() => {
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const bilder = Array.from({ length: 25 }, (_, k) => {
+      const t = k / 24, hub = Math.min(1, t / 0.2), f = Math.max(0, (t - 0.12) / 0.88) ** 1.7;
+      const x = mi(x0, x1, f) + Math.sin(Math.PI * f) * (x1 < x0 ? -1 : 1) * -140;
+      const y = mi(y0, y1, f) - Math.sin(Math.PI * hub) * 26 * (1 - f);
+      return { transform: `translate(${x - x0}px, ${y - y0}px) rotate(${mi(-4, x1 < x0 ? -372 : 364, f)}deg) scale(${mi(1 + 0.16 * Math.sin((Math.PI / 2) * hub), 0.16, f ** 1.2)})`, opacity: t > 0.94 ? 1 - (t - 0.94) / 0.06 : 1 };
+    });
+    const flug = el.current!.animate(ruhig ? [{ opacity: 1 }, { opacity: 0 }] : bilder, { duration: (KLAU.an - KLAU.ab) * 1000, fill: 'both' });
+    return () => flug.cancel();
+  }, [x0, x1, y0]);
+  return <div ref={el} className="flugkarte" style={{ left: x0 - w / 2, top: y0 - 92, width: w }}><Kartenplatte k={a.karte} w={w} x={0} /></div>;
 }
 
 /* ---------- Ende ---------- */
@@ -441,7 +488,7 @@ function Ende({ stand, tu }: { stand: Stand; tu: Tu }) {
     <div className="ende">
       <Schilder stand={stand} spieler={rangfolge(stand)} />
       <h1 className="nurlaut">{text}</h1>
-      <section className="leiste" aria-label="Gewinnerkarten">{karten.map((k, i) => <Kartenplatte key={k.id} k={k} w={m.w} x={m.karte(i)} h={166} />)}</section>
+      <section className="leiste" aria-label="Gewinnerkarten">{karten.map((k, i) => <Kartenplatte key={k.id} k={k} w={m.w} x={m.karte(i)} h={166} art={k.id === stand.siegerlied ? 'laeuft' : ''} />)}</section>
       <button className="taste nochmal" disabled={sendet} onClick={async () => { setSendet(true); await tu('host:nochmal'); setSendet(false); }}>Noch eine Runde</button>
     </div>
   );
