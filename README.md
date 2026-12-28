@@ -52,13 +52,13 @@ Die alte Adresse mit „hipster“ leitet weiter (Datei in der Startseite `strea
 
 ## Farben und Klänge
 
-Der Hintergrund bleibt im Spiel Pastell und nimmt nur einen Hauch von der Farbe dessen, der dran ist. Kräftig Grün oder Rot wird er erst nach dem Aufdecken (`grundton` in `src/bilanz.ts`). Die Effekte in `src/klang/` sind eigene kleine Sätze, eingespielt mit den Instrumentenaufnahmen aus GarageBand: `node songs/klaenge.mjs` spielt sie neu ein (`src/effekte.ts` spielt sie ab). Am Ende laufen die Songs, die der Sieger geholt hat. Rechts steht dann ein schiefes Haus, dessen Fenster im Takt des Songs in wechselnden Formen an- und ausgehen, links eine Lautsprecherbox (`src/lichter.ts`). Das Tempo sucht `src/takt.ts` aus der laufenden Musik heraus.
+Der Hintergrund bleibt im Spiel Pastell und nimmt nur einen Hauch von der Farbe dessen, der dran ist. Kräftig Grün oder Rot wird er erst nach dem Aufdecken (`grundton` in `src/bilanz.ts`). Die Effekte in `src/klang/` sind eigene kleine Sätze, eingespielt mit den Instrumentenaufnahmen aus GarageBand: `node songs/klaenge.mjs` spielt sie neu ein (`src/effekte.ts` spielt sie ab). Am Ende laufen die Songs, die der Sieger geholt hat. Rechts steht dann ein schiefes Haus, dessen Fenster im Takt des Songs in wechselnden Formen an- und ausgehen, links eine Lautsprecherbox (`src/lichter.ts`). Den Beat sucht `src/takt.ts` einmal je Song, danach gilt er bis zum Schluss.
 
 ## Am Ende nachhören
 
-- Karten des Siegers am großen Bildschirm anklicken: Der Song läuft, noch einmal klicken hält ihn an.
+- Karten des Siegers am großen Bildschirm anklicken: Der Song läuft sofort.
 - „Alle Songs“, am großen Bildschirm und auf jedem Handy: alles, was zu hören war, von Anfang bis Ende. Abgespielt wird immer am großen Bildschirm.
-- „Übergang“ unten rechts, in der Lobby und am Ende: 3 oder 6 Sekunden lang wird ein Song leiser, während der nächste lauter wird. Zum Ausprobieren, anfangs aus.
+- Von selbst geht es mit dem nächsten Song weiter, drei Sekunden lang wird einer leiser und der andere lauter. Im Spiel gibt es diesen Übergang nicht.
 
 ## Musik in der Lobby
 

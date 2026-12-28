@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import { JAHRE, REGELN, RICHTUNGEN, SPRACHEN, type Auswahl, type Karte, type PauseGrund, type Richtung, type SpielerSicht, type Sprache, type Stand } from '../shared/typen';
 import { hartnaeckig, merke, useNetz } from './netz';
 import { KLAU, aufgedeckt, grundton, istDunkel, leistenMasse, phasenZeit, vorDerAufloesung } from './bilanz';
-import { Brille, Chips, DauertLange, Klang, Passt, Songliste, Spielzeichen, TippErgebnis, ausgang, farbig, huelle, nameVon, rangfolge, spieleLied } from './Teile';
+import { Brille, Chips, DauertLange, Klang, Passt, Songliste, TippErgebnis, ausgang, farbig, huelle, nameVon, rangfolge } from './Teile';
 import { PAPIER, TINTE, br, mi } from './malen';
 import { SIEG_MS, useEffekte } from './effekte';
 import { lobbyPegel, useLobbymusik } from './lobbymusik';
@@ -14,7 +14,8 @@ import { starteWand, type Bild } from './wand';
 type Tu = (name: string, daten?: object) => Promise<boolean>;
 type Schluessel = { code: string; token: string };
 /** Wählbare Sekunden, in denen ein Song in den nächsten übergeht. 0: hart */
-const UEBERGAENGE = [0, 3, 6];
+/** Nach dem Sieg geht ein Song so viele Sekunden lang in den nächsten über */
+const UEBERGANG = 3;
 /** Platz für zwei Zeilen Titel auf einer Karte */
 const TITEL_HOCH = 74;
 
@@ -49,10 +50,8 @@ export function Host() {
     const t = setTimeout(() => setFanfare(false), SIEG_MS);
     return () => clearTimeout(t);
   }, [phase]);
-  const [uebergang, setUebergang] = useState(() => merke.lies<number>('hipster-uebergang') ?? 0);
-  const stelleUebergang = () => { const n = UEBERGAENGE[(UEBERGAENGE.indexOf(uebergang) + 1) % UEBERGAENGE.length]!; setUebergang(n); merke.setze('hipster-uebergang', n); };
   const jubelt = fanfare || siegtGerade;
-  const ton = useTon(raus ? null : stand, sende, verbunden, phase === 'ENDE' && (jubelt || !!stand?.liedAus), uebergang);
+  const ton = useTon(raus ? null : stand, sende, verbunden, phase === 'ENDE' && (jubelt || !!stand?.liedAus), phase === 'ENDE' ? UEBERGANG : 0);
   useEffekte(raus ? null : stand, empfangen, ton);
   // Hat der Sieger nichts geholt oder lädt nichts, bleibt es bei der Lobbymusik
   const lieder = phase === 'ENDE' && !!stand?.audio && ton.pannen < 3;
@@ -122,7 +121,7 @@ export function Host() {
     return () => clearTimeout(t);
   }, [phase, stand?.nr, stand?.restMs, pause]);
   const bild = useRef<Bild | null>(null);
-  bild.current = stand && { stand, empfangen, analyse: ton.analyse.current, lauscher: ton.lauscher.current, laedt };
+  bild.current = stand && { stand, empfangen, analyse: ton.analyse.current, schlag: ton.schlag, laedt };
   const analyse = ton.analyse as RefObject<AnalyserNode | null>;
   const bereit = !!stand && !raus;
   useEffect(() => (bereit ? starteWand(leinwand.current!, () => bild.current && { ...bild.current, analyse: lobbyPegel() ?? analyse.current }) : undefined), [bereit, analyse]);
@@ -143,9 +142,8 @@ export function Host() {
       <main className="buehne" style={{ transform: `translate(-50%,-50%) scale(${mass})` }}>
         {phase === 'LOBBY' && <Lobby stand={stand} tu={tu} start={() => { ton.freischalten(); return tu('host:start'); }} />}
         {laeuft && <Runde key="runde" stand={stand} empfangen={empfangen} tu={tu} laut={ton.laut} setLaut={ton.setLaut} stumm={stand.stumm} />}
-        {phase === 'ENDE' && <Ende stand={stand} tu={tu} />}
+        {phase === 'ENDE' && <Ende stand={stand} tu={tu} spiele={(id) => { setFanfare(false); if (id !== stand.siegerlied || stand.liedAus || stand.stumm) void tu('host:lied', { id, alle: false }); }} />}
         {!laeuft && <Klang musik={musik} laut={ton.laut} setLaut={ton.setLaut} />}
-        {!laeuft && <button className="uebergang" onClick={stelleUebergang}>Übergang {uebergang ? `${uebergang} Sek.` : 'aus'}</button>}
         {(hinweis || !verbunden) && <p className="meldung" role="alert">{verbunden ? hinweis : 'Verbindung weg. Ich versuche es weiter …'}</p>}
       </main>
       {laeuft && (pause || !ton.frei) && <Pause code={stand.code} grund={pause ?? 'host'} weiter={() => { ton.freischalten(); void tu('host:pause', { an: false }); }} />}
@@ -413,12 +411,11 @@ function titelSchrift(titel: string, breite: number) {
 }
 
 /** h: Höhe der Platte. Jahr und Titel müssen zusammen hineinpassen. */
-function Kartenplatte({ k, w, x, h = 184, art = '', laeuft = false, spiele }: { k: Karte; w: number; x: number; h?: number; art?: string; laeuft?: boolean; /** Macht die Platte zum Knopf */ spiele?: () => void }) {
+function Kartenplatte({ k, w, x, h = 184, art = '', spiele }: { k: Karte; w: number; x: number; h?: number; art?: string; /** Macht die Platte zum Knopf */ spiele?: () => void }) {
   const El = spiele ? 'button' : 'div';
   const hoch = (h - TITEL_HOCH) / 1.05;
   return (
-    <El className={`platte-karte ${art}`} style={{ ...huelle(k.jahr), width: w, left: x, height: h }} onClick={spiele} aria-label={spiele && `${k.titel} von ${k.interpret}, ${k.jahr}, ${laeuft ? 'anhalten' : 'abspielen'}`}>
-      {spiele && w >= 150 && <i className="rund"><Spielzeichen laeuft={laeuft} /></i>}
+    <El className={`platte-karte ${art}`} style={{ ...huelle(k.jahr), width: w, left: x, height: h }} onClick={spiele} aria-label={spiele && `${k.titel} von ${k.interpret}, ${k.jahr}, abspielen`}>
       {w < 150 ? <b className="zwei" style={{ fontSize: Math.min(104, w * 0.95, (h - 8) / 1.78) }}>{String(k.jahr).slice(0, 2)}<br />{String(k.jahr).slice(2)}</b> : <b style={{ fontSize: Math.min(w > 250 ? 122 : 104, w * 0.52, w >= 200 ? hoch : 999) }}>{k.jahr}</b>}
       {w >= 200 && <span style={{ height: TITEL_HOCH, fontSize: titelSchrift(k.titel, w - 24) }}><em>{k.titel}</em></span>}
     </El>
@@ -486,7 +483,7 @@ function Flugkarte({ stand }: { stand: Stand }) {
 
 /* ---------- Ende ---------- */
 
-function Ende({ stand, tu }: { stand: Stand; tu: Tu }) {
+function Ende({ stand, tu, spiele }: { stand: Stand; tu: Tu; /** Eine Karte des Siegers wurde angeklickt */ spiele: (id: string) => void }) {
   const sieger = stand.spieler.filter((s) => stand.sieger.includes(s.id));
   const [sendet, setSendet] = useState(false);
   const text = `${sieger.map((s) => s.name).join(' & ')} ${sieger.length > 1 ? 'gewinnen' : 'gewinnt'}!`;
@@ -497,7 +494,7 @@ function Ende({ stand, tu }: { stand: Stand; tu: Tu }) {
     <div className="ende">
       <Schilder stand={stand} spieler={rangfolge(stand)} />
       <h1 className="nurlaut">{text}</h1>
-      <section className="leiste" aria-label="Gewinnerkarten">{karten.map((k, i) => <Kartenplatte key={k.id} k={k} w={m.w} x={m.karte(i)} h={166} art={k.id === stand.siegerlied ? 'laeuft' : ''} laeuft={k.id === stand.siegerlied && !stand.liedAus} spiele={() => spieleLied(stand, tu, 'host', k.id, false)} />)}</section>
+      <section className="leiste" aria-label="Gewinnerkarten">{karten.map((k, i) => <Kartenplatte key={k.id} k={k} w={m.w} x={m.karte(i)} h={166} art={k.id === stand.siegerlied ? 'laeuft' : ''} spiele={() => spiele(k.id)} />)}</section>
       <button className="taste nochmal" disabled={sendet} onClick={async () => { setSendet(true); await tu('host:nochmal'); setSendet(false); }}>Noch eine Runde</button>
       {!!stand.verlauf.length && <button className="alle" onClick={() => songs.current!.showModal()}>Alle Songs</button>}
       <dialog ref={songs} className="glas songs" aria-label="Alle Songs" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>

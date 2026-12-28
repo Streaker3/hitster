@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REGELN, type Richtung, type Song, type Sprache } from '../shared/typen';
 import { Spiel, lueckePasst, waehleSongs } from '../server/spiel';
 import { ausgang } from '../src/Teile';
-import { Takt } from '../src/takt';
+import { findeBeat } from '../src/takt';
 
 const song = (jahr: number, id = `s${jahr}`): Song => ({ id, titel: `Titel ${id}`, interpret: `Band ${id}`, jahr, titelAuch: [], interpretAuch: [], deutsch: false, richtung: 'pop', audioUrl: '' });
 const viele = Array.from({ length: 60 }, (_, i) => song(1960 + i));
@@ -600,15 +600,19 @@ describe('Songs nachhören, Name, Takt', () => {
     sp.starte();
     expect(() => sp.benenne(a.id, 'Neu')).toThrow(/vor dem Spiel/);
   });
-  it('die Lichter finden das Tempo', () => {
-    const takt = new Takt(), schlaege: number[] = [];
-    for (let t = 0; t < 12; t += 1 / 60) {
-      const seit = t % (60 / 117);
-      if (takt.nimm(t, [Math.exp(-seit * 12), 0])) schlaege.push(seit);
+  it('die Lichter finden den Beat eines Songs und bleiben bis zum Schluss darauf', () => {
+    // 28 Sekunden mit 117 Schlägen je Minute, der erste nach 0,3 Sekunden, dazu Rauschen
+    const rate = 11025, T = 60 / 117, ton = new Float32Array(28 * rate);
+    for (let i = 0; i < ton.length; i++) {
+      const t = i / rate - 0.3, seit = ((t % T) + T) % T;
+      ton[i] = Math.sin(2 * Math.PI * 70 * seit) * Math.exp(-seit * 14) * 0.8 + Math.sin(i * 12.9898) * 0.02;
     }
-    expect(60 / takt.laenge).toBeCloseTo(117, -0.5);
-    expect(schlaege.length).toBeGreaterThan(16);
-    // Alle liegen nah am echten Schlag
-    for (const s of schlaege) expect(Math.min(s, 60 / 117 - s)).toBeLessThan(0.06);
+    const b = findeBeat(ton, rate)!;
+    expect(b.laenge).toBeCloseTo(T, 2);
+    for (let t = b.start; t < 28; t += b.laenge) {
+      const daneben = ((((t - 0.3) % T) + T) % T);
+      expect(Math.min(daneben, T - daneben)).toBeLessThan(0.05);
+    }
+    expect(findeBeat(new Float32Array(rate * 10), rate)).toBeNull();
   });
 });

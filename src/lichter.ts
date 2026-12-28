@@ -1,22 +1,22 @@
 import { PAPIER, PI, TINTE, fm, kl, mi, rnd } from './malen';
-import { Takt, lautheit } from './takt';
 
 /** Schlussbild: Rechts ein schiefes Haus, links eine Lautsprecherbox, gezeichnet wie die Brille. Im Takt
  *  der Musik gehen die Fenster in wechselnden Formen an und aus, und die Membran wird größer und kleiner. */
 type X = CanvasRenderingContext2D;
 type P = readonly [number, number];
-type Muster = (c: number, r: number, takt: number, pegel: Float32Array) => boolean;
+type Muster = (c: number, r: number, takt: number) => boolean;
 
 /** Fenster: vorn 5 Spalten, um die Ecke noch 2 */
 const VORN = 5, SP = 7, ZE = 11;
 const HERZ = ['.##.##.', '#######', '#######', '#######', '.#####.', '..###..', '...#...'];
 const NOTE = ['..#####', '..#...#', '..#...#', '..#...#', '..#...#', '###.###', '###.###'];
 const LACHT = ['.......', '.##.##.', '.##.##.', '.......', '#.....#', '##...##', '.#####.'];
-/** Bild aus 7 × 7 Fenstern. Jeden vierten Schlag tauschen Bild und Rest die Rollen. */
-const bild = (b: string[]): Muster => (c, r, takt) => (b[r - 1]?.[c] === '#') !== (takt % 4 === 3);
+/** Bild aus 7 × 7 Fenstern. Mit jedem Schlag tauschen Bild und Rest die Rollen. */
+const bild = (b: string[]): Muster => (c, r, takt) => (b[r - 2]?.[c] === '#') !== (takt % 2 === 1);
+/** In jedem Muster ändert sich mit jedem Schlag etwas, dazwischen nichts */
 const MUSTER: Muster[] = [
   // Ausschlag wie an der Anlage, von unten nach oben
-  (c, r, _, pegel) => (pegel[Math.abs(c - 3) * 5 + 1] ?? 0) * 1.25 * ZE > ZE - 1 - r,
+  (c, r, takt) => ZE - r <= 2 + (takt % 2 ? 2 : 6) + Math.floor(rnd(c * 7 + takt * 13) * 3) - Math.abs(c - 3),
   bild(HERZ),
   // Stockwerke wandern nach oben
   (_, r, takt) => (r + takt) % 4 < 2,
@@ -64,23 +64,12 @@ function kreis(x: X, r: number, eigen: number) {
 const schwung = (t: number) => (t <= 0 ? 0 : 1 - Math.exp(-5.5 * t) * Math.cos(10 * t));
 
 export function machLichter() {
-  const zaehler = new Takt(), welle = new Float32Array(2048);
-  let takt = 0, schlag = 0, puls = 0, weit = 0;
-
-  /** Schläge des Songs. Bis das Tempo gefunden ist, und in der Fanfare, geht es im Halbsekundentakt. */
-  function zaehle(t: number, lauscher: AnalyserNode | null) {
-    let jetzt = false;
-    if (lauscher) { lauscher.getFloatTimeDomainData(welle); jetzt = zaehler.nimm(t, lautheit(welle)); }
-    if (jetzt || (!zaehler.laenge && t - schlag > 0.5)) { takt++; schlag = t; puls = 1; }
-  }
-
-  return (x: X, { t, dt, pegel, bass, lauscher, seit, still, rand }: { t: number; dt: number; pegel: Float32Array; bass: number; lauscher: AnalyserNode | null; /** Sekunden seit dem Sieg */ seit: number; still: boolean; /** Bild ist so viel breiter als die Bühne, je Seite */ rand: number }) => {
-    let summe = 0;
-    for (const p of pegel) summe += p;
-    const spielt = summe / pegel.length > 0.03 || seit < 4.1;
-    if (!still && spielt) zaehle(t, lauscher);
-    puls *= Math.exp(-dt * 6);
-    weit = still ? 0.4 : mi(weit, spielt ? Math.max(puls, bass * 0.75) : 0, kl(dt * 24));
+  let weit = 0, letzt = 0;
+  return (x: X, { t, schlag, seit, still, rand }: { t: number; /** Schläge des Songs bis jetzt, null: Es läuft nichts */ schlag: number | null; /** Sekunden seit dem Sieg */ seit: number; still: boolean; /** Bild ist so viel breiter als die Bühne, je Seite */ rand: number }) => {
+    // Zur Fanfare zwei Schläge je Sekunde
+    const n = schlag ?? (seit < 4.1 ? seit / 0.5 : null), takt = Math.max(0, Math.floor(n ?? 0)), spielt = n !== null;
+    weit = still ? 0.4 : mi(weit, n === null ? 0 : Math.exp(-3.2 * (n - Math.floor(n))), kl((t - letzt) * 30));
+    letzt = t;
     const aussen = Math.min(rand, 90);
 
     /* ---------- Haus: schießt von unten hoch und schwankt aus ---------- */
@@ -107,7 +96,7 @@ export function machLichter() {
       FENSTER.forEach((f, i) => {
         const c = i % SP, r = Math.floor(i / SP);
         // Beim Einzug gehen die Lichter von unten nach oben an. Ohne Musik brennt nur hier und da eins.
-        const an = h < 0.75 + (ZE - r) * 0.05 ? false : spielt || still ? m(c, r, takt, pegel) : rnd(c * 13 + r * 29 + Math.floor(t / 7 + rnd(c + r * 9))) > 0.75;
+        const an = h < 0.75 + (ZE - r) * 0.05 ? false : spielt || still ? m(c, r, takt) : rnd(c * 13 + r * 29 + Math.floor(t / 7 + rnd(c + r * 9))) > 0.75;
         flaeche(x, f); x.fillStyle = an ? PAPIER : DUNKEL; x.fill();
         // Manche haben eine Sprosse
         if (rnd(i * 5 + 2) > 0.45) { x.strokeStyle = TINTE; x.lineWidth = 3; const k = 0.4 + rnd(i) * 0.25; strich(x, i % 3 ? [zw(f[0]!, f[1]!, k), zw(f[3]!, f[2]!, k + 0.05)] : [zw(f[0]!, f[3]!, k), zw(f[1]!, f[2]!, k - 0.05)]); }

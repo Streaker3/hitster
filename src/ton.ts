@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Stand } from '../shared/typen';
 import type { Sende } from './netz';
+import { type Beat, findeBeat } from './takt';
 import { OHNE_SERVER } from './weg';
 
 /** Am Ende im Hintergrund, da wird geredet */
@@ -14,8 +15,9 @@ function blende(c: AudioContext, s: Spieler, auf: 0 | 1, sek: number) {
   clearTimeout(s.aus);
   g.cancelScheduledValues(t);
   if (!sek) return void g.setValueAtTime(auf, t);
-  g.setValueCurveAtTime(Float32Array.from({ length: 33 }, (_, i) => (auf ? Math.sin((i / 32) * (Math.PI / 2)) : von * Math.cos((i / 32) * (Math.PI / 2)))), t, sek);
   if (!auf) s.aus = setTimeout(() => s.a.pause(), sek * 1000 + 50);
+  // Wer schnell hintereinander klickt, stört die laufende Kurve. Dann springt der Regler eben.
+  try { g.setValueCurveAtTime(Float32Array.from({ length: 33 }, (_, i) => (auf ? Math.sin((i / 32) * (Math.PI / 2)) : von * Math.cos((i / 32) * (Math.PI / 2)))), t, sek); } catch { g.setValueAtTime(auf, t); }
 }
 
 /** Spielt die Hörprobe auf dem Host und meldet dem Server erst dann „läuft“, wenn wirklich etwas zu hören ist.
@@ -25,8 +27,6 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, st
   const spieler = useRef<Spieler[]>([]);
   const vorn = useRef(0);
   const analyse = useRef<AnalyserNode | null>(null);
-  /** Rohe Welle für die Taktsuche */
-  const lauscher = useRef<AnalyserNode | null>(null);
   const ctx = useRef<AudioContext | null>(null);
   const daempfer = useRef<GainNode | null>(null);
   const [frei, setFrei] = useState(false); // Browser erlaubt Ton erst nach einem Klick
@@ -47,7 +47,6 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, st
     const a = (analyse.current = c.createAnalyser());
     a.fftSize = 128;
     a.smoothingTimeConstant = 0.75;
-    a.connect((lauscher.current = c.createAnalyser()));
     a.connect((daempfer.current = c.createGain())).connect(c.destination);
     for (const s of spieler.current) c.createMediaElementSource(s.a).connect((s.blende = c.createGain())).connect(a);
     return c;
@@ -111,9 +110,11 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, st
     }
     let s = alle[vorn.current]!;
     if (s.a.dataset.key !== audio && blendet.current && !s.a.paused && s.blende) {
-      blende(ctx.current!, s, 0, blendet.current);
+      // Mitten im Song hat jemand einen anderen angeklickt: Der soll sofort zu hören sein
+      const sek = s.a.duration - s.a.currentTime > blendet.current + 1 ? 0.4 : blendet.current;
+      blende(ctx.current!, s, 0, sek);
       s = alle[(vorn.current = 1 - vorn.current)]!;
-      blende(ctx.current!, s, 1, blendet.current);
+      blende(ctx.current!, s, 1, sek);
     } else if (s.a.dataset.key !== audio) {
       alle[1 - vorn.current]!.a.pause();
       if (s.blende) blende(ctx.current!, s, 1, 0);
@@ -178,5 +179,26 @@ export function useTon(stand: Stand | null, sende: Sende, verbunden: boolean, st
   }, [laut, ende]);
   useEffect(() => () => { for (const { a } of spieler.current) a.pause(); }, []);
 
-  return { frei, freischalten, versuche, pannen, laut, setLaut, analyse, lauscher, ctx, leiser };
+  /* Beat für die Lichter am Ende: einmal je Song gesucht, dann fest */
+  const beat = useRef<{ audio: string; b: Beat | null } | null>(null);
+  useEffect(() => {
+    if (!ende || !audio || !url || !frei) return;
+    let alt = false;
+    void (async () => {
+      const c = ctx.current!, d = await c.decodeAudioData(await (await fetch(url)).arrayBuffer());
+      if (!alt) beat.current = { audio, b: findeBeat(d.getChannelData(0), d.sampleRate) };
+    })().catch(() => {});
+    return () => { alt = true; };
+  }, [ende, audio, url, frei]);
+  /** Wie viele Schläge der laufende Song schon hinter sich hat, mit Nachkommastellen. null: Gerade läuft nichts. */
+  const schlag = useCallback(() => {
+    const a = spieler.current[vorn.current]!.a;
+    if (a.paused) return null;
+    const b = beat.current?.audio === a.dataset.key ? beat.current?.b : null;
+    // Funkkopfhörer und Fernseher hinken hinterher, die Lichter warten auf sie
+    const t = a.currentTime - (ctx.current?.outputLatency || 0);
+    return b ? (t - b.start) / b.laenge : t / 0.5;
+  }, []);
+
+  return { frei, freischalten, versuche, pannen, laut, setLaut, analyse, schlag, ctx, leiser };
 }

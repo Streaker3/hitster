@@ -441,8 +441,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-event
 /* Songs zum Nachhören */
 .spielzeichen { display: block; width: 58%; height: 58%; fill: currentColor; }
 .rund { display: grid; place-items: center; border-radius: 50%; background: var(--tinte); color: var(--papier); }
-.platte-karte .rund { position: absolute; top: 7px; right: 7px; width: 38px; height: 38px; }
-.ende button.platte-karte { padding: 0; line-height: 1; }
+/* Die Leiste selbst lässt Klicks durch, ihre Karten hier nicht */
+.ende button.platte-karte { pointer-events: auto; cursor: pointer; padding: 0; line-height: 1; }
 .ende button.platte-karte:hover { transform: translateY(-10px); }
 .ende .platte-karte.laeuft, .ende button.platte-karte.laeuft:hover { transform: translateY(-22px); }
 .songliste { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: .2em; }
@@ -465,6 +465,5 @@ dialog.songs[open] { display: flex; flex-direction: column; gap: .5em; }
 .songs h2 { font-size: 2em; line-height: 1; padding-top: .1em; text-shadow: var(--fehldruck); }
 .handy .songs header .taste { font-size: calc(26 * var(--e)); }
 .handy .songs header p { flex: 1; text-align: center; font-size: calc(19 * var(--e)); line-height: 1.05; }
-.alle, .uebergang { right: 40px; bottom: 24px; line-height: 1.1; border-radius: 3px; color: var(--papier); background: var(--tinte); border: 3px solid #f6e8c470; padding: 6px 21px 0; font-size: 42px; }
-:is(.alle, .uebergang):hover { background: var(--lila); }
-.ende ~ .uebergang { right: 270px; }
+.alle { right: 40px; bottom: 24px; line-height: 1.1; border-radius: 3px; color: var(--papier); background: var(--tinte); border: 3px solid #f6e8c470; padding: 6px 21px 0; font-size: 42px; }
+.alle:hover { background: var(--lila); }

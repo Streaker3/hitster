@@ -1,68 +1,42 @@
-/** Zählt zur Musik mit: Sucht in den letzten Sekunden das Raster, auf dem die meisten Anschläge liegen, und klopft darauf weiter. */
-const FEIN = 50; // Fächer je Sekunde
-const LANG = 6 * FEIN;
+/** Findet in einem ganzen Song einmal den Beat: Abstand der Schläge und Zeitpunkt des ersten, beides in Sekunden.
+ *  Danach gilt dieses eine Raster bis zum Schluss, damit die Lichter gleichmäßig wechseln. */
+export type Beat = { laenge: number; start: number };
+const FEIN = 100; // Fächer je Sekunde
 
-/** Anschlagstärke eines kurzen Stücks Musik: Bass und Gesamtlautstärke, nach Gehör gestaucht */
-export function lautheit(welle: Float32Array): [number, number] {
-  const n = 960, ab = welle.length - n, breit = 160;
-  let voll = 0, tief = 0, summe = 0;
-  for (let i = 0; i < n; i++) {
-    const v = welle[ab + i]!;
-    voll += v * v;
-    summe += v;
-    if (i >= breit) summe -= welle[ab + i - breit]!;
-    if (i >= breit) tief += (summe / breit) ** 2;
+export function findeBeat(ton: Float32Array, rate: number): Beat | null {
+  const breit = Math.round(rate / FEIN), n = Math.floor(ton.length / breit), weich = 1 - Math.exp((-2 * Math.PI * 150) / rate);
+  if (n < 4 * FEIN) return null;
+  // Anschläge: wo Bass und Gesamtlautstärke sprunghaft zunehmen, nach Gehör gestaucht
+  const roh = new Float32Array(n);
+  let tief = 0, altB = 0, altV = 0;
+  for (let k = 0; k < n; k++) {
+    let b = 0, v = 0;
+    for (let i = k * breit; i < (k + 1) * breit; i++) { const w = ton[i]!; tief += (w - tief) * weich; b += tief * tief; v += w * w; }
+    const B = Math.log(1 + 60 * Math.sqrt(b / breit)), V = Math.log(1 + 12 * Math.sqrt(v / breit));
+    if (k) roh[k] = Math.max(0, B - altB) + 0.5 * Math.max(0, V - altV);
+    altB = B; altV = V;
   }
-  return [Math.log(1 + 60 * Math.sqrt(tief / (n - breit))), Math.log(1 + 12 * Math.sqrt(voll / n))];
-}
-
-export class Takt {
-  private f = new Float32Array(LANG);
-  private fach = -1;
-  private start = -1;
-  private vorher: [number, number] = [0, 0];
-  private naechster = Infinity;
-  private gesucht = 0;
-  /** Sekunden je Schlag, 0: noch unbekannt */
-  laenge = 0;
-
-  /** Einmal je Bild aufrufen. true: Jetzt ist ein Schlag. */
-  nimm(t: number, l: [number, number]): boolean {
-    const fach = Math.floor(t * FEIN);
-    if (this.fach < 0 || fach - this.fach > FEIN) { this.f.fill(0); this.start = t; this.laenge = 0; this.naechster = Infinity; this.vorher = l; this.fach = fach; }
-    for (; this.fach < fach; this.fach++) this.f[(this.fach + 1) % LANG] = 0;
-    this.f[fach % LANG]! += Math.max(0, l[0] - this.vorher[0]) + 0.5 * Math.max(0, l[1] - this.vorher[1]);
-    this.vorher = l;
-    if (t - this.gesucht > 0.5 && t - this.start > 2.5) { this.gesucht = t; this.suche(t); }
-    if (t < this.naechster) return false;
-    this.naechster += this.laenge * Math.max(1, Math.ceil((t - this.naechster) / this.laenge + 1e-6));
-    return true;
+  // Leicht verwischt, niemand spielt auf 10 Millisekunden genau
+  const g = roh.map((_, k) => { let s = 0; for (let d = -3; d <= 3; d++) s += (roh[k + d] ?? 0) * (1 - Math.abs(d) / 4); return s; });
+  const mittel = g.reduce((a, b) => a + b, 0) / n;
+  if (mittel < 1e-4) return null;
+  const wert = (l: number, p: number) => {
+    let s = 0, z = 0;
+    for (let q = p; q < n - 1; q += l) { const i = Math.floor(q); s += g[i]! + (g[i + 1]! - g[i]!) * (q - i); z++; }
+    return s / z - mittel;
+  };
+  let best = 0, L = 0, P = 0;
+  // Schritte so klein, dass das Raster auch nach 30 Sekunden noch sitzt. Mittlere Tempi sind wahrscheinlicher.
+  for (let l = 0.36 * FEIN; l <= 0.75 * FEIN; l += 0.02) {
+    const vorzug = Math.exp(-0.5 * (Math.log2(l / FEIN / 0.5) / 0.9) ** 2);
+    for (let p = 0; p < l; p++) { const w = wert(l, p) * vorzug; if (w > best) { best = w; L = l; P = p; } }
   }
-
-  private suche(t: number) {
-    const n = Math.min(LANG, Math.floor((t - this.start) * FEIN)), g = new Float32Array(n);
-    // g[0] ist das neueste Fach. Leicht verwischt, niemand spielt auf 20 Millisekunden genau.
-    const roh = (i: number) => this.f[(((this.fach - i) % LANG) + LANG) % LANG]!;
-    let mittel = 0;
-    for (let i = 0; i < n; i++) mittel += (g[i] = 0.5 * roh(Math.max(0, i - 1)) + roh(i) + 0.5 * roh(i + 1)) / n;
-    if (mittel < 1e-4) return;
-    let best = 0, L = 0, P = 0;
-    for (let l = 0.36 * FEIN; l <= 0.74 * FEIN; l += 0.125) {
-      // Mittlere Tempi sind wahrscheinlicher, und ein gefundenes Tempo bleibt eher
-      const s = l / FEIN, vorzug = Math.exp(-0.5 * (Math.log2(s / 0.5) / 0.9) ** 2) * (this.laenge && Math.abs(s - this.laenge) < 0.012 ? 1.12 : 1);
-      for (let p = 0; p < l; p++) {
-        let summe = 0, k = 0;
-        for (let q = p; q < n - 1; q += l) { const i = Math.floor(q), r = q - i; summe += g[i]! * (1 - r) + g[i + 1]! * r; k++; }
-        const wert = (summe / k - mittel) * vorzug;
-        if (wert > best) { best = wert; L = l; P = p; }
-      }
-    }
-    if (!L) return;
-    this.laenge = L / FEIN;
-    // Nächster Schlag auf dem Raster, aber nie zwei kurz hintereinander
-    const alt = this.naechster - this.laenge;
-    let neu = (this.fach - P + 0.5) / FEIN;
-    while (neu <= t || (Number.isFinite(alt) && neu - alt < this.laenge * 0.5)) neu += this.laenge;
-    this.naechster = neu;
-  }
+  if (!L) return null;
+  // Um den Fund herum noch einmal feiner
+  const [l0, p0] = [L, P];
+  best = -Infinity;
+  for (let l = l0 - 0.06; l <= l0 + 0.06; l += 0.004)
+    for (let p = Math.max(0, p0 - 3); p <= p0 + 3; p += 0.25) { const w = wert(l, p); if (w > best) { best = w; L = l; P = p; } }
+  // Ein Fach ist eine ganze Zahl von Messpunkten lang, also nicht immer genau 10 Millisekunden
+  return { laenge: (L * breit) / rate, start: ((P + 0.5) * breit) / rate };
 }

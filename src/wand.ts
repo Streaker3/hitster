@@ -10,8 +10,8 @@ export interface Bild {
   stand: Stand;
   empfangen: number;
   analyse: AnalyserNode | null;
-  /** Rohe Welle des laufenden Songs */
-  lauscher: AnalyserNode | null;
+  /** Schläge des laufenden Songs bis jetzt */
+  schlag: () => number | null;
   /** Musik lädt länger als üblich */
   laedt: boolean;
 }
@@ -166,7 +166,7 @@ export function starteWand(leinwand: HTMLCanvasElement, lies: () => Bild | null)
       x.beginPath(); x.moveTo(MX - 20, MY + 20); x.lineTo(MX + 20, MY + 20); x.lineTo(m.gelegt + m.w, 812); x.lineTo(m.gelegt, 812); x.fill();
     }
 
-    if (ende) lichter(x, { t, dt, pegel, bass, lauscher: b.lauscher, seit: sEnde, still, rand: dx });
+    if (ende) lichter(x, { t, schlag: b.schlag(), seit: sEnde, still, rand: dx });
 
     /* Regal mit Plattenrücken */
     ruecken(x, pegel, -dx, vw, lobby || ende ? null : fm(grund.neu[0], dunkel ? LILA : TINTE, dunkel ? 0.35 : 0.13), lobby || ende ? 120 : 250);
